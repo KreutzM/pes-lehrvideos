@@ -47,3 +47,11 @@ Das produktive, von Hermes-Agent/Telegram verwendete Nachbarprojekt `~/projects/
 - Sprechertexte segmentweise mit stabilen IDs pflegen; gemessene Audio-Dauern und definierte Pausen für die Timeline nutzen. `npm run tts:sample` zeigt ohne `--generate` nur eine Vorschau. API-Schlüssel ausschließlich aus der Umgebung; kostenpflichtige Generierung und anschließende Hörprobe nur nach gesonderter Freigabe.
 
 - Für zusammenhängende Sprecherpassagen nach Möglichkeit mehrere Sätze in einer einzigen TTS-Anfrage generieren. Die Aufteilung von Sprechertext, didaktischen Abschnitten und Animationen erfolgt unabhängig voneinander. Satzweise TTS-Generierung ist nicht der Standard. Zeitanker nur manuell oder durch gesondertes Alignment bestimmen; niemals aus der Gesamtdauer als präzise Satzgrenzen schätzen.
+
+## Fachliche PES-Wissensbasis – verpflichtender Leseweg
+
+- **Vor Konzeption oder wesentlicher Änderung einer fachlichen Videoepisode** zuerst [`docs/pes/INDEX.md`](docs/pes/INDEX.md), [`docs/pes/quellenregister.md`](docs/pes/quellenregister.md) und die passende Fachdatei lesen. Bei Code-/Board-Aussagen zusätzlich Coderichtlinien und Hardwaredatei heranziehen.
+- Die öffentliche, laufend aktualisierte Materialquelle ist **https://github.com/thm-pes/materialien** (Aufgabenblätter 1–5, Praktikumsanleitung, RM0090, Datenblatt, Schaltpläne). **Original-PDF und aktuelle Aufgabenstellung vor fachlichen Entscheidungen prüfen**; Wissenszusammenfassungen sind kein Ersatz für Primärquellen. Moodle hat Vorrang bei Terminen/aktueller Organisation.
+- Für jede Episode konkrete Quellen (Datei, Kapitel/Seite bzw. Tabelle, soweit möglich Material-Commit), Hardware-/Takt-/Polaritätsannahmen, Grenzfälle und offene Verifikationspunkte festhalten. Widersprüche offen nennen; keine erdachten Pins, Registerwerte, Takte, Messungen oder Aufgabeninhalte.
+- **Vertraulichkeit:** Keine internen Musterlösungen, Bewertungsschemata, individuellen Korrekturen oder studentischen Daten ins Video-Repository übernehmen, auch nicht in PR-Beschreibungen oder generierte Medien. Erklärvideos vermitteln Grundlagen, keine vollständigen Lösungen laufender Abgaben.
+- Bezeichne STM32-MCU-Peripherie nicht als Teil des Cortex-M4-Kerns. Unterscheide idealisierte Modellzustände von realem GPIO-Pegel und sichtbarer Wirkung am Hardwareaufbau.
