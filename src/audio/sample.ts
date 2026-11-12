@@ -18,8 +18,7 @@ async function main() {
   const segments = JSON.parse(await readFile(input, 'utf8')) as Segment[];
   validateSegments(segments);
   const model = process.env.TTS_MODEL || DEFAULT_TTS_MODEL;
-  const voice = process.env.TTS_VOICE;
-  if (!voice?.trim()) throw new Error('TTS_VOICE muss explizit gesetzt sein; Stimmen im OpenRouter-Modellkatalog prüfen.');
+  const voice = process.env.TTS_VOICE || 'Charon';
   if (!generate) {
     console.log(`Vorschau: ${segments.length} Segmente, Modell ${model}, Stimme ${voice}. Keine Anfrage gesendet. Mit --generate kostenpflichtige Erzeugung starten.`);
     return;

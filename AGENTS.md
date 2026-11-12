@@ -43,5 +43,5 @@ Das produktive, von Hermes-Agent/Telegram verwendete Nachbarprojekt `~/projects/
 
 ## TTS-Workflow
 
-- Vorläufiger Standard ist `google/gemini-3.8-flash-tts` über OpenRouter `/api/v1/audio/speech`; Stimme und Modell konfigurierbar halten und die aktuellen Stimmen im Modellkatalog prüfen. Keine Stimme als endgültig voraussetzen.
+- Vorläufiger Standard ist `google/gemini-3.8-flash-tts` über OpenRouter `/api/v1/audio/speech`; Vorläufige Standardstimme ist `Charon`, `Fenrir` bleibt auswählbar. Stimme und Modell konfigurierbar halten und die aktuellen Stimmen im Modellkatalog prüfen.
 - Sprechertexte segmentweise mit stabilen IDs pflegen; gemessene Audio-Dauern und definierte Pausen für die Timeline nutzen. `npm run tts:sample` zeigt ohne `--generate` nur eine Vorschau. API-Schlüssel ausschließlich aus der Umgebung; kostenpflichtige Generierung und anschließende Hörprobe nur nach gesonderter Freigabe.

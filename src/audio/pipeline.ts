@@ -26,7 +26,7 @@ async function inspect(file: string) {
   const duration = Number(probe.format.duration);
   const sampleRate = Number(probe.streams[0]?.sample_rate);
   const channels = probe.streams[0]?.channels;
-  if (probe.streams[0]?.codec_name !== 'mp3' || !Number.isFinite(duration) || !(duration > 0 && sampleRate > 0 && channels > 0)) throw new Error('Ungültige MP3-Metadaten');
+  if (probe.streams[0]?.codec_name !== 'pcm_s16le' || !Number.isFinite(duration) || !(duration > 0 && sampleRate > 0 && channels > 0)) throw new Error('Ungültige WAV-Metadaten');
   return {duration, sampleRate, channels};
 }
 
@@ -36,7 +36,7 @@ export async function generateSegment(segment: Segment, config: {voice: string; 
   const text = segment.spokenText ?? segment.displayText;
   const hash = sha256(JSON.stringify({version: 2, text, backend: backend.cacheKey, voice: config.voice, language: 'de'}));
   await mkdir(config.cacheDir, {recursive: true});
-  const file = join(config.cacheDir, `${hash}.mp3`);
+  const file = join(config.cacheDir, `${hash}.wav`);
   let metadata: Awaited<ReturnType<typeof inspect>>;
   try {
     const bytes = await readFile(file);
@@ -49,13 +49,20 @@ export async function generateSegment(segment: Segment, config: {voice: string; 
     try { await exec('ffprobe', ['-version']); } catch { throw new Error('ffprobe ist nicht verfügbar'); }
     // Invalid cache entries are never reused. A failed regeneration leaves no partial cache file.
     const result = await backend.synthesize({text, language: 'de', voice: config.voice});
-    if (result.mimeType !== 'audio/mpeg' || !result.audio.length) throw new Error('Ungültiges Audio');
+    if (result.mimeType !== 'audio/pcm' || !result.audio.length || result.audio.length % 2 !== 0) throw new Error('Ungültiges Audio');
     const temporary = join(config.cacheDir, `.${hash}.${randomUUID()}.tmp`);
     try {
-      await writeFile(temporary, result.audio, {flag: 'wx'});
+      const bytes = Buffer.from(result.audio);
+      const isWav = bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WAVE';
+      const header = Buffer.alloc(44);
+      header.write('RIFF', 0); header.writeUInt32LE(bytes.length + 36, 4); header.write('WAVEfmt ', 8);
+      header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
+      header.writeUInt32LE(24000, 24); header.writeUInt32LE(48000, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
+      header.write('data', 36); header.writeUInt32LE(bytes.length, 40);
+      await writeFile(temporary, isWav ? bytes : Buffer.concat([header, bytes]), {flag: 'wx'});
       metadata = await inspect(temporary);
       await rename(temporary, file);
-      await writeFile(`${file}.sha256`, sha256(result.audio));
+      await writeFile(`${file}.sha256`, sha256(await readFile(file)));
     } finally {
       await rm(temporary, {force: true});
     }

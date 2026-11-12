@@ -33,19 +33,21 @@ Siehe [Timer-Storyboard](docs/timer-grundlagen.md) und [Remotion-Dokumentation](
 
 ### Sprechertext mit OpenRouter
 
-Standardmodell ist `google/gemini-3.8-flash-tts`. Die Stimme wird bewusst nicht festgelegt. Im [OpenRouter-Modellkatalog](https://openrouter.ai/api/v1/models?output_modalities=speech) stehen die aktuell unterstützten Stimmen unter `supported_voices`; Modell und Stimme müssen zusammenpassen. Die [Speech-API](https://openrouter.ai/docs/guides/overview/multimodal/tts) liefert Audio-Bytes; die Implementierung fordert MP3 an und überprüft Content-Type und Codec. Die spezifische Kombination aus Modell, Stimme und Format muss beim freigegebenen Live-Test bestätigt werden.
+Das vorläufige Standardmodell ist `google/gemini-3.8-flash-tts`, die Standardstimme `Charon`; `Fenrir` ist eine Alternative. Die aktuellen Stimmen stehen im [OpenRouter-Modellkatalog](https://openrouter.ai/api/v1/models?output_modalities=speech) unter `supported_voices`. Der [Speech-Endpunkt](https://openrouter.ai/docs/guides/overview/multimodal/tts) akzeptiert für Gemini PCM. Die Pipeline fordert PCM an, prüft Status und Content-Type und speichert WAV-Dateien; bei rohem PCM werden nach [Google-Spezifikation](https://ai.google.dev/gemini-api/docs/speech-generation) 24 kHz, Mono und 16 Bit little-endian verwendet. `ffprobe` ermittelt die tatsächlichen Eigenschaften der fertigen Dateien.
 
-Voraussetzungen: Node.js 24 und `ffprobe` aus FFmpeg. Texte werden manuell in kurze, inhaltlich abgeschlossene Abschnitte aufgeteilt, siehe [Fixture](fixtures/tts-sample.json). Jede stabile ID darf nur einmal vorkommen. `displayText` ist der Anzeigetext, `spokenText` optional der abweichende Sprechtext, `pauseSeconds` die Pause danach. IDs beim Überarbeiten beibehalten. Keine Wort-Timestamps werden erzeugt.
+Voraussetzungen: Node.js 24 und FFmpeg/ffprobe. Der API-Key wird ausschließlich aus `OPENROUTER_API_KEY` geladen und darf nicht ins Repository oder in Logs. Texte stehen in kurzen, inhaltlich abgeschlossenen Abschnitten; siehe [Fixture](fixtures/tts-sample.json). IDs bleiben beim Überarbeiten stabil. `displayText` ist der Anzeigetext, optional `spokenText` der abweichende Sprechtext und `pauseSeconds` die Pause danach. Es werden keine Wort-Timestamps erfunden.
 
 ```bash
-# Nur Vorschau, ohne API-Anfrage oder API-Key:
-TTS_VOICE=Kore npm run tts:sample
-# Erst nach ausdrücklicher Budgetfreigabe, mit lokal gesetztem OPENROUTER_API_KEY:
-TTS_VOICE=Kore npm run tts:sample -- --input fixtures/tts-sample.json --generate
+# Nur Vorschau; kein Schlüssel und keine Anfrage nötig:
+npm run tts:sample
+# Nach Budgetfreigabe, mit gesetztem OPENROUTER_API_KEY:
+npm run tts:sample -- --generate --output out/tts-charon
+TTS_VOICE=Fenrir npm run tts:sample -- --generate --output out/tts-fenrir
+# Intro aus dem tatsächlich gemessenen Charon-Manifest vorbereiten und exportieren:
+npm run tts:prepare -- out/tts-charon/manifest.json
+npx remotion render Stm32TimerIntro out/stm32-timer-intro.mp4 --props=out/timer-intro-props.json --codec=h264 --audio-codec=aac
 ```
 
-`Kore` ist nur ein Beispiel aus dem Katalog, keine festgelegte Stimme. `TTS_MODEL` überschreibt das Modell. Mit `--input` wird eine andere JSON-Segmentliste gewählt; `--output` ändert das Ausgabeverzeichnis (Standard `out/tts-sample`). Den Schlüssel ausschließlich als Umgebungsvariable setzen; niemals im Repository oder in Logs ablegen. Ein Aufruf mit `--generate` kann Kosten verursachen, auch beim Neuerzeugen beschädigter Cache-Dateien; vorab Budget und Preise prüfen. Keine automatischen Wiederholungen bei API-Fehlern.
+Die lokale, ignorierte `.env` kann mit `set -a; source .env; set +a` in die Shell geladen werden. `TTS_MODEL` und `TTS_VOICE` überschreiben Modell und Stimme; `--input` wählt eine andere Segmentliste und `--output` das Cache-Verzeichnis. Live-Aufrufe können Kosten verursachen; Budget und Modellpreise vorab prüfen. Es gibt keine automatischen API-Wiederholungen. Beschädigte Cache-Dateien werden bei einem erneuten Aufruf mit `--generate` kostenpflichtig neu erzeugt.
 
-Der Cache-Schlüssel umfasst Sprechtext, Sprache, Stimme und Backend-Konfiguration. Dateien werden vor Wiederverwendung anhand ihrer Prüfsumme und mit `ffprobe` geprüft. Das Manifest enthält Texte, Backend-Konfiguration, Hashes, Dateien, gemessene Dauern, Kanäle und Sampleraten sowie die bei 30 fps gerundeten Frame-Grenzen. Die Audio-Dateien für eine Remotion-Composition in deren öffentliche Assets übernehmen und die Manifest-Grenzen für Sequenzen verwenden; die Composition wird nicht automatisch geändert. Bei Zeitplanänderungen Manifest erneut erzeugen. Audio in `out/` bleibt unversioniert.
-
-Ein bezahlter Live-Test, die Prüfung der deutschen Aussprache englischer Fachbegriffe und der kurze Audio/Video-Export stehen bis zur gesonderten Freigabe aus. Die Offline-Tests verwenden Mock-Antworten und lokal synthetisierte Testtöne.
+Das Manifest enthält Texte, Backend-Konfiguration, Hashes, Dateien, gemessene Dauern und die bei 30 fps gerundeten Frame-Grenzen. `tts:prepare` übernimmt die drei Timer-Segmente in `public/tts-generated/` und erzeugt Props für die dauerhafte Composition. Diese generierten Audiodateien und `out/` bleiben unversioniert; nach einer Neugenerierung muss `tts:prepare` erneut ausgeführt werden. Die Einführung nutzt Segmentgrenzen, keine Wort-Timestamps. Die menschliche Hörprüfung von Aussprache und Stimmen ist weiterhin erforderlich.
