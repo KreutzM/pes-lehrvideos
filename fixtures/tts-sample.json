@@ -1,0 +1,5 @@
+[
+  {"id":"timer-01","displayText":"Der Prescaler teilt den Timer-Takt.","pauseSeconds":0.3},
+  {"id":"timer-02","displayText":"Der Duty Cycle wird mit Output Compare eingestellt.","pauseSeconds":0.3},
+  {"id":"timer-03","displayText":"Der Clock Tree des STM32 bestimmt den Timer-Takt.","pauseSeconds":0}
+]

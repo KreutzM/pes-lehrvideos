@@ -40,3 +40,8 @@ Das produktive, von Hermes-Agent/Telegram verwendete Nachbarprojekt `~/projects/
 - Commits/Pushes nur, wenn der Auftrag das ausdrücklich einschließt; ansonsten einen sauberen Diff bereitstellen. Für `.git`-Schreibzugriff können trotz `workspace-write` gesonderte Freigaben erforderlich sein.
 - Routineaktionen innerhalb des Workspaces ohne zusätzliche Rückfragen ausführen. Das projektlokale Codex-Profil hält `on-request` plus `auto_review` für tatsächliche Berechtigungsüberschreitungen; es ersetzt keine Sicherheitsgrenzen.
 - Projektspezifische Codex-Konfiguration und Hinweise: `.codex/config.toml` und `docs/codex-konfiguration.md`.
+
+## TTS-Workflow
+
+- Vorläufiger Standard ist `google/gemini-3.8-flash-tts` über OpenRouter `/api/v1/audio/speech`; Stimme und Modell konfigurierbar halten und die aktuellen Stimmen im Modellkatalog prüfen. Keine Stimme als endgültig voraussetzen.
+- Sprechertexte segmentweise mit stabilen IDs pflegen; gemessene Audio-Dauern und definierte Pausen für die Timeline nutzen. `npm run tts:sample` zeigt ohne `--generate` nur eine Vorschau. API-Schlüssel ausschließlich aus der Umgebung; kostenpflichtige Generierung und anschließende Hörprobe nur nach gesonderter Freigabe.

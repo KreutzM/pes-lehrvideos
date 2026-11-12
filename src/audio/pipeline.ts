@@ -1,40 +1,74 @@
-import {createHash} from 'node:crypto';
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {createHash, randomUUID} from 'node:crypto';
+import {mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import type {TtsBackend} from './tts.ts';
 
 export type Segment = {id: string; displayText: string; spokenText?: string; pauseSeconds: number};
-export type AudioSegment = Segment & {model: string; voice: string; hash: string; file: string; duration: number; sampleRate: number; channels: number};
+export type AudioSegment = Segment & {providerConfig: string; voice: string; hash: string; audioHash: string; file: string; duration: number; sampleRate: number; channels: number};
 const exec = promisify(execFile);
+const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 
-export async function generateSegment(segment: Segment, config: {model: string; voice: string; cacheDir: string}, backend: TtsBackend): Promise<AudioSegment> {
-  if (!/^[a-zA-Z0-9_-]+$/.test(segment.id)) throw new Error('Ungültige Segment-ID');
-  const text = segment.spokenText ?? segment.displayText;
-  const hash = createHash('sha256').update(JSON.stringify({version: 1, text, model: config.model, voice: config.voice, format: 'mp3'})).digest('hex');
-  await mkdir(config.cacheDir, {recursive: true});
-  const file = join(config.cacheDir, `${hash}.mp3`);
-  try { await readFile(file); } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    const result = await backend.synthesize({text, language: 'de', voice: config.voice});
-    if (result.mimeType !== 'audio/mpeg' || !result.audio.length) throw new Error('Ungültiges Audio');
-    await writeFile(file, result.audio);
+export function validateSegments(segments: Segment[]): void {
+  if (!Array.isArray(segments) || segments.length === 0) throw new Error('Segmente fehlen');
+  const ids = new Set<string>();
+  for (const segment of segments) {
+    if (!segment || typeof segment.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(segment.id) || ids.has(segment.id)) throw new Error('Ungültige oder doppelte Segment-ID');
+    ids.add(segment.id);
+    if (typeof segment.displayText !== 'string' || !segment.displayText.trim() || (segment.spokenText !== undefined && (typeof segment.spokenText !== 'string' || !segment.spokenText.trim())) || !Number.isFinite(segment.pauseSeconds) || segment.pauseSeconds < 0) throw new Error(`Ungültiger Inhalt in Segment ${segment.id}`);
   }
-  const {stdout} = await exec('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=sample_rate,channels:format=duration', '-of', 'json', file]);
-  const probe = JSON.parse(stdout) as {streams: {sample_rate: string; channels: number}[]; format: {duration: string}};
+}
+
+async function inspect(file: string) {
+  const {stdout} = await exec('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_name,sample_rate,channels:format=duration', '-of', 'json', file]);
+  const probe = JSON.parse(stdout) as {streams: {codec_name: string; sample_rate: string; channels: number}[]; format: {duration: string}};
   const duration = Number(probe.format.duration);
   const sampleRate = Number(probe.streams[0]?.sample_rate);
   const channels = probe.streams[0]?.channels;
-  if (!(duration > 0 && sampleRate > 0 && channels > 0)) throw new Error('Ungültige Audio-Metadaten');
-  return {...segment, model: config.model, voice: config.voice, hash, file, duration, sampleRate, channels};
+  if (probe.streams[0]?.codec_name !== 'mp3' || !Number.isFinite(duration) || !(duration > 0 && sampleRate > 0 && channels > 0)) throw new Error('Ungültige MP3-Metadaten');
+  return {duration, sampleRate, channels};
+}
+
+export async function generateSegment(segment: Segment, config: {voice: string; cacheDir: string}, backend: TtsBackend): Promise<AudioSegment> {
+  validateSegments([segment]);
+  if (!config.voice.trim() || !backend.cacheKey) throw new Error('Stimme und Backend-Konfiguration sind erforderlich');
+  const text = segment.spokenText ?? segment.displayText;
+  const hash = sha256(JSON.stringify({version: 2, text, backend: backend.cacheKey, voice: config.voice, language: 'de'}));
+  await mkdir(config.cacheDir, {recursive: true});
+  const file = join(config.cacheDir, `${hash}.mp3`);
+  let metadata: Awaited<ReturnType<typeof inspect>>;
+  try {
+    const bytes = await readFile(file);
+    const expected = await readFile(`${file}.sha256`, 'utf8');
+    if (sha256(bytes) !== expected) throw new Error('Cache-Prüfsumme stimmt nicht');
+    metadata = await inspect(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT' && (error as NodeJS.ErrnoException).syscall?.startsWith('spawn')) throw new Error('ffprobe ist nicht verfügbar');
+    // Check the local dependency before a potentially billable request.
+    try { await exec('ffprobe', ['-version']); } catch { throw new Error('ffprobe ist nicht verfügbar'); }
+    // Invalid cache entries are never reused. A failed regeneration leaves no partial cache file.
+    const result = await backend.synthesize({text, language: 'de', voice: config.voice});
+    if (result.mimeType !== 'audio/mpeg' || !result.audio.length) throw new Error('Ungültiges Audio');
+    const temporary = join(config.cacheDir, `.${hash}.${randomUUID()}.tmp`);
+    try {
+      await writeFile(temporary, result.audio, {flag: 'wx'});
+      metadata = await inspect(temporary);
+      await rename(temporary, file);
+      await writeFile(`${file}.sha256`, sha256(result.audio));
+    } finally {
+      await rm(temporary, {force: true});
+    }
+  }
+  const audioHash = sha256(await readFile(file));
+  return {...segment, providerConfig: backend.cacheKey, voice: config.voice, hash, audioHash, file, ...metadata};
 }
 
 export function timeline(segments: AudioSegment[], fps: number) {
-  if (!(fps > 0)) throw new Error('Ungültige Bildrate');
+  if (!Number.isFinite(fps) || !(fps > 0)) throw new Error('Ungültige Bildrate');
   let seconds = 0;
   return segments.map((segment) => {
-    if (!(segment.duration > 0) || !(segment.pauseSeconds >= 0)) throw new Error('Ungültige Dauer');
+    if (!Number.isFinite(segment.duration) || !Number.isFinite(segment.pauseSeconds) || !(segment.duration > 0) || !(segment.pauseSeconds >= 0)) throw new Error('Ungültige Dauer');
     const startFrame = Math.round(seconds * fps);
     seconds += segment.duration;
     const endFrame = Math.round(seconds * fps);
