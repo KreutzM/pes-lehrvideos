@@ -59,3 +59,14 @@ OpenRouter liefert bei rohem PCM in der getesteten Konfiguration keine vollstän
 Für neue wissenschaftlich korrekte Episoden **mit [docs/pes/INDEX.md](docs/pes/INDEX.md) beginnen**. Dort sind Lernziele, Themenbereiche, Hardwarekontext, Coderichtlinien, typische Stolperfallen und ein [Quellenregister](docs/pes/quellenregister.md) verlinkt. Die Originalunterlagen stehen öffentlich unter [thm-pes/materialien](https://github.com/thm-pes/materialien); sie werden hier **nicht dupliziert**. Interne Musterlösungen und Bewertungsraster werden nicht in dieses Repository übernommen.
 
 `AGENTS.md` verpflichtet Codex dazu, vor fachlichen Videoarbeiten den thematischen Leseweg zu durchlaufen und echte MCU-/Boardaussagen gegen die Originaldokumente zu prüfen. Kursanforderungen und Termine können sich ändern; die aktuellen Aufgabenblätter beziehungsweise Moodle sind maßgeblich.
+
+### Episode 01: Timer und PWM
+
+`Stm32TimerPwm01` ist eine stumme, vierminütige visuelle Vorschau mit sechs Abschnitten. [Storyboard, Annahmen und Quellen](docs/episodes/timer-pwm-01/storyboard.md) dokumentieren das Modell, die Boardgrenzen und den späteren Audioablauf. Vorschau rendern:
+
+```sh
+npx remotion render Stm32TimerPwm01 out/timer-pwm-01-preview.mp4 --codec=h264 --is-production=false
+npm run tts:sample -- --input docs/episodes/timer-pwm-01/sprecher.json
+```
+
+Die TTS-Vorschau sendet keine Anfrage. Für Sprachdateien ist eine separate Kostenfreigabe erforderlich; nach Erzeugung und `tts:prepare` nimmt die Composition die vorbereiteten Props mit gemessenen Abschnittslängen entgegen.

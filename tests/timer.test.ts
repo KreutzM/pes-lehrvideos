@@ -5,3 +5,15 @@ const c = {clockHz: 1_000_000, psc: 9, arr: 9, ccr: 4};
 test('calculates counter, PWM frequency and duty', () => { assert.deepEqual(timerMetrics(c), {counterHz:100000,pwmHz:10000,duty:0.4}); });
 test('PWM transitions and wraps at ARR + 1', () => { assert.deepEqual([0,3,4,9,10].map(t => timerAtTick(c,t)), [{cnt:0,high:true},{cnt:3,high:true},{cnt:4,high:false},{cnt:9,high:false},{cnt:0,high:true}]); });
 test('handles zero and full duty and rejects invalid inputs', () => { assert.equal(timerMetrics({...c,ccr:0}).duty,0); assert.equal(timerMetrics({...c,ccr:10}).duty,1); assert.equal(timerAtTick({...c,ccr:10},9).high,true); assert.throws(() => timerMetrics({...c,arr:-1})); assert.throws(() => timerAtTick(c,-1)); });
+test('all counter values and duty extremes agree in one cycle', () => {
+ for (const ccr of [0, 4, 9, 10]) {
+  const config = {...c, ccr};
+  const states = Array.from({length: config.arr + 1}, (_, tick) => timerAtTick(config, tick));
+  assert.deepEqual(states.map(s => s.cnt), [0,1,2,3,4,5,6,7,8,9]);
+  assert.equal(states.filter(s => s.high).length / states.length, timerMetrics(config).duty);
+  assert.deepEqual(timerAtTick(config, 10), timerAtTick(config, 0));
+ }
+ assert.equal(timerMetrics({...c, ccr:9}).duty, 0.9);
+ assert.throws(() => timerMetrics({...c, arr:0}), /ARR=0/);
+ assert.equal(timerMetrics({...c, psc:0}).counterHz, 1_000_000);
+});
