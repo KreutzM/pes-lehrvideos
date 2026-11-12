@@ -12,3 +12,16 @@ export function timerAtTick(c: TimerConfig, tick: number) {
   const cnt = tick % (c.arr + 1);
   return {cnt, high: cnt < c.ccr};
 }
+
+/** Active, already-loaded PSC/ARR values; inputEdges is counted from a known zero state. */
+export function timerAtInputEdge(c: TimerConfig, inputEdges: number) {
+  timerMetrics(c);
+  if (!Number.isSafeInteger(inputEdges) || inputEdges < 0) throw new RangeError('Invalid input edge count');
+  const counterTicks = Math.floor(inputEdges / (c.psc + 1));
+  return {...timerAtTick(c, counterTicks), prescalerPhase: inputEdges % (c.psc + 1), counterTicks, increment: inputEdges > 0 && inputEdges % (c.psc + 1) === 0};
+}
+
+/** Conceptual normal output: no break, idle, complementary output or board voltage modeled. */
+export function channelOutput(referenceHigh: boolean, ccEnabled: boolean, mainOutputEnabled: boolean, inverted: boolean): boolean | null {
+  return ccEnabled && mainOutputEnabled ? referenceHigh !== inverted : null;
+}

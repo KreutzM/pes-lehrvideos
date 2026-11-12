@@ -48,7 +48,7 @@ npm run tts:prepare -- out/tts-charon-passage/manifest.json timer-intro
 npx remotion render Stm32TimerIntro out/stm32-timer-intro.mp4 --props=out/tts-prepared/timer-intro.json --codec=h264 --audio-codec=aac
 ```
 
-Die lokale, ignorierte `.env` kann mit `set -a; source .env; set +a` in die Shell geladen werden. `TTS_MODEL` und `TTS_VOICE` überschreiben Modell und Stimme; `--input` wählt eine andere Segmentliste und `--output` das Cache-Verzeichnis. Live-Aufrufe können Kosten verursachen; Budget und Modellpreise vorab prüfen. Es gibt keine automatischen API-Wiederholungen. Beschädigte Cache-Dateien werden bei einem erneuten Aufruf mit `--generate` kostenpflichtig neu erzeugt.
+Die lokale, ignorierte `.env` kann mit `set -a; source .env; set +a` in die Shell geladen werden. `TTS_MODEL` und `TTS_VOICE` überschreiben Modell und Stimme; `--input` wählt eine andere Segmentliste und `--output` das Cache-Verzeichnis. Live-Aufrufe können Kosten verursachen; die reguläre kostengünstige Gemini-3.8-Flash-TTS-Nutzung ist freigegeben, ungewöhnlich kostenintensive Aktionen erfordern vorherige Rückfrage. Es gibt keine automatischen API-Wiederholungen. Beschädigte Cache-Dateien werden bei einem erneuten Aufruf mit `--generate` kostenpflichtig neu erzeugt.
 
 Das [Beispiel](fixtures/tts-passage.json) enthält `passages` mit stabiler ID, zusammenhängendem `text`, optional `voice`, `model`, `instructions` und `pauseSeconds` sowie unabhängig davon `sections` mit ID, `passageId`, Text und optionaler Visualisierung. Das generierte Manifest enthält Dateien, Cache-Schlüssel und gemessene Dauern. Optionale Anker `{startSeconds, endSeconds, source: "manual"}` beziehen sich auf den Beginn der jeweiligen Passage. Für späteres Forced Alignment ist `source: "forced-alignment"` vorgesehen; es findet keine automatische Ausrichtung statt. `tts:prepare` übernimmt beliebig viele Segmente in der Manifest-Reihenfolge und schreibt geprüfte Audiodateien unter `public/tts-generated/<Episoden-ID>/` sowie Props unter `out/tts-prepared/<Episoden-ID>.json`. Die Episoden-ID muss eindeutig sein. Neue Manifeste referenzieren Dateien relativ zum Manifest; ältere absolute Pfade werden auf den Dateinamen neben dem Manifest abgebildet. Bei einem Rechnerwechsel Manifest und WAV-Dateien gemeinsam kopieren. FPS stammen aus dem Manifest, Dauer und Frame-Grenzen aus den gemessenen Samples und Pausen. Diese generierten Audiodateien und `out/` bleiben unversioniert; nach einer Neugenerierung muss `tts:prepare` erneut ausgeführt werden. Nicht verankerte Abschnitte sind während der gesamten zugehörigen Passage sichtbar; Satz- oder Wortgrenzen werden nicht geschätzt. Die menschliche Hörprüfung von Aussprache und Stimmen ist weiterhin erforderlich.
 
@@ -62,11 +62,13 @@ Für neue wissenschaftlich korrekte Episoden **mit [docs/pes/INDEX.md](docs/pes/
 
 ### Episode 01: Timer und PWM
 
-`Stm32TimerPwm01` ist eine stumme, vierminütige visuelle Vorschau mit sechs Abschnitten. [Storyboard, Annahmen und Quellen](docs/episodes/timer-pwm-01/storyboard.md) dokumentieren das Modell, die Boardgrenzen und den späteren Audioablauf. Vorschau rendern:
+`Stm32TimerPwm01` verwendet im Studio ohne Props die stumme 240-s-Vorschau. Für die Audiofassung werden die gemessenen Passagen und Pausen als Props geladen; ihre Dauer ist nicht auf vier Minuten gestreckt. [Storyboard, Annahmen und Quellen](docs/episodes/timer-pwm-01/storyboard.md) dokumentieren die Grenzen des Modells.
 
 ```sh
-npx remotion render Stm32TimerPwm01 out/timer-pwm-01-preview.mp4 --codec=h264 --is-production=false
-npm run tts:sample -- --input docs/episodes/timer-pwm-01/sprecher.json
+# Reguläre TTS-Produktion ist projektweit freigegeben; Schlüssel nur aus der Umgebung.
+TTS_VOICE=Charon npm run tts:sample -- --input docs/episodes/timer-pwm-01/sprecher.json --output out/tts-timer-pwm-01 --generate
+npm run tts:prepare -- out/tts-timer-pwm-01/manifest.json timer-pwm-01
+npx remotion render Stm32TimerPwm01 out/timer-pwm-01-charon.mp4 --props=out/tts-prepared/timer-pwm-01.json --codec=h264 --audio-codec=aac --is-production=false
 ```
 
-Die TTS-Vorschau sendet keine Anfrage. Für Sprachdateien ist eine separate Kostenfreigabe erforderlich; nach Erzeugung und `tts:prepare` nimmt die Composition die vorbereiteten Props mit gemessenen Abschnittslängen entgegen.
+WAV-Cache und Manifest liegen in `out/tts-timer-pwm-01/`, vorbereitete Props in `out/tts-prepared/timer-pwm-01.json`. Generierte Audio- und Videodateien bleiben unversioniert. Die menschliche Hör- und Sichtabnahme steht aus; ungewöhnlich kostenintensive Aktionen benötigen weiterhin vorherige Rückfrage.

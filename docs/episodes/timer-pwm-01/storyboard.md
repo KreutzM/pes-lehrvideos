@@ -4,18 +4,29 @@ Zielgruppe: PES-Studierende mit C- und GPIO-Grundlagen. Lernziele: Timer als MCU
 
 ## Storyboard und Timeline
 
-Die stumme Vorschau dauert 240 s, sechs Abschnitte zu je 40 s bei 30 fps. Das ist ein vorläufiges visuelles Timing, keine geschätzte Sprach-Synchronisation. Mit sechs anhand `sprecher.json` erzeugten Passagen bestimmt das vorhandene Manifest die Abschnittsgrenzen; Pausen bleiben beim vorhergehenden Abschnitt. Animationen verwenden keine geschätzten Satzmarken. Nach TTS-Erzeugung ist die Timeline fachlich und akustisch erneut zu prüfen.
+Die Audiofassung nutzt sechs tatsächlich gemessene Passagen und je eine Sekunde Pause. Bei 30 fps ist die Dauer 6303 Frames (210,1 s); die Abschnittsgrenzen folgen den Startframes im vorbereiteten Manifest. Die 240 s der stummen Vorschau sind nur ein Fallback ohne Audio. Es gibt keine geschätzten Satz- oder Wortzeitmarken; innerhalb der Abschnitte laufen die erklärenden Animationen wiederholt. Die genaue Sprech-/Bildwirkung muss menschlich geprüft werden.
 
-| Zeit Vorschau | Abschnitt und Bildidee | Sprecherpassage |
+| Start Audiofassung | Abschnitt und Bildidee | Passage / Audio-Dauer |
 | --- | --- | --- |
-| 00:00–00:40 | MCU mit getrennten CPU-/Timerblöcken, symbolische LED | motivation |
-| 00:40–01:20 | RCC → APB2 → TIMPRE-Abhängigkeit → TIM1 → PSC, angenommener Beispielwert | clock |
-| 01:20–02:00 | Zeitlupen-CNT läuft 0 bis 9 und springt zurück; Teiler und Periodenrechnung | counter |
-| 02:00–02:40 | Gleicher Zustand als CNT/CCR-Vergleich, synchroner Cursor und OC1REF-Verlauf; 0 % und 90 % | pwm |
-| 02:40–03:20 | Konzeptkette OC2REF → CC2E/MOE → PE11/AF1 → aktiv-low DOT; Ziffernwahl und SDRAM-Konflikt | board |
-| 03:20–04:00 | PSC/ARR, CCR und Ausgangsvoraussetzungen; zwei offene Transferfragen | transfer |
+| 00:00,000 | MCU mit getrennten CPU-/Timerblöcken, symbolische LED | motivation / 31,24 s |
+| 00:32,233 | RCC/HCLK, APB2 und Timer-Takterzeugung; TIMPRE und APB-Teiler als Konfiguration | clock / 28,36 s |
+| 01:01,600 | 10 Eingangsflanken pro CNT-Inkrement, Zeitlupe, ARR und Periodenrechnung | counter / 33,36 s |
+| 01:35,967 | CNT/CCR-Vergleich, synchroner Cursor und OC1REF-Verlauf; 0 % und 90 % | pwm / 36,84 s |
+| 02:13,800 | Konzeptmodell OC2REF, CC2E, MOE und Polarität; PE11, DOT und SDRAM-Konflikt | board / 39,76 s |
+| 02:54,567 | PSC/ARR, CCR und Ausgangsvoraussetzungen; zwei offene Transferfragen | transfer / 34,52 s |
 
-Sprechertext: [`sprecher.json`](sprecher.json), sechs zusammenhängende Passagen mit stabilen IDs. Beispiel zum Vorbereiten ohne Anfrage: `npm run tts:sample -- --input docs/episodes/timer-pwm-01/sprecher.json`. Erst nach separater Kostenfreigabe mit `--generate` erzeugen, anschließend `npm run tts:prepare -- out/tts-timer-pwm-01/manifest.json timer-pwm-01` und die ausgegebenen Props für `Stm32TimerPwm01` verwenden. Die Audiodauern und Pausen stammen dann aus der vorhandenen Pipeline. Charon/Kore, Aussprache und Vollständigkeit menschlich prüfen.
+Sprechertext: [`sprecher.json`](sprecher.json), sechs zusammenhängende Passagen mit stabilen IDs. Die reguläre kostengünstige TTS-Produktion mit Gemini 3.8 Flash TTS / Charon ist gemäß Projektauftrag vom 12.11.2026 freigegeben. Der Cache liegt unter `out/tts-timer-pwm-01/`, das Manifest unter `out/tts-timer-pwm-01/manifest.json`; vorbereitete Props stehen in `out/tts-prepared/timer-pwm-01.json`, kopierte Remotion-Assets in `public/tts-generated/timer-pwm-01/`. Das vollständige MP4 liegt lokal unter `out/timer-pwm-01-charon.mp4`. Diese generierten Dateien sind ignoriert und nicht versioniert.
+
+Für diese Generation lauten die WAV-Dateien im Cache:
+
+| Passage | WAV-Datei |
+| --- | --- |
+| motivation | `out/tts-timer-pwm-01/423130129e722f519e41bb59f91989b7f484b120f29cb4a827d9620cc0ae10e2.wav` |
+| clock | `out/tts-timer-pwm-01/57d325a98eb1fddbf2bcbfea27fd3f4ace3ad9a528bba83caf03e0817d8aac11.wav` |
+| counter | `out/tts-timer-pwm-01/f44c8cd36db8eef6ad5cd1422bfe8f37b2ff3d49b1c7ecae370d2c7a2a3d9207.wav` |
+| pwm | `out/tts-timer-pwm-01/6319f24c8000c11e65ba3efb246076d10c9500a399a9a6994a097fe09833ca6e.wav` |
+| board | `out/tts-timer-pwm-01/d2e25add0b844a763de5ae39e02147de7b4ffe277545ed593bef1c28b3b8fbea.wav` |
+| transfer | `out/tts-timer-pwm-01/ccbabb4a1b47177c245de4ab7755d898c46822f5abc934e3e3e29ad8c7d9fc39.wav` |
 
 ## Modell und Grenzen
 
@@ -35,4 +46,4 @@ Materialstand: [`thm-pes/materialien@12546f264bcb6344c556079c9c6b95085731464f`](
 
 ## Offene Abnahme
 
-Keine neuen TTS-Dateien; menschliche Hörprüfung und fachliche Freigabe stehen aus. Reale RCC-/TIMPRE-, FMC-, Pin- und Polaritätskonfiguration am jeweiligen Aufbau prüfen. Kein finales Video mit echtem Audio vor Kostenfreigabe und Hörabnahme.
+Menschliche Hörprüfung auf Aussprache und Vollständigkeit sowie gemeinsame Sicht-/Hörprüfung auf Didaktik, statische Phasen und zeitliche Passung stehen aus. Reale RCC-/TIMPRE-, FMC-, Pin- und Polaritätskonfiguration am jeweiligen Aufbau prüfen. Das Konzeptmodell des Kanalausgangs setzt normalen aktiven Betrieb ohne Break voraus und modelliert weder Idle-/Break-Pegel noch tatsächliche Boardspannung.

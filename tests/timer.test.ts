@@ -17,3 +17,18 @@ test('all counter values and duty extremes agree in one cycle', () => {
  assert.throws(() => timerMetrics({...c, arr:0}), /ARR=0/);
  assert.equal(timerMetrics({...c, psc:0}).counterHz, 1_000_000);
 });
+test('prescaler advances CNT only after each PSC+1 input edges', async () => {
+ const {timerAtInputEdge} = await import('../src/models/timer.ts');
+ assert.deepEqual([0,1,9,10,11,19,20,100].map(n => { const s = timerAtInputEdge(c,n); return [s.prescalerPhase,s.cnt,s.increment]; }), [[0,0,false],[1,0,false],[9,0,false],[0,1,true],[1,1,false],[9,1,false],[0,2,true],[0,0,true]]);
+ assert.equal(timerAtInputEdge({...c,psc:0},1).cnt,1);
+ assert.throws(() => timerAtInputEdge(c,-1));
+});
+test('conceptual output requires both gates and applies polarity', async () => {
+ const {channelOutput} = await import('../src/models/timer.ts');
+ for (const high of [true,false]) {
+  assert.equal(channelOutput(high,false,true,false),null);
+  assert.equal(channelOutput(high,true,false,false),null);
+  assert.equal(channelOutput(high,true,true,false),high);
+  assert.equal(channelOutput(high,true,true,true),!high);
+ }
+});
