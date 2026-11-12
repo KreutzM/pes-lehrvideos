@@ -1,0 +1,20 @@
+# Project-only Codex defaults for the trusted PES video repository.
+# Effective only after this repository has been trusted in the local Codex client.
+# Personal auth/host settings belong in ~/.codex/config.toml.
+model = "gpt-6.1-terra"
+model_reasoning_effort = "high"
+
+# Routine edits, npm commands, local tools and checks run inside this repository.
+# Preserve the sandbox: never use danger-full-access as a project default.
+sandbox_mode = "workspace-write"
+
+# Avoid interrupting for routine operations, but retain review for escalations.
+# auto_review depends on Codex client/account support; verify via /status.
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+[sandbox_workspace_write]
+# Allows npm/GitHub/documentation requests without a separate network prompt.
+# This is outbound network access, not permission to write outside the workspace.
+network_access = true
+# No additional writable_roots: do not grant access to Hermes or the whole home.
