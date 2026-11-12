@@ -1,6 +1,6 @@
 # Abgabe 5 – Projekt 2: Wetterstation (I²C, BME280, CAN)
 
-**Primärquellen:** [Aufgabenblatt 5](https://github.com/thm-pes/materialien/blob/main/Aufgabenblaetter/abgabe5.pdf), [Praktikumsanleitung P](https://github.com/thm-pes/materialien/blob/main/Praktikumsanleitung-PES.pdf) Kap. 9 (S. 69–76), [BME280 Datenblatt](https://github.com/thm-pes/materialien/blob/main/Resourcen/BME280_datenblatt.pdf), [I²C-Einführung](https://github.com/thm-pes/materialien/blob/main/Resourcen/Understanding_the_I2C_bus.pdf), [RM0090](https://github.com/thm-pes/materialien/blob/main/Resourcen/STM32F4-Reference-Manual.pdf).
+**Primärquellen:** [Aufgabenblatt 5](https://github.com/thm-pes/materialien/blob/main/Aufgabenblaetter/abgabe5.pdf), [Praktikumsanleitung P](https://github.com/thm-pes/materialien/blob/main/Praktikumsanleitung-PES.pdf) Kap. 9 (S. 69–76), [BME280 Datenblatt](https://github.com/thm-pes/materialien/blob/main/Resourcen/BME280_datenblatt.pdf), [BME280-Breakout-Schaltplan](https://github.com/thm-pes/materialien/blob/main/Resourcen/BME280-Environmental-Sensor-Schematic.pdf), [I²C-Einführung](https://github.com/thm-pes/materialien/blob/main/Resourcen/Understanding_the_I2C_bus.pdf), [RM0090](https://github.com/thm-pes/materialien/blob/main/Resourcen/STM32F4-Reference-Manual.pdf).
 
 ## Lernmodell
 
@@ -11,6 +11,7 @@ BME280 erfasst **Temperatur, Luftfeuchtigkeit und Luftdruck** → STM32 liest Re
 - Synchroner Bus mit **SCL** (Takt) und **SDA** (Daten), Start-/Stop-Bedingung bei SCL = HIGH, ACK/NACK, adressierte Transaktionen.
 - **Open-Drain/Open-Collector mit Pull-ups** auf SDA/SCL; keiner der Teilnehmer treibt aktiv HIGH. Spannung, Pull-up-Werte und AF/Pinverfügbarkeit im konkreten Aufbau prüfen.
 - P beschreibt 100 kHz Standardmode und 400 kHz Fastmode, im Kurskontext jedoch Standardmode; keine tatsächlich eingestellte Busfrequenz erfinden.
+- **Chip und Breakout unterscheiden:** Laut Bosch-Datenblatt betragen die Maximalwerte für **VDD und VDDIO des nackten BME280-Chips 3,6 V**. Eine mögliche **3,3-/5-V-Versorgung des Breakout-Moduls** setzt passende Zusatzbeschaltung (z. B. Pegelwandler/Regler) voraus; sie bedeutet **keine 5-V-Toleranz der Sensorpins**. Vor konkreten I²C-Pegelbildern das veröffentlichte Breakout-Schaltbild und die tatsächlich verbaute Modulrevision hinsichtlich Pull-ups, CS-/SDO- und Versorgungspfad prüfen.
 - Sensorregister-Rohwerte sind noch **keine fertigen SI-Messwerte**. Bosch-Treiber benötigt nach Datenblatt geeignete Register-Lese-/Schreib-Callbacks und Wartefunktion; Kompensationsalgorithmen aus der Bibliothek beziehen.
 
 ## CAN

@@ -8,7 +8,7 @@ Soll-Drehzahl `n_soll` → Regler → PWM-Stellgröße → Lüfter/Motor mit Tr�
 
 ## Öffentliche Hardwarefakten aus P
 
-- Beschriebener vierpoliger PC-Lüfter: 1 GND (schwarz), 2 **+5 V** (gelb), 3 Tachometer (grün), 4 PWM-Eingang (blau) – **projektspezifisch**, nicht unbesehen auf jeden PC-Lüfter übertragen (P S. 67).
+- **P v1.6, S. 67, Tabelle 2 (am Original-PDF geprüft):** Beim beschriebenen Lüfter: 1 GND (schwarz), 2 **+5 V Lüfterversorgung** (gelb), 3 Tachometer (grün), 4 PWM-Eingang (blau). **Nur für den beschriebenen Kursaufbau**, nicht als allgemeine Vier-Pin-Lüfter-Norm übernehmen; viele andere PC-Lüfter werden mit 12 V betrieben. **Versorgung am Stecker** von der **Pull-up-Spannung am PWM-Eingang** trennen; vor einem realen Anschlussbild Lüftermodell, tatsächliche Versorgung und Schaltung kontrollieren.
 - Laut P entstehen **zwei Tachopulse pro Umdrehung**. Damit gilt beim beschriebenen Lüfter: `n [rpm] = 60 · f_tacho [Hz] / 2`. Pulse/Umdrehung bei anderem Lüfter erneut prüfen.
 - PWM-Steuereingang: P nennt **21–28 kHz, nominal 25 kHz** und führt das Ansteuern über `GPIO_MODE_AF_OD` mit vom Lüfter bereitgestelltem Pull-up aus (P S. 67–68). **Nie** einen 5-V-Pegel als push-pull-Ausgang des STM32 erzeugen.
 - Das Manual erwähnt mögliche Nichtlinearität bzw. Stillstand bei kleinen Duty-Cycles. Das ist **kein quantifiziertes Regelmodell** und nicht für alle Lüfter gültig.

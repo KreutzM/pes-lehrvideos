@@ -1,6 +1,6 @@
 # PES: Kontext, Praktikumsaufbau und Lernziele
 
-**Quellen:** [P: Praktikumsanleitung v1.6](https://github.com/thm-pes/materialien/blob/main/Praktikumsanleitung-PES.pdf), Kap. 1 und 3–9; [M: Material-README](https://github.com/thm-pes/materialien/blob/main/README.md). Organisatorische Aussagen sind Quellenstand, keine verbindliche Terminauskunft.
+**Quellen:** [P: Praktikumsanleitung v1.6 vom 13.10.2026](https://github.com/thm-pes/materialien/blob/main/Praktikumsanleitung-PES.pdf), Kap. 1 und 3–9; [M: Material-README](https://github.com/thm-pes/materialien/blob/main/README.md). Organisatorische Aussagen sind Quellenstand, keine verbindliche Terminauskunft.
 
 ## Einordnung
 
@@ -18,7 +18,7 @@ THM, Modul **II2004 – Praktikum Eingebettete Systeme**. Laut Anleitung: **9 CP
 
 ## Bewertung und Abgabe – ausschließlich öffentlich dokumentierte Regeln
 
-P S. 2–5 und M: Modulnote 50 % Klausur, 50 % Praktikum; die fünf Abgaben bilden gleiche Anteile. Pro Abgabe: **Fachgespräch 70 %, Code 25 %, PDF 5 %** innerhalb der Praktikumswertung. Fachgespräch individuell; Code/PDF gruppenweise. Die Klausur muss bestanden werden. Codeabgabe im Gruppen-GitHub-Repository per Tag, PDF mit Antworten auf die kursiv gesetzten Fragen unter `docs/`; Details/aktuelle Termine im Moodle-Kurs. Keine privaten Punkteschemata übernehmen.
+P S. 2–5 und M: Modulnote 50 % Klausur, 50 % Praktikum; die fünf Abgaben bilden gleiche Anteile. Pro Abgabe: **Fachgespräch 70 %, Code 25 %, PDF 5 %** innerhalb der Praktikumswertung (**P v1.6, S. 2–3 am Original-PDF geprüft**; bei späterer Kursfassung erneut abgleichen). Fachgespräch individuell; Code/PDF gruppenweise. Die Klausur muss bestanden werden. Codeabgabe im Gruppen-GitHub-Repository per Tag, PDF mit Antworten auf die kursiv gesetzten Fragen unter `docs/`; Details/aktuelle Termine im Moodle-Kurs. Keine privaten Punkteschemata übernehmen.
 
 ## Allgemeine Lehrvideo-Lernziele (didaktische Ableitung, kein wörtlicher Syllabus)
 

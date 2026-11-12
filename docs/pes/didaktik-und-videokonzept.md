@@ -43,4 +43,5 @@
 - [ ] TTS-Datei und Manifest geprüft; Szene läuft synchron zu echten Audiodauern.
 - [ ] MP4-Codec, Auflösung, FPS, AAC, Tonspur, Ende und Pausen über FFprobe und Hörprobe validiert.
 - [ ] Keine Lösungen/Interna aus Bewertungsunterlagen, keine geheimen Schlüssel oder studentischen Daten enthalten.
+- [ ] **Freigabestopp für reale Hardwareaussagen:** Bei ungeprüfter tatsächlicher Pin-/Boardverdrahtung, Spannung, TIM-Takt, Ausgangspolarität oder Ressourcenkollision nicht als verifiziertes Boardverhalten publizieren. Erst die Primärquelle und ggf. Firmware prüfen oder sichtbar als abstrakte Simulation kennzeichnen.
 - [ ] Offene Punkte ausdrücklich dokumentiert; ohne fachliche Freigabe keine falsche Sicherheit vortäuschen.

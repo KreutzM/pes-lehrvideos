@@ -14,7 +14,7 @@ f_CNT = f_TIM / (PSC + 1)
 f_PWM = f_TIM / ((PSC + 1) * (ARR + 1))
 D_OC1REF = CCR / (ARR + 1)        [idealer Modus, nicht alle Grenzfälle]
 ```
-Diese Formel für das Tastverhältnis und die gezeichnete HIGH-Phase sind **modus-/polaritätsabhängig**; `CCR=0`, `CCR>ARR`, preload/update und invertierte Ausgangspolarität separat prüfen. Center-Aligned-Mode und Repetition Counter folgen anderen Zeitbeziehungen.
+Diese Formel für das Tastverhältnis und die gezeichnete HIGH-Phase sind **modus-/polaritätsabhängig**; `CCR=0`, `CCR>ARR`, preload/update und invertierte Ausgangspolarität separat prüfen. **Center-Aligned-Mode** erfordert wegen der Auf-/Abzählweise eine andere Ableitung der PWM-Periode. **TIM1_RCR** beeinflusst vor allem Update-Ereignisse und Preload-Übernahmen; es ist **kein allgemeiner zusätzlicher Faktor `(RCR+1)` im PWM-Frequenznenner**. Sonderfälle anhand RM0090 gesondert prüfen.
 
 ## Timer-Takt: wichtigster Prüfpunkt
 
@@ -22,7 +22,7 @@ Die Praktikumsanleitung erläutert als **konkrete Beispielkonfiguration** `Syste
 
 ## Praktikumsbezug – DOT-Segment
 
-Der in P S. 51–52 beschriebene Pfad ist `TIM1_CH2` über **PE11, AF1**, mit **CCR2** für Compare. Das DOT-Segment der 8-Segment-Anzeige ist jedoch **aktiv-low**, dazu kommt die Ziffernwahl. Ein intern HIGH-aktives PWM-Modell ist **nicht direkt** der sichtbar helle Anteil des DOTs. Für realen Ausgang ggf. `TIM1` MOE/CCER und Hardware-Polarität einbeziehen. Vorhandene Remotion-Grundlagen-Demo `Stm32TimerGrundlagen` nutzt dagegen bewusst ein **idealisertes CCR1-Modell** mit angenommenem `f_TIM=1 MHz, PSC=9, ARR=9, CCR1=4` (100 kHz Zähltakt, 10 kHz PWM, 40 % interner HIGH-Anteil). **Nicht mit der Praktikumsverdrahtung verwechseln.**
+Der in P S. 51–52 beschriebene Pfad ist `TIM1_CH2` über **PE11, AF1**, mit **CCR2** für Compare. Das DOT-Segment der 8-Segment-Anzeige ist jedoch **aktiv-low**, dazu kommt die Ziffernwahl. Ein intern HIGH-aktives PWM-Modell ist **nicht direkt** der sichtbar helle Anteil des DOTs. Für einen tatsächlich aktiven TIM1_CH2-Pinausgang müssen **`TIM1_BDTR.MOE=1` und `TIM1_CCER.CC2E=1`** gelten (ggf. durch HAL aktiviert); AF, Clock und Polarität zusätzlich prüfen. **PE11 ist zugleich SDRAM-D8** (Discovery UM1670 Rev. 3, Tabelle 6): aktive FMC-SDRAM-Nutzung und PWM-AF-Belegung schließen sich aus. Vorhandene Remotion-Grundlagen-Demo `Stm32TimerGrundlagen` nutzt dagegen bewusst ein **idealisertes CCR1-Modell** mit angenommenem `f_TIM=1 MHz, PSC=9, ARR=9, CCR1=4` (100 kHz Zähltakt, 10 kHz PWM, 40 % interner HIGH-Anteil). **Nicht mit der Praktikumsverdrahtung verwechseln.**
 
 ## NVIC/EXTI
 
