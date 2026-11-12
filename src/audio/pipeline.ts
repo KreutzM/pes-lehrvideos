@@ -6,7 +6,7 @@ import {promisify} from 'node:util';
 import type {TtsBackend} from './tts.ts';
 import {inspectWav, MAX_AUDIO_BYTES, pcmToWav} from './wav.ts';
 
-export type Segment = {id: string; displayText: string; spokenText?: string; pauseSeconds: number};
+export type Segment = {id: string; displayText: string; spokenText?: string; instructions?: string; pauseSeconds: number};
 export type AudioSegment = Segment & {providerConfig: string; voice: string; hash: string; audioHash: string; file: string; duration: number; sampleRate: number; channels: number};
 const exec = promisify(execFile);
 export const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -17,7 +17,7 @@ export function validateSegments(segments: Segment[]): void {
   for (const segment of segments) {
     if (!segment || typeof segment.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(segment.id) || ids.has(segment.id)) throw new Error('Ungültige oder doppelte Segment-ID');
     ids.add(segment.id);
-    if (typeof segment.displayText !== 'string' || !segment.displayText.trim() || segment.displayText.length > 4096 || (segment.spokenText !== undefined && (typeof segment.spokenText !== 'string' || (!segment.spokenText.trim() || segment.spokenText.length > 4096))) || !Number.isFinite(segment.pauseSeconds) || segment.pauseSeconds < 0) throw new Error(`Ungültiger Inhalt in Segment ${segment.id}`);
+    if (typeof segment.displayText !== 'string' || !segment.displayText.trim() || (segment.spokenText !== undefined && (typeof segment.spokenText !== 'string' || (!segment.spokenText.trim()))) || !Number.isFinite(segment.pauseSeconds) || segment.pauseSeconds < 0) throw new Error(`Ungültiger Inhalt in Segment ${segment.id}`);
   }
 }
 
@@ -36,7 +36,7 @@ export async function generateSegment(segment: Segment, config: {voice: string; 
   validateSegments([segment]);
   if (!config.voice.trim() || !backend.cacheKey) throw new Error('Stimme und Backend-Konfiguration sind erforderlich');
   const text = segment.spokenText ?? segment.displayText;
-  const hash = sha256(JSON.stringify({version: 2, text, backend: backend.cacheKey, voice: config.voice, language: 'de'}));
+  const hash = sha256(JSON.stringify({version: 2, text, backend: backend.cacheKey, voice: config.voice, language: 'de', ...(segment.instructions ? {instructions: segment.instructions} : {})}));
   await mkdir(config.cacheDir, {recursive: true});
   const file = join(config.cacheDir, `${hash}.wav`);
   let metadata: Awaited<ReturnType<typeof inspect>>;
@@ -51,7 +51,7 @@ export async function generateSegment(segment: Segment, config: {voice: string; 
     // Check the local dependency before a potentially billable request.
     try { await exec('ffprobe', ['-version']); } catch { throw new Error('ffprobe ist nicht verfügbar'); }
     // Invalid cache entries are never reused. A failed regeneration leaves no partial cache file.
-    const result = await backend.synthesize({text, language: 'de', voice: config.voice});
+    const result = await backend.synthesize({text, language: 'de', voice: config.voice, ...(segment.instructions ? {instructions: segment.instructions} : {})});
     if (!['audio/pcm', 'audio/wav', 'audio/x-wav'].includes(result.mimeType) || !result.audio.length || result.audio.length % 2 !== 0) throw new Error('Ungültiges Audio');
     const temporary = join(config.cacheDir, `.${hash}.${randomUUID()}.tmp`);
     try {

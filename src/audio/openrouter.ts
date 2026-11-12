@@ -17,13 +17,13 @@ export class OpenRouterTts implements TtsBackend {
   }
 
   async synthesize(request: SpeechRequest): Promise<SpeechResult> {
-    if (!request.text.trim() || request.text.length > 4096 || !request.voice.trim()) throw new Error('Text und Stimme sind erforderlich');
+    if (!request.text.trim() || !request.voice.trim()) throw new Error('Text und Stimme sind erforderlich');
     let response: Response;
     try {
       response = await this.fetcher('https://openrouter.ai/api/v1/audio/speech', {
       method: 'POST',
       headers: {Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json'},
-        body: JSON.stringify({model: this.model, input: request.text, voice: request.voice, response_format: 'pcm'}),
+        body: JSON.stringify({model: this.model, input: request.text, voice: request.voice, response_format: 'pcm', ...(request.instructions ? {instructions: request.instructions} : {})}),
       });
     } catch {
       throw new Error('OpenRouter TTS: Netzwerkfehler');

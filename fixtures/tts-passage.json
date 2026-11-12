@@ -1,0 +1,10 @@
+{
+  "passages": [
+    {"id":"timer-intro", "text":"Der Prescaler teilt den Timer-Takt. Der Duty Cycle wird mit Output Compare eingestellt. Der Clock Tree des STM32 bestimmt den Timer-Takt.", "pauseSeconds":0}
+  ],
+  "sections": [
+    {"id":"prescaler", "passageId":"timer-intro", "text":"Prescaler", "visualization":"Prescaler"},
+    {"id":"output-compare", "passageId":"timer-intro", "text":"Duty Cycle und Output Compare", "visualization":"Output Compare"},
+    {"id":"clock-tree", "passageId":"timer-intro", "text":"Clock Tree und Timer-Takt", "visualization":"Clock Tree"}
+  ]
+}
