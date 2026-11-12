@@ -1,7 +1,7 @@
 {
   "name": "pes-lehrvideos",
   "version": "1.0.0",
-  "description": "Remotion-Lehrvideos f\u00fcr Eingebettete Systeme",
+  "description": "Remotion-Lehrvideos für Eingebettete Systeme",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -10,6 +10,7 @@
   "private": true,
   "dependencies": {
     "@remotion/cli": "4.0.543",
+    "@remotion/media": "4.0.543",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.543"
@@ -29,7 +30,9 @@
     "lint": "eslint src tests",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "compositions": "remotion compositions",
-    "render": "remotion render Stm32TimerGrundlagen out/stm32-timer.mp4 --codec=h264 --audio-codec=aac"
+    "render": "remotion render Stm32TimerGrundlagen out/stm32-timer.mp4 --codec=h264 --audio-codec=aac",
+    "tts:sample": "node --experimental-strip-types src/audio/sample.ts",
+    "tts:prepare": "node --experimental-strip-types src/audio/prepare-remotion.ts"
   },
   "allowScripts": {
     "esbuild": false
