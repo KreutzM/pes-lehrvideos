@@ -3,7 +3,7 @@ import {Audio} from '@remotion/media';
 import {AbsoluteFill, Interactive, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 
 export type IntroClip = {id: string; text: string; src: string; startFrame: number; endFrame: number};
-export type IntroProps = {clips: IntroClip[]};
+export type IntroProps = {clips: IntroClip[]; fps: number; durationInFrames: number};
 
 export const TimerIntro: React.FC<IntroProps> = ({clips}) => {
   const frame = useCurrentFrame();

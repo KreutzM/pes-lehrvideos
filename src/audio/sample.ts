@@ -1,5 +1,5 @@
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {basename, resolve} from 'node:path';
 import {DEFAULT_TTS_MODEL, OpenRouterTts} from './openrouter.ts';
 import {generateSegment, timeline, validateSegments} from './pipeline.ts';
 import type {Segment} from './pipeline.ts';
@@ -29,7 +29,7 @@ async function main() {
   await mkdir(output, {recursive: true});
   const audio = [];
   for (const segment of segments) audio.push(await generateSegment(segment, {voice, cacheDir: output}, backend));
-  const manifest = {model, voice, fps: 30, segments: audio, timeline: timeline(audio, 30)};
+  const manifest = {model, voice, fps: 30, segments: audio.map((segment) => ({...segment, file: basename(segment.file)})), timeline: timeline(audio, 30)};
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`Manifest: ${resolve(output, 'manifest.json')}`);
 }
