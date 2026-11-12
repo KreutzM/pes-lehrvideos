@@ -4,35 +4,41 @@ Zielgruppe: PES-Studierende mit C- und GPIO-Grundlagen. Lernziele: Timer als MCU
 
 ## Storyboard und Timeline
 
-Die Audiofassung nutzt sechs tatsächlich gemessene Passagen und je eine Sekunde Pause. Bei 30 fps ist die Dauer 6303 Frames (210,1 s); die Abschnittsgrenzen folgen den Startframes im vorbereiteten Manifest. Die 240 s der stummen Vorschau sind nur ein Fallback ohne Audio. Es gibt keine geschätzten Satz- oder Wortzeitmarken; innerhalb der Abschnitte laufen die erklärenden Animationen wiederholt. Die genaue Sprech-/Bildwirkung muss menschlich geprüft werden.
+Die Audiofassung nutzt sieben tatsächlich gemessene Charon-Passagen und je eine Sekunde Pause. Bei 30 fps ergeben sich 8489 Frames (282,967 s); die Abschnittsgrenzen folgen den Startframes im vorbereiteten Manifest. Die stumme Vorschau mit 8400 Frames ist ein Fallback ohne Audio. Es gibt keine geschätzten Satz- oder Wortzeitmarken; innerhalb der Abschnitte laufen die erklärenden Animationen unabhängig von Satzgrenzen. Die genaue Sprech-/Bildwirkung muss menschlich geprüft werden.
 
 | Start Audiofassung | Abschnitt und Bildidee | Passage / Audio-Dauer |
 | --- | --- | --- |
-| 00:00,000 | MCU mit getrennten CPU-/Timerblöcken, symbolische LED | motivation / 31,24 s |
-| 00:32,233 | RCC/HCLK, APB2 und Timer-Takterzeugung; TIMPRE und APB-Teiler als Konfiguration | clock / 28,36 s |
-| 01:01,600 | 10 Eingangsflanken pro CNT-Inkrement, Zeitlupe, ARR und Periodenrechnung | counter / 33,36 s |
-| 01:35,967 | CNT/CCR-Vergleich, synchroner Cursor und OC1REF-Verlauf; 0 % und 90 % | pwm / 36,84 s |
-| 02:13,800 | Konzeptmodell OC2REF, CC2E, MOE und Polarität; PE11, DOT und SDRAM-Konflikt | board / 39,76 s |
-| 02:54,567 | PSC/ARR, CCR und Ausgangsvoraussetzungen; zwei offene Transferfragen | transfer / 34,52 s |
+| 00:00.000 | PWM-Grundlagen: 20/50/80 %, feste Periode, LED/Motor/Heizung | pwm-einfuehrung / 52.96 s |
+| 00:53.967 | MCU mit getrennten CPU-/Timerblöcken, Übergang vom Pulssignal | motivation / 27.64 s |
+| 01:22.600 | RCC/HCLK, APB2 und Timer-Takterzeugung; 168-MHz-Kursbeispiel getrennt von 1-MHz-Modell | clock / 35.32 s |
+| 01:58.933 | Zehn Eingangsflanken, Teilerzustände 0–9, Denkpause vor Flanke 10 und CNT-Schritt | counter / 44.76 s |
+| 02:44.667 | Gemeinsame SVG-Zeitskala: CNT-Blöcke, CNT-Treppe, CCR1-Flanke und OC1REF; Denkpausen vor 3→4 und 9→0 | pwm / 36.84 s |
+| 03:22.533 | Konzeptmodell OC2REF, CC2E, MOE und Polarität; PE11, DOT und SDRAM-Konflikt | board / 39.76 s |
+| 04:03.267 | Transfer: ARR 9→19 bei unverändertem CCR1, Fragen | transfer / 38.68 s |
 
-Sprechertext: [`sprecher.json`](sprecher.json), sechs zusammenhängende Passagen mit stabilen IDs. Die reguläre kostengünstige TTS-Produktion mit Gemini 3.8 Flash TTS / Charon ist gemäß Projektauftrag vom 12.11.2026 freigegeben. Der Cache liegt unter `out/tts-timer-pwm-01/`, das Manifest unter `out/tts-timer-pwm-01/manifest.json`; vorbereitete Props stehen in `out/tts-prepared/timer-pwm-01.json`, kopierte Remotion-Assets in `public/tts-generated/timer-pwm-01/`. Das vollständige MP4 liegt lokal unter `out/timer-pwm-01-charon.mp4`. Diese generierten Dateien sind ignoriert und nicht versioniert.
+Die Einführung dauert 52,96 s und liegt damit leicht über dem gewünschten Richtwert von 35–50 s; sie bewahrt die Unterscheidung zwischen Wahrnehmung und elektrischer Leistung sowie den Hinweis auf reale Nichtlinearität. Der Cursor in der PWM-Einführung ist eine Zeitlupensimulation; drei Kurven teilen feste Periodengrenzen. Für eine ideale Widerstandslast mit festem Einschaltpegel und verschwindender Ausschaltleistung gilt P_mittel = D · P_ein. Es werden weder lineare Motor-/LED-Kennlinien noch ein PC-Lüfter-Steuereingang als Versorgungschopper behauptet. Bei realen Motoren beeinflussen Induktivität, Gegen-EMK, Treiber und Last den Strom; mechanische und thermische Trägheit sowie visuelle Integration sind unterschiedliche Vorgänge.
 
-Für diese Generation lauten die WAV-Dateien im Cache:
+Sprechertext: [`sprecher.json`](sprecher.json), sieben zusammenhängende Passagen. Der Cache liegt unter `out/tts-timer-pwm-01/`, das Manifest unter `out/tts-timer-pwm-01/manifest.json`; vorbereitete Props stehen in `out/tts-prepared/timer-pwm-01.json`, kopierte Remotion-Assets in `public/tts-generated/timer-pwm-01/`. Das vollständige MP4 liegt lokal unter `out/timer-pwm-01-charon-review.mp4`. Diese generierten Dateien sind ignoriert und nicht versioniert.
 
-| Passage | WAV-Datei |
+| Passage | WAV-Datei im Cache |
 | --- | --- |
-| motivation | `out/tts-timer-pwm-01/423130129e722f519e41bb59f91989b7f484b120f29cb4a827d9620cc0ae10e2.wav` |
-| clock | `out/tts-timer-pwm-01/57d325a98eb1fddbf2bcbfea27fd3f4ace3ad9a528bba83caf03e0817d8aac11.wav` |
-| counter | `out/tts-timer-pwm-01/f44c8cd36db8eef6ad5cd1422bfe8f37b2ff3d49b1c7ecae370d2c7a2a3d9207.wav` |
+| pwm-einfuehrung | `out/tts-timer-pwm-01/8419748151efbde0358c464260356f80c5fc80e33fd00a3dd75539d070f560c4.wav` |
+| motivation | `out/tts-timer-pwm-01/9554ee4b2359c15258ac8daa5e6d545a3394a5546a2cb7d3186d62b4416e1493.wav` |
+| clock | `out/tts-timer-pwm-01/0f6e37289d043242c690ace4dcd997b2f6639d8756acacf4a30b4fc6a19366e8.wav` |
+| counter | `out/tts-timer-pwm-01/5bf71af608ee80764a422846df03d5f8a553a142bfeb744de3194596b7da0b42.wav` |
 | pwm | `out/tts-timer-pwm-01/6319f24c8000c11e65ba3efb246076d10c9500a399a9a6994a097fe09833ca6e.wav` |
 | board | `out/tts-timer-pwm-01/d2e25add0b844a763de5ae39e02147de7b4ffe277545ed593bef1c28b3b8fbea.wav` |
-| transfer | `out/tts-timer-pwm-01/ccbabb4a1b47177c245de4ab7755d898c46822f5abc934e3e3e29ad8c7d9fc39.wav` |
+| transfer | `out/tts-timer-pwm-01/8d681adcf443f59b920237019a266cfc2d38874d8f85b5e044f14ebcf14bfe29.wav` |
 
 ## Modell und Grenzen
 
 Angenommen f_TIM = 1 MHz; Upcounting, edge-aligned, PWM Mode 1; PSC=9, ARR=9, CCR1=4. f_CNT=100 kHz, f_PWM=10 kHz, T=100 µs, 4/10=40 % interner HIGH-Anteil. CNT 0–3 HIGH, 4–9 LOW; nach 9 folgt 0. CCR1=0 ergibt 0 %, CCR1=ARR=9 ergibt 90 %; CCR1>ARR ergibt im Modell 100 %, soweit der Compare-Wert im Register darstellbar ist. ARR=0 blockiert den TIM1-Zähler laut RM0090 und wird vom periodischen Modell abgewiesen. Keine Aussage über reale Firmware oder Änderung während eines Zyklus; Preload/Update und besondere Betriebsarten sind nicht modelliert. Darstellung ist Zeitlupe und Simulation, keine Messung.
 
 Das Boardbild ist ein Prinzip: CCR2/TIM1_CH2 an PE11/AF1, CC2E und MOE erforderlich; Ausgangspolarität, Ziffernwahl und aktive Firmware gesondert prüfen. PE11 ist auch SDRAM-D8; keine gleichzeitige aktive Nutzung als FMC-SDRAM und TIM1-AF. Kein tatsächlicher Boardpegel oder Leuchtzustand wird als verifiziert dargestellt.
+
+## Didaktische Referenz
+
+[PES-Demos](https://github.com/KreutzM/PES-Demos/tree/e65b21981433a80df07ef0c79d46776fc0a27cc2), Stand `e65b21981433a80df07ef0c79d46776fc0a27cc2`: `Waveform.tsx`, `PrescalerPipeline.tsx`, `GuidedTimerLesson.tsx`, `ClockTree.tsx`, `DotSignalPath.tsx` und deren Modelle. Die gemeinsame Zeitskala und Denkpausen sind eigenständig für das Video umgesetzt; die Website verwendet teilweise CCR2/OC2REF, die Modellanimation hier CCR1/OC1REF. Die Website ist eine didaktische Sekundärreferenz, kein Ersatz für RM0090 und Boarddokumente.
 
 ## Primärquellen und Prüfstand
 
@@ -41,6 +47,7 @@ Materialstand: [`thm-pes/materialien@12546f264bcb6344c556079c9c6b95085731464f`](
 - [Praktikumsanleitung v1.6](https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Praktikumsanleitung-PES.pdf), Kap. 7.6, gedruckte S. 46–53 (PDF 49–56): Timer, Beispiel-Clock, PSC/ARR, OC und PE11; S. 28–29 für Anzeige. Die Formulierung „Cortex-M4 verfügt … über Timer“ auf S. 46 wird hier durch die MCU-/Kern-Unterscheidung präzisiert; die SystemCoreClock-Formel auf S. 47 gilt nicht pauschal für beliebige RCC-Konfigurationen.
 - [Aufgabenblatt 3](https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Aufgabenblaetter/abgabe3.pdf), beide Seiten gelesen; keine Aufgabenlösung übernommen.
 - [RM0090 Rev. 5](https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Resourcen/STM32F4-Reference-Manual.pdf), Clock Tree S. 150–151 und TIMPRE in RCC_DCKCFGR; TIM1/TIM8 PWM mode 1 und Abbildung 118; TIMx_CCMR1 OC1M, TIMx_CCER CC2E und TIMx_BDTR MOE. TIMPRE=0: APB-Teiler 1 → PCLK, sonst 2×PCLK; TIMPRE=1: APB-Teiler 1/2/4 → HCLK, sonst 4×PCLK.
+- [TI, PWM-Dimmung von LEDs](https://www.ti.com/lit/an/slyt238/slyt238.pdf), S. 1–2; [TI, Motorwicklungsstrom](https://www.ti.com/document-viewer/lit/html/SSZTBP2/GUID-E16F6FD4-B74F-4AB0-990E-C89D493A2398): Ansteuerung und Rolle von Induktivität/Gegen-EMK. Die lineare ideale Widerstandsleistung folgt aus zeitlicher Mittelung bei konstantem Einschaltpegel; subjektive Helligkeit ist keine pauschal lineare elektrische Kennlinie.
 - [STM32F429-Datenblatt](https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Resourcen/STM32F429-Datasheet.pdf), Pin-/AF-Tabellen: PE11 TIM1_CH2 und FMC_D8; AF1 zusätzlich in P S. 52.
 - [UM1670 Rev. 3](https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Resourcen/discovery-kit_user-manual.pdf), Tabelle 6: Boardfunktionen; [8-SEG-Schaltplan](https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Resourcen/8-SEG-LED-Board-Schematic.pdf). **Offen:** automatische Textextraktion dieser grafischen Tabellen/Schaltpläne ist unvollständig; der vollständige Leitungs- und elektrische Nachweis sowie die konkrete Firmware sind vor realer Hardwarefreigabe visuell nachzuprüfen. Das Video zeigt deshalb nur das gekennzeichnete Prinzipbild.
 

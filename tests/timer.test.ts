@@ -32,3 +32,11 @@ test('conceptual output requires both gates and applies polarity', async () => {
   assert.equal(channelOutput(high,true,true,true),!high);
  }
 });
+
+test('changing ARR does not modify CCR and changes duty at fixed compare', () => {
+ const initial = {...c};
+ const longer = {...initial, arr:19};
+ assert.equal(longer.ccr,4);
+ assert.equal(timerMetrics(initial).duty,0.4);
+ assert.equal(timerMetrics(longer).duty,0.2);
+});

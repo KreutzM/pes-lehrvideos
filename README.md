@@ -62,13 +62,13 @@ Für neue wissenschaftlich korrekte Episoden **mit [docs/pes/INDEX.md](docs/pes/
 
 ### Episode 01: Timer und PWM
 
-`Stm32TimerPwm01` verwendet im Studio ohne Props die stumme 240-s-Vorschau. Für die Audiofassung werden die gemessenen Passagen und Pausen als Props geladen; ihre Dauer ist nicht auf vier Minuten gestreckt. [Storyboard, Annahmen und Quellen](docs/episodes/timer-pwm-01/storyboard.md) dokumentieren die Grenzen des Modells.
+`Stm32TimerPwm01` verwendet im Studio ohne Props die stumme 280-s-Vorschau. Für die Audiofassung werden die gemessenen Passagen und Pausen als Props geladen; ihre Dauer ist nicht auf vier Minuten gestreckt. [Storyboard, Annahmen und Quellen](docs/episodes/timer-pwm-01/storyboard.md) dokumentieren die Grenzen des Modells.
 
 ```sh
 # Reguläre TTS-Produktion ist projektweit freigegeben; Schlüssel nur aus der Umgebung.
 TTS_VOICE=Charon npm run tts:sample -- --input docs/episodes/timer-pwm-01/sprecher.json --output out/tts-timer-pwm-01 --generate
 npm run tts:prepare -- out/tts-timer-pwm-01/manifest.json timer-pwm-01
-npx remotion render Stm32TimerPwm01 out/timer-pwm-01-charon.mp4 --props=out/tts-prepared/timer-pwm-01.json --codec=h264 --audio-codec=aac --is-production=false
+npx remotion render Stm32TimerPwm01 out/timer-pwm-01-charon-review.mp4 --props=out/tts-prepared/timer-pwm-01.json --codec=h264 --audio-codec=aac --is-production=false
 ```
 
 WAV-Cache und Manifest liegen in `out/tts-timer-pwm-01/`, vorbereitete Props in `out/tts-prepared/timer-pwm-01.json`. Generierte Audio- und Videodateien bleiben unversioniert. Die menschliche Hör- und Sichtabnahme steht aus; ungewöhnlich kostenintensive Aktionen benötigen weiterhin vorherige Rückfrage.

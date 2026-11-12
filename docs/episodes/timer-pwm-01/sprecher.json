@@ -1,18 +1,23 @@
 {
   "passages": [
     {
+      "id": "pwm-einfuehrung",
+      "text": "Pulsweitenmodulation, kurz PWM, schaltet zwischen HIGH und LOW. Die Periode bleibt hier gleich. Der Duty Cycle, auch Tastgrad, ist der HIGH-Anteil: zum Beispiel zwanzig, fünfzig oder achtzig Prozent. So ändert sich die mittlere Ansteuerung ohne analogen Zwischenpegel. Anwendungen sind LED-Dimmen, Gleichstrommotoren und Heizungen. Bei einer idealen Widerstandslast und festem Einschaltpegel ist die mittlere Leistung proportional zum Tastgrad. Das Auge integriert Licht zeitlich, erzeugt aber keine elektrische Leistung. Mechanik glättet Motordrehzahl, Wärme die Heizung. Reale Wirkungen sind nicht allgemein linear. Zu niedrige Frequenzen können Flimmern oder Drehmomentschwankungen verursachen. Wie erzeugt ein Mikrocontroller dieses Signal ohne fortlaufende Schaltarbeit der CPU?",
+      "pauseSeconds": 1
+    },
+    {
       "id": "motivation",
-      "text": "Was passiert, wenn ein Mikrocontroller eine LED gleichmäßig dimmen soll? Er könnte den Ausgang ständig durch Software ein- und ausschalten. Viel zuverlässiger ist aber ein Hardwaretimer: Er erzeugt eine regelmäßige Zeitbasis, ohne dass die CPU jeden einzelnen Pegelwechsel ausführen muss. Im STM32F429 gehören diese Timer zur Peripherie des Mikrocontrollers. Der Cortex-M4 ist der Prozessorkern – das ist nicht dasselbe. Wir verfolgen jetzt den Weg vom Timer-Takt bis zum PWM-Signal.",
+      "text": "Dafür kann ein Hardwaretimer eine regelmäßige Zeitbasis bereitstellen und wiederkehrende Pegelwechsel auslösen, während die CPU andere Aufgaben ausführt. Im STM32F429 gehören die Timer zur Peripherie des Mikrocontrollers. Der Cortex-M4 ist der Prozessorkern – das ist nicht dasselbe. Wir verfolgen jetzt den Weg vom Timer-Eingangstakt bis zur internen PWM-Referenz.",
       "pauseSeconds": 1
     },
     {
       "id": "clock",
-      "text": "Am Anfang steht der Timer-Eingangstakt. Er wird im STM32 über den Clock Tree verteilt und hängt unter anderem von der Taktkonfiguration der Busse ab. TIM1 ist an APB2 angebunden. Deshalb dürfen wir seine Frequenz nicht einfach ungeprüft mit der CPU-Frequenz gleichsetzen. Für unser Rechenbeispiel nehmen wir ausdrücklich einen Timer-Takt von einem Megahertz an. Die tatsächliche Frequenz des Praktikumsboards müssten wir aus der konkreten RCC-Konfiguration herleiten.",
+      "text": "Am Anfang steht der Timer-Eingangstakt. Er wird im STM32 über den Clock Tree verteilt und hängt unter anderem von der Taktkonfiguration der Busse ab. TIM1 ist an APB2 angebunden. In der Beispielkonfiguration der Praktikumsanleitung beträgt SystemCoreClock 168 Megahertz. Das ist nicht automatisch der Timer-Eingangstakt. Dafür müssen wir die konkrete RCC-Konfiguration, den APB2-Teiler und TIMPRE prüfen. Für unser getrenntes Rechenmodell nehmen wir ausdrücklich einen Timer-Takt von einem Megahertz an; das ist keine reale Kursclock.",
       "pauseSeconds": 1
     },
     {
       "id": "counter",
-      "text": "Der Prescaler macht aus dem Eingangstakt den Takt des Zählers. Steht im Register PSC der Wert neun, wird durch zehn geteilt. Aus einem Megahertz werden so einhundert Kilohertz. Der Counter, kurz CNT, zählt jetzt bei jedem Zähltakt hoch. Im Auto-Reload-Register ARR steht ebenfalls neun. Damit durchläuft der Zähler die zehn Werte von null bis neun und beginnt anschließend wieder bei null. Zehn Zählschritte mit einhundert Kilohertz ergeben eine vollständige Periode von einhundert Mikrosekunden. Das entspricht zehn Kilohertz.",
+      "text": "Der Prescaler macht aus dem Eingangstakt den Takt des Zählers. Steht im Register PSC der Wert neun, durchläuft der interne Teiler die zehn Zustände null bis neun. Erst nach zehn Timer-Eingangstakten folgt ein CNT-Zählschritt. Der gespeicherte Endwert ist also neun, der Teiler ist PSC plus eins, also zehn. Aus einem Megahertz werden so einhundert Kilohertz. Der Counter, kurz CNT, zählt bei jedem Zähltakt hoch. Im Auto-Reload-Register ARR steht ebenfalls neun. Damit durchläuft CNT die zehn Werte von null bis neun und beginnt danach wieder bei null. Zehn Zählschritte mit einhundert Kilohertz ergeben eine vollständige Periode von einhundert Mikrosekunden. Das entspricht zehn Kilohertz.",
       "pauseSeconds": 1
     },
     {
@@ -27,11 +32,16 @@
     },
     {
       "id": "transfer",
-      "text": "Die zentrale Idee ist damit einfach: Der Clock Tree liefert den Timer-Takt, der Prescaler verlangsamt ihn, ARR bestimmt die Länge eines Zählerzyklus, und der Compare-Wert bestimmt im gewählten PWM-Modus den Anteil der internen HIGH-Zeit. Das sichtbare Signal am Board hängt zusätzlich von Freigaben, Polaritäten und Verdrahtung ab. Zwei Fragen zum Schluss: Welche Register würdest du ändern, wenn die PWM-Frequenz halbiert werden soll? Und warum bedeutet ein intern HIGH-aktives Signal nicht automatisch, dass das DOT-Segment leuchtet?",
+      "text": "Der Clock Tree liefert den Timer-Takt, der Prescaler verlangsamt ihn, ARR bestimmt die Länge eines Zählerzyklus, und der Compare-Wert bestimmt im gewählten PWM-Modus den Anteil der internen HIGH-Zeit. Eine Änderung von ARR ändert den gespeicherten CCR-Wert nicht automatisch; dadurch kann sich auch der Tastgrad ändern. Das sichtbare Signal am Board hängt zusätzlich von Freigaben, Polaritäten und Verdrahtung ab. Zwei Fragen zum Schluss: Welche Register würdest du ändern, wenn die PWM-Frequenz halbiert werden soll? Und warum bedeutet ein intern HIGH-aktives Signal nicht automatisch, dass das DOT-Segment leuchtet?",
       "pauseSeconds": 1
     }
   ],
   "sections": [
+    {
+      "id": "pwm-einfuehrung-scene",
+      "passageId": "pwm-einfuehrung",
+      "text": "PWM-Grundlagen und Anwendungen"
+    },
     {
       "id": "motivation-scene",
       "passageId": "motivation",
