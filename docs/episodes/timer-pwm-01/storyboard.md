@@ -54,3 +54,11 @@ Materialstand: [`thm-pes/materialien@12546f264bcb6344c556079c9c6b95085731464f`](
 ## Offene Abnahme
 
 Menschliche Hörprüfung auf Aussprache und Vollständigkeit sowie gemeinsame Sicht-/Hörprüfung auf Didaktik, statische Phasen und zeitliche Passung stehen aus. Reale RCC-/TIMPRE-, FMC-, Pin- und Polaritätskonfiguration am jeweiligen Aufbau prüfen. Das Konzeptmodell des Kanalausgangs setzt normalen aktiven Betrieb ohne Break voraus und modelliert weder Idle-/Break-Pegel noch tatsächliche Boardspannung.
+
+## Automatisches Alignment (15.11.2026)
+
+Der Sync-Plan [`sync.json`](sync.json) enthält 28 eindeutige Textanker. Die vorhandenen sieben Charon-Aufnahmen werden unverändert durch WhisperX 3.8.6 gegen den Originaltext aligniert; keine satzweise Neugenerierung. Renderbare Props: `out/tts-aligned/timer-pwm-01.json`, Ablauf siehe [`audio-alignment.md`](../../audio-alignment.md).
+
+Taktweg, Prescaler, Zählerstände, Compare-/Rücksprung und Kanalfreigaben folgen Sprachankern. Die Drei-Sekunden-Denkpause zwischen den Transferfragen entsteht durch eine Lücke zwischen zwei Quellabschnitten derselben Aufnahme; Schnitt nur in automatisch nachgewiesener Stille. Die Gesamtlänge steigt auf 8579 Frames / 285,967 s. Die historischen MP4-Dateien und die oben dokumentierten Startzeiten gelten weiterhin für die alte Fassung ohne diese Pause. Die vollständige neue Review-Fassung liegt unter `out/timer-pwm-01-aligned-review.mp4`; Prüfprotokoll: [`render-review.md`](render-review.md). Die genaue Aussprache sowie die Schnittstelle müssen abschließend gehört werden; Wortzeitstempel sind keine zugesicherte Framegenauigkeit.
+
+Technischer Prüfstand: Typecheck und Lint erfolgreich; 23 Tests erfolgreich. 17 PNG-Stills gerendert und als Kontaktbogen betrachtet: Frames 0, 2689, 3322, 3848, 3914, 4638, 5325, 5359, 5398/5399, 5466/5467, 6338, 6558, 7690, 8310, 8578. Compare 3→4 und Rücksprung 9→0 stimmen zwischen CNT, Cursor und Referenz überein; keine erkannten Beschneidungen. Kurzer MP4-Test `out/pwm-alignment-pause-check.mp4` (Frames 8240–8410): H.264/AAC, 1920×1080, 30 fps; FFmpeg erkennt rund 4,06 s Stille (bestehende ca. 1,06 s plus 3 s zusätzlich). Erste strenge Pauseprüfung anhand reiner Wortlücken schlug fehl und wurde durch die zusätzliche Analyse tatsächlicher Stille ersetzt. Keine Hörprüfung und keine vollständige audiovisuelle Endabnahme behauptet.

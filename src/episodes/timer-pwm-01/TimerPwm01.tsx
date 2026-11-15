@@ -4,6 +4,7 @@ import {AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig} fro
 import {channelOutput, timerAtInputEdge, timerAtTick} from '../../models/timer';
 import {counterFrameTick} from '../../models/waveform';
 import {CounterWaveform} from '../../components/CounterWaveform';
+import {cueFrame, guidedCounter, anchoredProgress} from '../../models/cue-timing';
 import type {IntroProps} from '../timer-intro/TimerIntro';
 
 const config = {clockHz: 1_000_000, psc: 9, arr: 9, ccr: 4};
@@ -40,36 +41,36 @@ const Motivation: React.FC<{frame: number}> = ({frame}) => <>
   <Arrow/><div style={{...panel, width: 460, textAlign: 'center'}}><div style={{fontSize: 32, color: muted}}>Motivation</div><div style={{fontSize: 125, color: frame % 120 < 48 ? '#ffe39a' : '#635942', marginTop: 20}}>●</div><div style={{fontSize: 35}}>LED dimmen</div></div>
  </div><p style={{fontSize: 37, marginTop: 55}}>Der Timer erzeugt wiederkehrende Zeitpunkte, während die CPU anderes ausführt.</p><p style={{fontSize: 29, color: muted}}>Symbolische Darstellung · keine Messung</p>
 </>;
-const Clock: React.FC<{frame: number}> = ({frame}) => <>
- <div style={{display: 'flex', gap: 18, marginTop: 55}}><Box title="Taktverteilung" active={Math.floor(frame / 45) % 3 === 0}>RCC / HCLK</Box><Arrow/><Box title="APB2-Takt" active={Math.floor(frame / 45) % 3 === 1}>PCLK2</Box><Arrow/><Box title="Timer-Takterzeugung" active={Math.floor(frame / 45) % 3 === 2}>TIM1 · f<sub>TIM</sub></Box></div>
+const Clock: React.FC<{frame: number; stage?: number}> = ({frame, stage}) => <>
+ <div style={{display: 'flex', gap: 18, marginTop: 55}}><Box title="Taktverteilung" active={(stage ?? Math.floor(frame / 45) % 3) === 0}>RCC / HCLK</Box><Arrow/><Box title="APB2-Takt" active={(stage ?? Math.floor(frame / 45) % 3) === 1}>PCLK2</Box><Arrow/><Box title="Timer-Takterzeugung" active={(stage ?? Math.floor(frame / 45) % 3) === 2}>TIM1 · f<sub>TIM</sub></Box></div>
  <div style={{...panel, margin: '25px auto 0', width: '65%', textAlign: 'center', fontSize: 31}}>↑ Konfiguration: <b>APB2-Teiler und TIMPRE</b><br/><span style={{color: muted, fontSize: 27}}>bestimmen die Timer-Takterzeugung · kein serieller TIMPRE-Signalblock</span></div>
  <div style={{...panel, marginTop: 34, fontSize: 36, borderColor: accent}}>Modell: f<sub>TIM</sub> = 1 MHz · <span style={{color: muted}}>angenommen, nicht die Kursclock</span></div>
  <p style={{fontSize: 31, color: muted}}>Kursbeispiel: SystemCoreClock = 168 MHz · TIM1-Takt aus RCC, APB2 und TIMPRE prüfen.</p>
 </>;
-const Prescaler: React.FC<{frame: number}> = ({frame}) => {
+const Prescaler: React.FC<{frame: number; inputEdges?: number}> = ({frame, inputEdges}) => {
  const cycle = Math.floor(frame / 90); const phase = frame % 90;
- const edges = cycle * 10 + Math.min(9, Math.floor(phase / 6)) + (phase >= 84 ? 1 : 0); const state = timerAtInputEdge(config, edges);
+ const edges = cycle * 10 + Math.min(9, Math.floor(phase / 6)) + (phase >= 84 ? 1 : 0); const state = timerAtInputEdge(config, inputEdges ?? edges);
  return <>
- <div style={{display: 'flex', gap: 25, marginTop: 35, alignItems: 'stretch'}}><div style={{...panel, width: 365}}><div style={{color: muted, fontSize: 28}}>EINGANGSTAKT</div><div style={{fontSize: 38, whiteSpace: 'nowrap', fontWeight: 700, marginTop: 16}}>f<sub>TIM</sub> = 1 MHz</div><div style={{fontSize: 30, marginTop: 16}}>PSC = 9 · ÷ 10</div></div><Arrow/><div style={{...panel, flex: 1}}><div style={{fontSize: 29, color: muted}}>EINGEHENDE TAKTFLANKEN · TEILERPHASE</div><div style={{display: 'flex', gap: 7, marginTop: 24}}>{Array.from({length: 10}, (_, i) => <div key={i} style={{flex: 1, textAlign: 'center', padding: '15px 0', borderRadius: 8, background: i < state.prescalerPhase || (state.increment && i === 9) ? '#2b9b89' : '#254459', color: 'white', fontSize: 30}}>{i + 1}</div>)}</div><div style={{fontSize: 29, marginTop: 15, color: state.increment ? accent : muted}}>{state.increment ? '10. Flanke → ein CNT-Zählschritt' : phase >= 54 ? 'Denkpause: Was bewirkt die 10. Flanke?' : `Eingangstakte seit letztem CNT-Schritt: ${state.prescalerPhase} / 10`}</div></div><Arrow/><div style={{...panel, width: 265, textAlign: 'center', borderColor: state.increment ? accent : '#31556a'}}><div style={{fontSize: 29, color: muted}}>ZÄHLER</div><div style={{fontSize: 39, whiteSpace: 'nowrap', fontWeight: 700, marginTop: 20}}>CNT = {state.cnt}</div><div style={{fontSize: 24, whiteSpace: 'nowrap', marginTop: 14}}>f<sub>CNT</sub> = 100 kHz</div></div></div>
+ <div style={{display: 'flex', gap: 25, marginTop: 35, alignItems: 'stretch'}}><div style={{...panel, width: 365}}><div style={{color: muted, fontSize: 28}}>EINGANGSTAKT</div><div style={{fontSize: 38, whiteSpace: 'nowrap', fontWeight: 700, marginTop: 16}}>f<sub>TIM</sub> = 1 MHz</div><div style={{fontSize: 30, marginTop: 16}}>PSC = 9 · ÷ 10</div></div><Arrow/><div style={{...panel, flex: 1}}><div style={{fontSize: 29, color: muted}}>EINGEHENDE TAKTFLANKEN · TEILERPHASE</div><div style={{display: 'flex', gap: 7, marginTop: 24}}>{Array.from({length: 10}, (_, i) => <div key={i} style={{flex: 1, textAlign: 'center', padding: '15px 0', borderRadius: 8, background: i < state.prescalerPhase || (state.increment && i === 9) ? '#2b9b89' : '#254459', color: 'white', fontSize: 30}}>{i + 1}</div>)}</div><div style={{fontSize: 29, marginTop: 15, color: state.increment ? accent : muted}}>{state.increment ? '10. Flanke → ein CNT-Zählschritt' : inputEdges === undefined && phase >= 54 ? 'Denkpause: Was bewirkt die 10. Flanke?' : `Eingangstakte seit letztem CNT-Schritt: ${state.prescalerPhase} / 10`}</div></div><Arrow/><div style={{...panel, width: 265, textAlign: 'center', borderColor: state.increment ? accent : '#31556a'}}><div style={{fontSize: 29, color: muted}}>ZÄHLER</div><div style={{fontSize: 39, whiteSpace: 'nowrap', fontWeight: 700, marginTop: 20}}>CNT = {state.cnt}</div><div style={{fontSize: 24, whiteSpace: 'nowrap', marginTop: 14}}>f<sub>CNT</sub> = 100 kHz</div></div></div>
  <div style={{...panel, marginTop: 30, fontSize: 33, lineHeight: 1.5}}>Interner Teiler: 0 … 9 → <b>PSC + 1 = 10</b> Eingangstakte pro CNT-Schritt<br/>ARR = 9: CNT zählt 0 bis 9 und springt zurück → <b>10 Schritte</b><br/>f<sub>PWM</sub> = 100 kHz / 10 = <b>10 kHz</b> · T = 100 µs</div>
- <p style={{fontSize: 29, color: muted}}>Simulation in extremer Zeitlupe: normal eine Eingangsflanke alle 0,2 s statt 1 µs · Denkpause vor der 10. Flanke.</p>
+ <p style={{fontSize: 29, color: muted}}>Simulation in Zeitlupe · Schritte zur Erklärung gedehnt · reale Eingangsperiode: 1 µs.</p>
  </>;
 };
-const Counter: React.FC<{frame: number}> = ({frame}) => {
- const cnt = counterFrameTick(frame); const {high} = timerAtTick(config, cnt);
+const Counter: React.FC<{frame: number; guidedCnt?: number}> = ({frame, guidedCnt}) => {
+ const cnt = guidedCnt ?? counterFrameTick(frame); const {high} = timerAtTick(config, cnt);
  return <>
  <div style={{...panel, marginTop: 22, padding: '18px 28px', display: 'flex', justifyContent: 'space-between', fontSize: 31}}>
   <span>PSC = 9 · ARR = 9 · CCR1 = 4</span><b style={{color: high ? accent : '#ffc77a'}}>CNT = {cnt} → OC1REF {high ? 'HIGH' : 'LOW'}</b>
  </div>
  <CounterWaveform config={config} tick={cnt}/>
- <div style={{fontSize: 30, color: cnt === 3 || cnt === 9 ? '#ffc77a' : muted}}>{cnt === 3 ? 'Denkpause: Was geschieht bei CNT = CCR1?' : cnt === 9 ? 'Denkpause: Was folgt nach ARR = 9?' : 'Eine gemeinsame Zeitachse · Simulation in Zeitlupe'}</div>
+ <div style={{fontSize: 30, color: cnt === 3 || cnt === 9 ? '#ffc77a' : muted}}>{guidedCnt !== undefined ? 'Upcounting · edge-aligned · PWM Mode 1 · CNT < CCR1 → HIGH' : cnt === 3 ? 'Denkpause: Was geschieht bei CNT = CCR1?' : cnt === 9 ? 'Denkpause: Was folgt nach ARR = 9?' : 'Eine gemeinsame Zeitachse · Simulation in Zeitlupe'}</div>
  <p style={{fontSize: 30, marginTop: 18}}>4 HIGH-Schritte / 10 = <b style={{color: accent}}>40 %</b> · CCR1 = 0 → 0 % · CCR1 = 9 → 90 %</p>
  </>;
 };
-const Board: React.FC<{frame: number}> = ({frame}) => {
- const stage = Math.floor(frame / 150) % 4;
+const Board: React.FC<{frame: number; guidedStage?: number}> = ({frame, guidedStage}) => {
+ const stage = guidedStage ?? Math.floor(frame / 150) % 4;
  const ccEnabled = stage !== 0; const mainEnabled = stage !== 1; const inverted = stage === 3;
- const high = timerAtTick(config, Math.floor(frame / 24)).high;
+ const high = guidedStage === undefined ? timerAtTick(config, Math.floor(frame / 24)).high : true;
  const output = channelOutput(high, ccEnabled, mainEnabled, inverted);
  return <>
  <div style={{...panel, marginTop: 24, fontSize: 30, color: muted}}>Zwei Kontexte: Demo <b style={{color: 'white'}}>CCR1 / OC1REF</b> · Praxis <b style={{color: 'white'}}>CCR2 / TIM1_CH2</b></div>
@@ -78,21 +79,24 @@ const Board: React.FC<{frame: number}> = ({frame}) => {
  <div style={{...panel, marginTop: 18, fontSize: 29, lineHeight: 1.4, borderColor: '#ffc77a'}}>PE11 ist auch SDRAM-D8: FMC-SDRAM und TIM1-AF nicht gleichzeitig auf diesem Pin. Keine reale DOT-Pegelkurve.</div>
  </>;
 };
-const Transfer: React.FC<{frame: number}> = ({frame}) => <>
+const Transfer: React.FC<{frame: number; showArr?: boolean; showQuestions?: boolean}> = ({frame, showArr, showQuestions}) => <>
  <div style={{display: 'flex', gap: 25, marginTop: 30}}><Box title="Zeitbasis">PSC + ARR<br/><span style={{fontSize: 27, color: muted}}>bestimmen die Periode</span></Box><Box title="Vergleich">CCR<br/><span style={{fontSize: 27, color: muted}}>bestimmt HIGH-Anteil</span></Box><Box title="Ausgang">AF · Freigaben<br/><span style={{fontSize: 27, color: muted}}>Polarität · Board</span></Box></div>
  <div style={{...panel, marginTop: 24, fontSize: 30}}>Relativer Periodenanteil · ARR ändert sich; CCR1 bleibt 4: <b style={{color: accent}}>4 / 10 = 40 %</b> → <b style={{color: '#ffc77a'}}>4 / 20 = 20 %</b>
- <div style={{display: 'flex', gap: 30, marginTop: 18}}>{[10,20].map(n => <div key={n} style={{flex: 1, opacity: n === 20 && frame < 180 ? 0 : 1}}><div style={{fontSize: 25, color: muted}}>ARR = {n-1} · {n} Zählschritte</div><div style={{display: 'flex', height: 36, marginTop: 9}}>{Array.from({length:n},(_,i)=><div key={i} style={{flex:1, background:i<4?'#5ce0bb':'#906a42', border:'1px solid #142f43'}} />)}</div></div>)}</div></div>
- <div style={{...panel, marginTop: 24, fontSize: 31, lineHeight: 1.6}}>1. Wie lässt sich die PWM-Frequenz halbieren?<br/>2. Warum leuchtet DOT bei internem HIGH nicht automatisch?</div>
+ <div style={{display: 'flex', gap: 30, marginTop: 18}}>{[10,20].map(n => <div key={n} style={{flex: 1, opacity: n === 20 && !(showArr ?? frame >= 180) ? 0 : 1}}><div style={{fontSize: 25, color: muted}}>ARR = {n-1} · {n} Zählschritte</div><div style={{display: 'flex', height: 36, marginTop: 9}}>{Array.from({length:n},(_,i)=><div key={i} style={{flex:1, background:i<4?'#5ce0bb':'#906a42', border:'1px solid #142f43'}} />)}</div></div>)}</div></div>
+ <div style={{...panel, marginTop: 24, fontSize: 31, lineHeight: 1.6, opacity: (showQuestions ?? true) ? 1 : 0}}>1. Wie lässt sich die PWM-Frequenz halbieren?<br/>2. Warum leuchtet DOT bei internem HIGH nicht automatisch?</div>
  </>;
-export const TimerPwm01: React.FC<IntroProps> = ({clips, durationInFrames}) => {
+export const TimerPwm01: React.FC<IntroProps> = ({clips, durationInFrames, cues = []}) => {
  const frame = useCurrentFrame(); const {fps} = useVideoConfig();
  const starts = clips.length === 7 && ids.every((id, i) => clips[i].id === id) ? clips.map(c => c.startFrame) : ids.map((_, i) => i * 40 * fps);
+ const aligned = cues.length > 0;
+ const at = (id: string) => cueFrame(cues, id);
+ const guidedEdges = aligned ? frame < at('psc-step') ? Math.floor(9 * anchoredProgress(frame, at('psc-nine'), at('psc-step'))) : frame < at('cnt-cycle') ? 10 : Math.min(100, 10 + Math.floor(90 * anchoredProgress(frame, at('cnt-cycle'), at('cnt-wrap')))) : undefined;
  const index = Math.max(0, starts.reduce((found, start, i) => frame >= start ? i : found, 0)); const local = frame - starts[index];
  return <AbsoluteFill style={{background: '#081a2a', color: '#f4f8fb', fontFamily: 'Arial, sans-serif', padding: '68px 100px'}}>
- {clips.map(clip => <Sequence key={clip.id} from={clip.startFrame} layout="none" name={`Sprecher ${clip.id}`}><Audio src={staticFile(clip.src)}/></Sequence>)}
+ {clips.flatMap(clip => (clip.parts ?? [{from: 0, trimBefore: 0, durationInFrames: clip.endFrame-clip.startFrame}]).map((part, i) => <Sequence key={`${clip.id}-${i}`} from={clip.startFrame+part.from} durationInFrames={part.durationInFrames} layout="none" name={`Sprecher ${clip.id} · ${i+1}`}><Audio src={staticFile(clip.src)} trimBefore={part.trimBefore}/></Sequence>))}
  <div style={{fontSize: 27, color: accent, fontWeight: 700, letterSpacing: 3}}>PES · TIMER & PWM <span style={{float: 'right', color: muted}}>0{index + 1} / 07</span></div>
  <div style={{fontSize: 66, fontWeight: 700, marginTop: 30}}>{titles[index]}</div>
- {index === 0 && <PwmIntro frame={local}/ >}{index === 1 && <Motivation frame={local}/ >}{index === 2 && <Clock frame={local}/ >}{index === 3 && <Prescaler frame={local}/ >}{index === 4 && <Counter frame={local}/ >}{index === 5 && <Board frame={local}/ >}{index === 6 && <Transfer frame={local}/>}
+ {index === 0 && <PwmIntro frame={local}/ >}{index === 1 && <Motivation frame={local}/ >}{index === 2 && <Clock frame={local} stage={aligned ? frame < at('clock-bus') ? 0 : frame < at('clock-tim') ? 1 : 2 : undefined}/ >}{index === 3 && <Prescaler frame={local} inputEdges={guidedEdges}/ >}{index === 4 && <Counter frame={local} guidedCnt={aligned ? guidedCounter(frame, cues) : undefined}/ >}{index === 5 && <Board frame={local} guidedStage={aligned ? frame < at('board-enable') ? 0 : frame < at('board-moe') ? 1 : 2 : undefined}/ >}{index === 6 && <Transfer frame={local} showArr={aligned ? frame >= at('transfer-arr') : undefined} showQuestions={aligned ? frame >= at('transfer-questions') : undefined}/>}
  <div style={{position: 'absolute', bottom: 56, left: 100, right: 100, height: 5, background: '#315369'}}><div style={{height: 5, background: accent, width: `${100 * frame / Math.max(1, durationInFrames - 1)}%`}}/></div>
  </AbsoluteFill>;
 };
