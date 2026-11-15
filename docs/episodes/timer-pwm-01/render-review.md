@@ -43,3 +43,11 @@ Neue Datei: `out/timer-pwm-01-final-review.mp4`. Die bereits positiv geprüfte A
 Die vorherige menschliche Sicht-/Hörprüfung gilt für die ältere Alignment-Fassung. Für die neu geänderten visuellen Abschnitte steht die erneute menschliche Abnahme aus. Kein agentenseitiges tatsächliches Anhören oder vollständiges Echtzeit-Abspielen behauptet. PR #7 bleibt Draft und wird nicht gemergt.
 
 Vollständiger Export erfolgreich: H.264/AAC, 1920×1080, 30 fps, 8579 Videoframes, Videodauer 285,966667 s (4:45,97), Containerdauer 285,973 s, Dateigröße 16.533.181 Bytes. Die vollständig dekodierte Mono-PCM-Tonspur (24 kHz, s16le) ist SHA-256-identisch zur bereits menschlich abgenommenen Alignment-Fassung: `59a12cdac626b4a7c29103c30d69f2fd8eaaaf775e3314c3a83ea7166e400e85`. Damit blieben Audioinhalt, Platzierung und Denkpause technisch unverändert. Die neue Bild-Ton-Wirkung muss erneut menschlich beurteilt werden. Diagnosen: `out/pwm-final-media.json`, `out/pwm-final-audio-hashes.json`; Renderlog `out/pwm-final-render.log`.
+
+## Eindeutige mathematische Notation
+
+Auf Nutzerhinweis wurden Mittelpunkte neben Zahlen und Registerwerten als Trennzeichen entfernt: `ARR = 19: 20 Zählschritte`, `PSC = 9; ARR = 9; CCR1 = 4`, `PSC = 9: Teiler 10`, Frequenz und Periodendauer durch Semikolon getrennt. Die Schlusskarte benennt `PSC und ARR` und `AF und Freigaben`, statt eine Addition oder Multiplikation anzudeuten. Echte Multiplikationspunkte in der Widerstandsleistungsformel bleiben erhalten. Dekorative Trennpunkte zwischen rein sprachlichen Angaben sind weiterhin zulässig.
+
+Typecheck, Lint, 25 Tests und Compositions erfolgreich. PNG-Stills der Frames 2700, 3914, 5399, 6558, 7298 und 7800 gerendert und tatsächlich betrachtet; die Schlussfolie bei 7800 zusätzlich in voller Auflösung. Keine erkannten Textüberschneidungen oder Beschneidungen. Neue vollständige Review-Datei: `out/timer-pwm-01-notation-review.mp4`. Erneute menschliche Bild-Ton-Abnahme bleibt offen.
+
+FFprobe bestätigt für die Notationsfassung H.264/AAC, 1920×1080, 30 fps, 8579 Videoframes und 285,973 s Containerdauer (4:45,97). Sprechertext und Audio-Timeline wurden nicht geändert.
