@@ -13,6 +13,18 @@
       "edge": "start"
     },
     {
+      "id": "intro-motor",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "Mechanik glättet Motordrehzahl",
+      "edge": "start"
+    },
+    {
+      "id": "intro-heat",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "Wärme die Heizung",
+      "edge": "start"
+    },
+    {
       "id": "clock-bus",
       "passageId": "clock",
       "phrase": "Taktkonfiguration der Busse",
