@@ -1,0 +1,5 @@
+# Install with --extra-index-url https://download.pytorch.org/whl/cpu
+whisperx==3.8.6
+torch==2.8.0+cpu
+torchaudio==2.8.0+cpu
+torchvision==0.23.0+cpu
