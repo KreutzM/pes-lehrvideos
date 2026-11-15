@@ -33,7 +33,7 @@ Fehlende oder mehrdeutige Anker, fehlende Wortzeiten, niedrige Scores, umgekehrt
 
 `pauseAfterSeconds` setzt eine zusätzliche Pause nach einem Satz voraus (`edge: "end"` und Phrase mit Satzschlusszeichen). Der Schnittpunkt wird nur in einer durch FFmpeg nachgewiesenen Stille von mindestens 120 ms innerhalb des letzten Wortbereichs bzw. vor dem nächsten Wort akzeptiert. Dies berücksichtigt, dass Alignment-Wortenden Stille einschließen können. Die Aufnahme wird zur Wiedergabe in lückenlose Quellabschnitte zerlegt; nur die Timeline bekommt einen Zwischenraum. Nachfolgende Anker, Audioabschnitte, Kapitel und Gesamtdauer verschieben sich automatisch. Gegenüber der Quellaufnahme besteht die normale Frame-Rundung von höchstens etwa einem halben Frame je Schnittpunkt. Für endgültige Freigabe bleibt eine Hörprobe an Schnittstellen nötig.
 
-Die PWM-Episode verwendet eine zusätzliche Drei-Sekunden-Pause zwischen den Transferfragen. Eine Rückmeldung bzw. Frage muss im Sprechertext schon vorhanden sein; die Pipeline erfindet keine gesprochenen Aufforderungen.
+Die PWM-Episode verwendet aktuell keine zusätzliche Denkpause. Die ursprüngliche Pause der zusammenhängenden Aufnahme zwischen den Transferfragen bleibt erhalten. Eine Rückmeldung bzw. Frage muss im Sprechertext schon vorhanden sein; die Pipeline erfindet keine gesprochenen Aufforderungen.
 
 ## Vorschau und Kontrolle
 

@@ -51,3 +51,9 @@ Auf Nutzerhinweis wurden Mittelpunkte neben Zahlen und Registerwerten als Trennz
 Typecheck, Lint, 25 Tests und Compositions erfolgreich. PNG-Stills der Frames 2700, 3914, 5399, 6558, 7298 und 7800 gerendert und tatsächlich betrachtet; die Schlussfolie bei 7800 zusätzlich in voller Auflösung. Keine erkannten Textüberschneidungen oder Beschneidungen. Neue vollständige Review-Datei: `out/timer-pwm-01-notation-review.mp4`. Erneute menschliche Bild-Ton-Abnahme bleibt offen.
 
 FFprobe bestätigt für die Notationsfassung H.264/AAC, 1920×1080, 30 fps, 8579 Videoframes und 285,973 s Containerdauer (4:45,97). Sprechertext und Audio-Timeline wurden nicht geändert.
+
+## Aktuell: zusätzliche Denkpause entfernt
+
+Nach Nutzerfeedback wurde die zusätzliche Drei-Sekunden-Pause vor der zweiten Transferfrage aus dem Sync-Plan entfernt. Die natürliche Pause der Aufnahme bleibt bestehen. Das erneute Alignment verwendet den Cache, erzeugt 30 Textanker und meldet 0 zusätzliche Pausenframes. Aktuelle Videolänge: 8489 Frames / 282,966667 s. Neue Datei: `out/timer-pwm-01-natural-pause-review.mp4`. Typecheck, Lint, alle 25 Tests und Composition-Erkennung erfolgreich. Sprechertexte und TTS-Dateien wurden nicht geändert.
+
+Frames 8270, 8290, 8448 und 8488 als PNG gerendert und tatsächlich betrachtet; Schlussbild und Fortschrittsanzeige passen zur verkürzten Timeline. FFprobe bestätigt H.264/AAC, 1920×1080, 30 fps, 8489 Videoframes und 282,987 s Containerdauer. FFmpeg misst zwischen den Transferfragen 1,05969 s Stille (ab ca. 274,889 s), statt zuvor rund 4,06 s. Die Abnahme des subjektiven Übergangs bleibt dem Nutzer vorbehalten.

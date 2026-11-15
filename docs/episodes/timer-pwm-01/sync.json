@@ -172,8 +172,7 @@
       "id": "transfer-pause",
       "passageId": "transfer",
       "phrase": "Welche Register würdest du ändern, wenn die PWM-Frequenz halbiert werden soll?",
-      "edge": "end",
-      "pauseAfterSeconds": 3
+      "edge": "end"
     },
     {
       "id": "transfer-end",

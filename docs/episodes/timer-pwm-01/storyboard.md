@@ -74,3 +74,7 @@ Die Zählergrafik zeigt eine vollständige Periode und die erste Zelle der zweit
 Primärquellen erneut geprüft: aktuelle `abgabe3.pdf` vollständig und RM0090 Rev. 5, S. 529–530, insbesondere Abbildung 118, gegen Material-Commit `12546f264bcb6344c556079c9c6b95085731464f` (main am 15.11.2026 unverändert). Die pauschale Aussage zur zeitlichen Auflösung des Auges im Aufgabenblatt wird nicht übernommen. TI SLYT238 (PDF S. 1–2, Artikel S. 10–11) für PWM-Dimmung sowie TI SSZTBP2, Abschnitt zum Motorwicklungsmodell, für die Grenzen einer Übertragung des Tastgrads auf reale Motoren. Die qualitativen Grafikparameter stammen ausdrücklich nicht aus diesen Quellen.
 
 Die sieben Charon-Passagen, Sprechertexte, Taktannahmen und Boardabstraktion sind unverändert. Es erfolgte keine neue TTS-Generierung. Der vollständige neue Export heißt `out/timer-pwm-01-final-review.mp4`.
+
+## Natürliche Pause zwischen den Transferfragen
+
+Auf Nutzerwunsch ist `pauseAfterSeconds: 3` aus dem Sync-Plan entfernt. Die zusammenhängende Charon-Aufnahme bleibt unverändert; zwischen Frage 1 und Frage 2 steht nur ihre natürliche Pause von ca. 1,06 s. Der Transfer wird wieder als ein durchgehender Audioabschnitt abgespielt. Die zweite Frage und nachfolgende Anker rücken automatisch um 90 Frames vor. Aktueller Stand: 8489 Frames / 282,967 s; aktueller Export `out/timer-pwm-01-natural-pause-review.mp4`. Angaben zu längeren Exporten oben dokumentieren die früheren Review-Stände.
