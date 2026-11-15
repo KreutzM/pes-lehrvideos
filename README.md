@@ -18,6 +18,10 @@ npm run compositions
 
 Die Composition ist 1920 × 1080 bei 30 fps. Ohne Audioquelle enthält die Testdatei keine Audiospur; AAC ist für spätere Audioquellen konfiguriert. Für einen kurzen Test `npx remotion render Stm32TimerGrundlagen out/test.mp4 --frames=0-59 --codec=h264 --audio-codec=aac --is-production=false` verwenden. Render-Ausgaben bleiben lokal.
 
+## 3D mit Three.js
+
+Three.js, React Three Fiber und `@remotion/three` sind inklusive TypeScript-Typen installiert. Einrichtung, deterministische Animationen und Hinweise für den ersten 3D-Render stehen in [docs/threejs.md](docs/threejs.md). Eine 3D-Szene wurde damit noch nicht gerendert.
+
 ## Struktur und Erweiterung
 
 - `src/episodes/`: Composition und Szenen je Episode.
