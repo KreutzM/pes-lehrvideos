@@ -1,0 +1,13 @@
+{
+  "passages": [
+    {
+      "id": "essai-charon-fr",
+      "text": "La modulation de largeur d’impulsion, ou PWM, produit un rapport cyclique de quarante pour cent. Le prédiviseur PSC et le registre ARR déterminent la période. Sur la broche PE11, TIM1 canal deux utilise CCR2. Ce projet IncluLearn.ai est porté par la THM, l’ITI et BliZ, avec la Carl-Strehl-Schule-Marburg, blista.",
+      "pauseSeconds": 0,
+      "instructions": "Parlez en français clair et naturel, à un rythme pédagogique mesuré, avec de courtes pauses naturelles. Prononcez distinctement les sigles techniques et les noms allemands. Sans musique."
+    }
+  ],
+  "sections": [
+    {"id": "essai-prononciation", "passageId": "essai-charon-fr", "text": "Terminologie PWM, registres et noms des partenaires."}
+  ]
+}

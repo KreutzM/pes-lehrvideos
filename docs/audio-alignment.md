@@ -64,3 +64,11 @@ node --experimental-strip-types src/audio/prepare-french.ts out/tts-aligned/time
 ```
 
 Der Schritt schreibt `props.fr.json` und vollständige Untertitel in JSON, SRT und VTT. Er kontrolliert Sprache, Aufnahme-Hashes und Sprechertexte und lehnt fehlende Wortzeiten und geschnittene Passagen ab. Diese vorläufigen Props zeigen auf vorbereitete Dateien unter `public/tts-generated/`; für einen frischen Checkout müssen die geprüften WAVs und angepassten Props wie bei EN versioniert werden. Alignment, Aussprache, Lesegeschwindigkeit und alle resultierenden Untertitel sind anhand des echten Tons zu prüfen.
+
+Pour la **première écoute Charon**, `fixtures/tts-french-sample.json` réunit termes PWM, nombres, registres et noms des partenaires en une seule prise d'essai ; ce n'est pas une prise de production. La commande suivante génère une seule requête payante et n'est à lancer qu'une fois le secret disponible :
+
+```bash
+TTS_VOICE=Charon npm run tts:sample -- --input fixtures/tts-french-sample.json --output out/tts-fr-sample --language fr --generate
+```
+
+Écouter la prise avant de sélectionner la voix et de lancer les huit passages de production. Vérifier notamment PWM, PSC, ARR, CCR2, TIM1, PE11, IncluLearn.ai, THM, ITI, BliZ et Carl-Strehl-Schule-Marburg (blista). Un contrôle humain francophone reste nécessaire.
