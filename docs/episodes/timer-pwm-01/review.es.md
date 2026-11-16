@@ -8,7 +8,7 @@ Am 16.11.2026 wurde `thm-pes/materialien` auf `12546f264bcb6344c556079c9c6b95085
 
 ## Sprache, Audio und Alignment
 
-Das [OpenRouter Speech-Modellverzeichnis](https://openrouter.ai/api/v1/models?output_modalities=speech) führte am 16.11.2026 `google/gemini-3.8-flash-tts` und `Charon`. Die kurze Hörprobe liegt lokal unter `out/es-production/sample/`; eine menschliche Bewertung ist angefragt. Die acht WAV-Dateien und ihre SHA-256 stehen im Produktionsmanifest; sie werden im Export ohne TTS-Key verwendet.
+Das [OpenRouter Speech-Modellverzeichnis](https://openrouter.ai/api/v1/models?output_modalities=speech) führte am 16.11.2026 `google/gemini-3.8-flash-tts` und `Charon`. Die kurze Hörprobe liegt lokal unter `out/es-production/sample/`; der Nutzer hat sie als passend bestätigt. Die acht WAV-Dateien und ihre SHA-256 stehen im Produktionsmanifest; sie werden im Export ohne TTS-Key verwendet.
 
 WhisperX verwendet das tatsächlich heruntergeladene und auf CPU getestete Torchaudio-Modell `VOXPOPULI_ASR_BASE_10K_ES` ([Torchaudio-Pipeline](https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.VOXPOPULI_ASR_BASE_10K_ES.html)). Cache-Identität enthält Sprache, Audiohash, Text, Modell und WhisperX-Version. 30 Cue-IDs wurden aus den spanischen Wortzeiten aufgelöst; keine Warnung zu fehlenden Wortzeiten oder kurzen Animationsfenstern. Die Cues `clock-bus`, `clock-tim` und `transfer-end` verwenden verkürzte, eindeutig vorkommende Phrasen, weil einzelne Wörter der längeren Form niedrig bewertet waren. Das verschiebt den Bus-Cue auf den Beginn von „reloj del bus“; die manuelle Synchronprüfung bleibt erforderlich.
 
@@ -18,7 +18,7 @@ Untertitel basieren auf den echten spanischen Wortzeiten einschließlich Intro- 
 
 ## Zusätzlicher automatischer Sprachvergleich
 
-Ein unabhängiger lokaler ASR-Durchlauf mit `faster-whisper-small` (CPU, Spanisch, ohne vorgegebenes Transkript) erfasste die Kurzprobe und alle acht WAVs. Die wesentlichen spanischen Sätze und Rechenwerte wurden weitgehend wiedererkannt. Die Erkennung schrieb unter anderem TIM1 als „Team 1“, TIMPRE als „Team Pre“, ITI als „E.T.“, BliZ als „Blitz“ und Hesse als „G.C.“. Dies können Erkennungsfehler oder Ausspracheprobleme sein; die tatsächlichen Stellen sind bei der menschlichen Hörabnahme besonders zu kontrollieren. Automatische Spracherkennung ist kein Ersatz für die geforderte Hörprobe und belegt keine vollständige inhaltliche oder phonetische Korrektheit.
+Ein unabhängiger lokaler ASR-Durchlauf mit `faster-whisper-small` (CPU, Spanisch, ohne vorgegebenes Transkript) erfasste die Kurzprobe und alle acht WAVs. Die wesentlichen spanischen Sätze und Rechenwerte wurden weitgehend wiedererkannt. Die Erkennung schrieb unter anderem TIM1 als „Team 1“, TIMPRE als „Team Pre“, ITI als „E.T.“, BliZ als „Blitz“ und Hesse als „G.C.“. Dies können Erkennungsfehler oder Ausspracheprobleme sein; die tatsächlichen Stellen sind bei der menschlichen Hörabnahme besonders zu kontrollieren. Automatische Spracherkennung ersetzt weder die bestätigte Hörprobe noch die noch ausstehende Hörabnahme der vollständigen Episode und belegt keine vollständige inhaltliche oder phonetische Korrektheit.
 
 ## Visuelle Kontrolle
 
