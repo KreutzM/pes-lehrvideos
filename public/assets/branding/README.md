@@ -68,3 +68,10 @@ Auf Nutzerwunsch ersetzen offizielle horizontale RGB-NEG-Originale die positiven
 Die Originale enthalten bereits einen weißen Rand von etwa 24 Quellpixeln. Für die ausdrücklich geforderte Stärke von **1/25 der blauen Flaggenhöhe** (788/25 = 31,52 Quellpixel) legt `FundingLogo` eine weiße Rechteckfläche hinter das Original. Sie reicht allseitig bis zu dieser Randstärke und bleibt innerhalb der transparenten Außenränder. Das Originalbild selbst wird nicht verändert. Die Flagge bleibt links, der offizielle weiße Schriftzug rechts. Bezugsgröße sind die gemessenen blauen Flaggenkanten einschließlich Antialiasing: x≈65, y≈65, Breite≈1183, Höhe=788 Quellpixel. Subpixel-/Rasterrundung an Kanten ist unvermeidbar.
 
 Regelgrundlage: [Europäische Kommission, Use of the EU emblem, 2021–2027](https://commission.europa.eu/system/files/2021-05/eu-emblem-rules_en.pdf), Abschnitt „Reproduction on a coloured background“. Bei 800 px Bildbreite beträgt der Rand DE 6,03 px, EN 6,12 px und FR 6,17 px. Flaggenhöhe DE 150,67 px, EN 153,05 px, FR 154,28 px; jeweils größer als die übrigen Logos (maximal 138 px).
+
+
+## Bereitgestelltes Dark-Mode-Projektlogo
+
+`inklulearn-ai_dark.svg` wurde vom Nutzer am 16.11.2026 in den Asset-Ordner kopiert und wird unverändert in Vor- und Abspann verwendet. Eigenständiges SVG mit transparentem Hintergrund, viewBox `0 0 1448 1086`; keine externen Bild-/Schriftressourcen oder Skripte. SHA-256: `bfcf3b5ac88315224d1ef936835a6f8bc619acdf4d6bca4e3e442303933f76fb`. Das zuvor bereitgestellte PNG bleibt erhalten.
+
+Auch `thm-logo.png` besitzt bereits Transparenz und bleibt bytegleich. Die bisherigen weißen HTML-Karten entfallen. Die graue kleine Originalunterzeile wird nicht umgefärbt; der Hochschulname steht zusätzlich in gut lesbarer heller Schrift im Vorspann und im Abspann. Logogrößen und EU-Größenverhältnis bleiben unverändert.

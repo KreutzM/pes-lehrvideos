@@ -3,10 +3,10 @@ import {Img, staticFile} from 'remotion';
 import {euLogos, logoSizes, fundingLogoGeometry} from './branding.config';
 import type {Locale} from './branding.config';
 
-const logoCard: React.CSSProperties = {background: '#fff', padding: 20, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 178, boxSizing: 'border-box'};
+const logoSlot: React.CSSProperties = {padding: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 178, boxSizing: 'border-box'};
 export const ProjectBranding: React.FC = () => <div style={{display: 'flex', alignItems: 'center', gap: 24}}>
-  <div style={logoCard}><Img alt="InkluLearn.AI" src={staticFile('assets/branding/inklulearn-ai.png')} style={{width: logoSizes.projectWidth, height: logoSizes.projectHeight, objectFit: 'contain'}}/></div>
-  <div style={logoCard}><Img alt="Technische Hochschule Mittelhessen" src={staticFile('assets/branding/thm-logo.png')} style={{width: logoSizes.thmWidth, height: logoSizes.thmHeight, objectFit: 'contain'}}/></div>
+  <div style={logoSlot}><Img alt="InkluLearn.AI" src={staticFile('assets/branding/inklulearn-ai_dark.svg')} style={{width: logoSizes.projectWidth, height: logoSizes.projectHeight, objectFit: 'contain'}}/></div>
+  <div style={logoSlot}><Img alt="Technische Hochschule Mittelhessen" src={staticFile('assets/branding/thm-logo.png')} style={{width: logoSizes.thmWidth, height: logoSizes.thmHeight, objectFit: 'contain'}}/></div>
 </div>;
 /** Official negative lockup: transparent background, white wording, original flag colors. */
 export const FundingLogo: React.FC<{locale: Locale}> = ({locale}) => {

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {timerPwmChapterStarts, timerPwmSceneCuts} from '../src/episodes/timer-pwm-01/timeline.ts';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -17,6 +18,7 @@ test('EU-Flagge selbst ist in jeder Sprache höher als jedes andere vollständig
 });
 test('Original-Logos behalten geprüfte Bytes und pro Sprache korrekte Datei',()=>{
  const hashes = {
+ 'inklulearn-ai_dark.svg':'bfcf3b5ac88315224d1ef936835a6f8bc619acdf4d6bca4e3e442303933f76fb',
  'inklulearn-ai.png':'6d52bf51605bd3502b18081a26a69246dc36bc18dd682ed8e0838b75c16c0eb1',
  'thm-logo.png':'73123af53f41c0eb3f1d2e599e6c41bf0181e8b440a90aab557b45c631aab7e1',
  'eu-cofunded-de-horizontal-negative.png':'3709384db5244b9a9749f1d23ea49424fdf318e61a3955ba229bf5d5d561c7f4',
@@ -47,4 +49,15 @@ test('Weißer Flaggenrand beträgt 1/25 der blauen Flaggenhöhe bei jeder Sprach
   assert.ok(geometry.top+geometry.height<=logo.height*logoSizes.euWidth/logo.width);
   assert.match(logo.src,/-negative\.png$/);
  }
+});
+
+test('Editoriale Überblendungen folgen denselben Kapitelstarts wie die Fachfolge',()=>{
+ const ids=['pwm-einfuehrung','motivation','clock','counter','pwm','board','transfer'];
+ const clips=ids.map((id,i)=>({id,startFrame:i*101}));
+ assert.deepEqual(timerPwmChapterStarts(clips,30),[0,101,202,303,404,505,606]);
+ assert.deepEqual(timerPwmSceneCuts(clips,30,[{id:'intro-apps',frame:90}]),[90,101,202,303,404,505,606]);
+ assert.deepEqual(timerPwmSceneCuts([],30),[600,1200,2400,3600,4800,6000,7200]);
+ assert.deepEqual(timerPwmChapterStarts([...clips].reverse(),30),[0,1200,2400,3600,4800,6000,7200]);
+ // Anker für CNT/Compare usw. sind keine redaktionellen Schnitte.
+ assert.deepEqual(timerPwmSceneCuts(clips,30,[{id:'pwm-wrap',frame:450}]),[101,202,303,404,505,606]);
 });
