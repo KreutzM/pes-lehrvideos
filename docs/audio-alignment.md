@@ -23,6 +23,8 @@ Der Befehl validiert WAV-Hashes und Metadaten, aligniert jede Passage, ordnet Te
 - `out/tts-aligned/timer-pwm-01-words.json`: Wortzeitstempel, Scores und erkannte Stille.
 - `out/tts-aligned/timer-pwm-01-report.json`: Cue-Zeiten, Warnungen und eingefügte Pausenframes.
 
+Für englische Aufnahmen kann als viertes Argument `en` angegeben werden. Der Adapter verwendet dann das Torchaudio-Modell `WAV2VEC2_ASR_BASE_960H`; ohne Argument bleibt `de` mit `VOXPOPULI_ASR_BASE_10K_DE` der Standard. Sprache und Modell sind Teil des Cache-Schlüssels. Eine eigene Episoden-ID verhindert, dass englische Ergebnisse deutsche Ausgabedateien überschreiben.
+
 Wiederholte Aufrufe verwenden Alignment-Caches. Der Schlüssel enthält Audio-Hash, vollständigen Sprechertext, WhisperX-Version, Modellname und Adapterversion. Änderungen an Textankern erfordern kein erneutes Alignment. Änderungen einer Aufnahme invalidieren nur deren Cache. Das Originalmanifest und die Originalaufnahmen werden nicht überschrieben.
 
 ## Textanker und Denkpausen

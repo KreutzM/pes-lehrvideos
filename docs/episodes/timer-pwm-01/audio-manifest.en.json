@@ -1,0 +1,62 @@
+{
+  "model": "google/gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "passages": [
+    {
+      "id": "pwm-einfuehrung",
+      "audioHash": "638ca944593a938f78e33a92fb951b42e16ce47c0e03d55e2fdb34ce161c9dfb",
+      "duration": 59.72,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "motivation",
+      "audioHash": "8e63ba2878b7646616cdc3a948d42c4dce4ac73e67bf0f310932a8ca8aeebc3f",
+      "duration": 25.16,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "clock",
+      "audioHash": "abddcf92dd9858b3207ecd2b94682aafdc7de08dee33c8cf82607fd31b7d1139",
+      "duration": 42.44,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "counter",
+      "audioHash": "ef433e6aa9562b1b8bfc0faffee6e7416629011ea8122f32cb1bffd58e88d70e",
+      "duration": 53.36,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "pwm",
+      "audioHash": "63eda16004c6e17de046383476212ee7ca75adc21eddcb8a50517c2b13984e3b",
+      "duration": 39.12,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "board",
+      "audioHash": "9542d65244ab6da0e3b3fec7cce93c78fa1bda59318f40d5bb9554caf3d15d95",
+      "duration": 43.76,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "transfer",
+      "audioHash": "ae9ea994bc0663bb35b7c48de90486c782fb59860b7ccb215ed848ab873b8128",
+      "duration": 41.88,
+      "sampleRate": 24000,
+      "channels": 1
+    },
+    {
+      "id": "foerderhinweis",
+      "audioHash": "0eaeffcef163b1ccb62653d047cfbbd8f2a07e970f705172e42824d794582797",
+      "duration": 28.56,
+      "sampleRate": 24000,
+      "channels": 1
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "clips": [
+    {
+      "id": "pwm-einfuehrung",
+      "text": "Pulse-width modulation, or PWM, switches between HIGH and LOW. Here, the period stays the same. The duty cycle is the fraction of time spent HIGH: for example twenty, fifty, or eighty percent. This changes the average drive without an intermediate analog level. Applications include dimming LEDs, DC motors, and heaters. For an ideal resistive load at a fixed on-state level, average power is proportional to duty cycle. The eye integrates light over time, but does not create electrical power. Mechanical inertia smooths motor speed, and thermal inertia smooths the heater response. Real effects are not generally linear. Frequencies that are too low can cause flicker or torque fluctuations. How can a microcontroller generate this signal without the CPU continuously switching it?",
+      "src": "assets/audio/timer-pwm-01-en/pwm-einfuehrung.wav",
+      "startFrame": 0,
+      "endFrame": 1792,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1792
+        }
+      ]
+    },
+    {
+      "id": "motivation",
+      "text": "A hardware timer can provide a regular time base and trigger repeated level changes while the CPU performs other tasks. In the STM32F429, timers are peripherals of the microcontroller. The Cortex-M4 is the processor core; these are different things. Let us follow the path from the timer input clock to the internal PWM reference.",
+      "src": "assets/audio/timer-pwm-01-en/motivation.wav",
+      "startFrame": 1822,
+      "endFrame": 2576,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 755
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "text": "The starting point is the timer input clock. In the STM32, the clock tree distributes it, and it depends among other things on the bus clock configuration. TIM1 is connected to APB2. In the example configuration in the lab manual, SystemCoreClock is 168 megahertz. This is not automatically the timer input clock. To determine that, we must check the actual RCC configuration, the APB2 prescaler, and TIMPRE. For our separate calculation model, we explicitly assume a timer clock of one megahertz; this is not the actual course clock.",
+      "src": "assets/audio/timer-pwm-01-en/clock.wav",
+      "startFrame": 2606,
+      "endFrame": 3880,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1273
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "text": "The prescaler derives the counter clock from the input clock. When the PSC register holds nine, the internal divider passes through ten states, zero through nine. Only after ten timer input clock edges does CNT advance by one count. The stored terminal value is nine, so the divisor is PSC plus one, or ten. One megahertz thus becomes one hundred kilohertz. The counter, CNT, counts up on each counter clock. The auto-reload register ARR also holds nine. CNT therefore passes through ten values from zero to nine and then returns to zero. Ten counts at one hundred kilohertz make one complete period of one hundred microseconds. That corresponds to ten kilohertz.",
+      "src": "assets/audio/timer-pwm-01-en/counter.wav",
+      "startFrame": 3910,
+      "endFrame": 5510,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1601
+        }
+      ]
+    },
+    {
+      "id": "pwm",
+      "text": "Now we add output compare. In our example the capture compare register CCR1 holds the value four. In idealized PWM Mode 1, the internal reference is HIGH at counter values zero, one, two and three. From counter value four onward it is LOW. After wrapping back to zero the sequence starts again. Four out of ten counts are HIGH: a duty cycle of forty percent. Changing CCR moves the boundary between HIGH and LOW. Changing the prescaler or ARR affects the time base or period respectively.",
+      "src": "assets/audio/timer-pwm-01-en/pwm.wav",
+      "startFrame": 5540,
+      "endFrame": 6714,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1174
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "text": "So far we have considered an idealized internal timer signal. Additional configuration is needed for it to appear on a real pin: the appropriate timer channel must be enabled, the GPIO must use the correct alternate function, and on TIM1 the main output must also be enabled. In the PES lab, the display DOT segment is driven using TIM1 channel two on pin PE11; here we use CCR2, not CCR1. The segment is active-low and the digit select must also be correct. On the Discovery kit PE11 is also connected to an SDRAM data line: both functions cannot be active at the same time.",
+      "src": "assets/audio/timer-pwm-01-en/board.wav",
+      "startFrame": 6744,
+      "endFrame": 8057,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1313
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "text": "The clock tree supplies the timer clock, the prescaler slows it down, ARR determines the length of a counter cycle, and the compare value determines the fraction of internal HIGH time in the selected PWM mode. Changing ARR does not automatically change the stored CCR value; the duty cycle can therefore change too. The visible signal on the board also depends on enables, polarities, and wiring. Two questions to finish: Which registers would you change to halve the PWM frequency? And why does an internally HIGH active signal not automatically mean that the DOT segment lights up?",
+      "src": "assets/audio/timer-pwm-01-en/transfer.wav",
+      "startFrame": 8087,
+      "endFrame": 9343,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1256
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pwm-einfuehrung-scene",
+      "passageId": "pwm-einfuehrung",
+      "text": "Pulse-width modulation, or PWM, switches between HIGH and LOW. Here, the period stays the same. The duty cycle is the fraction of time spent HIGH: for example twenty, fifty, or eighty percent. This changes the average drive without an intermediate analog level. Applications include dimming LEDs, DC motors, and heaters. For an ideal resistive load at a fixed on-state level, average power is proportional to duty cycle. The eye integrates light over time, but does not create electrical power. Mechanical inertia smooths motor speed, and thermal inertia smooths the heater response. Real effects are not generally linear. Frequencies that are too low can cause flicker or torque fluctuations. How can a microcontroller generate this signal without the CPU continuously switching it?"
+    },
+    {
+      "id": "motivation-scene",
+      "passageId": "motivation",
+      "text": "A hardware timer can provide a regular time base and trigger repeated level changes while the CPU performs other tasks. In the STM32F429, timers are peripherals of the microcontroller. The Cortex-M4 is the processor core; these are different things. Let us follow the path from the timer input clock to the internal PWM reference."
+    },
+    {
+      "id": "clock-scene",
+      "passageId": "clock",
+      "text": "The starting point is the timer input clock. In the STM32, the clock tree distributes it, and it depends among other things on the bus clock configuration. TIM1 is connected to APB2. In the example configuration in the lab manual, SystemCoreClock is 168 megahertz. This is not automatically the timer input clock. To determine that, we must check the actual RCC configuration, the APB2 prescaler, and TIMPRE. For our separate calculation model, we explicitly assume a timer clock of one megahertz; this is not the actual course clock."
+    },
+    {
+      "id": "counter-scene",
+      "passageId": "counter",
+      "text": "The prescaler derives the counter clock from the input clock. When the PSC register holds nine, the internal divider passes through ten states, zero through nine. Only after ten timer input clock edges does CNT advance by one count. The stored terminal value is nine, so the divisor is PSC plus one, or ten. One megahertz thus becomes one hundred kilohertz. The counter, CNT, counts up on each counter clock. The auto-reload register ARR also holds nine. CNT therefore passes through ten values from zero to nine and then returns to zero. Ten counts at one hundred kilohertz make one complete period of one hundred microseconds. That corresponds to ten kilohertz."
+    },
+    {
+      "id": "pwm-scene",
+      "passageId": "pwm",
+      "text": "Now we add output compare. In our example the capture compare register CCR1 holds the value four. In idealized PWM Mode 1, the internal reference is HIGH at counter values zero, one, two and three. From counter value four onward it is LOW. After wrapping back to zero the sequence starts again. Four out of ten counts are HIGH: a duty cycle of forty percent. Changing CCR moves the boundary between HIGH and LOW. Changing the prescaler or ARR affects the time base or period respectively."
+    },
+    {
+      "id": "board-scene",
+      "passageId": "board",
+      "text": "So far we have considered an idealized internal timer signal. Additional configuration is needed for it to appear on a real pin: the appropriate timer channel must be enabled, the GPIO must use the correct alternate function, and on TIM1 the main output must also be enabled. In the PES lab, the display DOT segment is driven using TIM1 channel two on pin PE11; here we use CCR2, not CCR1. The segment is active-low and the digit select must also be correct. On the Discovery kit PE11 is also connected to an SDRAM data line: both functions cannot be active at the same time."
+    },
+    {
+      "id": "transfer-scene",
+      "passageId": "transfer",
+      "text": "The clock tree supplies the timer clock, the prescaler slows it down, ARR determines the length of a counter cycle, and the compare value determines the fraction of internal HIGH time in the selected PWM mode. Changing ARR does not automatically change the stored CCR value; the duty cycle can therefore change too. The visible signal on the board also depends on enables, polarities, and wiring. Two questions to finish: Which registers would you change to halve the PWM frequency? And why does an internally HIGH active signal not automatically mean that the DOT segment lights up?"
+    }
+  ],
+  "fps": 30,
+  "durationInFrames": 9374,
+  "cues": [
+    {
+      "id": "intro-duty",
+      "frame": 287,
+      "endFrame": 311,
+      "score": 0.914
+    },
+    {
+      "id": "intro-apps",
+      "frame": 654,
+      "endFrame": 687,
+      "score": 0.7949999999999999
+    },
+    {
+      "id": "intro-motor",
+      "frame": 1214,
+      "endFrame": 1275,
+      "score": 0.8152000000000001
+    },
+    {
+      "id": "intro-heat",
+      "frame": 1293,
+      "endFrame": 1361,
+      "score": 0.8578333333333333
+    },
+    {
+      "id": "clock-bus",
+      "frame": 2902,
+      "endFrame": 2942,
+      "score": 0.8463333333333333
+    },
+    {
+      "id": "clock-tim",
+      "frame": 2970,
+      "endFrame": 3053,
+      "score": 0.7948000000000001
+    },
+    {
+      "id": "clock-model",
+      "frame": 3631,
+      "endFrame": 3679,
+      "score": 0.9206
+    },
+    {
+      "id": "psc-nine",
+      "frame": 4190,
+      "endFrame": 4253,
+      "score": 0.8325999999999999
+    },
+    {
+      "id": "psc-step",
+      "frame": 4288,
+      "endFrame": 4363,
+      "score": 0.8404285714285714
+    },
+    {
+      "id": "psc-rate",
+      "frame": 4670,
+      "endFrame": 4716,
+      "score": 0.79175
+    },
+    {
+      "id": "cnt-cycle",
+      "frame": 5053,
+      "endFrame": 5130,
+      "score": 0.7726666666666667
+    },
+    {
+      "id": "cnt-wrap",
+      "frame": 5187,
+      "endFrame": 5224,
+      "score": 0.8802
+    },
+    {
+      "id": "pwm-compare",
+      "frame": 5760,
+      "endFrame": 5787,
+      "score": 0.7856666666666667
+    },
+    {
+      "id": "pwm-zero",
+      "frame": 5949,
+      "endFrame": 5986,
+      "score": 0.8426666666666667
+    },
+    {
+      "id": "pwm-one",
+      "frame": 6001,
+      "endFrame": 6048,
+      "score": 0.76475
+    },
+    {
+      "id": "pwm-two",
+      "frame": 6017,
+      "endFrame": 6048,
+      "score": 0.783
+    },
+    {
+      "id": "pwm-three",
+      "frame": 6040,
+      "endFrame": 6077,
+      "score": 0.8225
+    },
+    {
+      "id": "pwm-low",
+      "frame": 6072,
+      "endFrame": 6127,
+      "score": 0.8071999999999999
+    },
+    {
+      "id": "pwm-wrap",
+      "frame": 6177,
+      "endFrame": 6211,
+      "score": 0.9004000000000001
+    },
+    {
+      "id": "pwm-duty",
+      "frame": 6278,
+      "endFrame": 6315,
+      "score": 0.7693999999999999
+    },
+    {
+      "id": "pwm-change",
+      "frame": 6433,
+      "endFrame": 6464,
+      "score": 0.76
+    },
+    {
+      "id": "board-enable",
+      "frame": 7021,
+      "endFrame": 7082,
+      "score": 0.8247142857142856
+    },
+    {
+      "id": "board-moe",
+      "frame": 7226,
+      "endFrame": 7288,
+      "score": 0.8594285714285714
+    },
+    {
+      "id": "board-pin",
+      "frame": 7326,
+      "endFrame": 7356,
+      "score": 0.8967499999999999
+    },
+    {
+      "id": "board-low",
+      "frame": 7681,
+      "endFrame": 7722,
+      "score": 0.835
+    },
+    {
+      "id": "board-conflict",
+      "frame": 7829,
+      "endFrame": 7888,
+      "score": 0.916
+    },
+    {
+      "id": "transfer-arr",
+      "frame": 8543,
+      "endFrame": 8573,
+      "score": 0.821
+    },
+    {
+      "id": "transfer-questions",
+      "frame": 8960,
+      "endFrame": 8986,
+      "score": 0.86825
+    },
+    {
+      "id": "transfer-pause",
+      "frame": 9122,
+      "endFrame": 9123,
+      "score": 0.8506
+    },
+    {
+      "id": "transfer-end",
+      "frame": 9333,
+      "endFrame": 9334,
+      "score": 0.8251764705882352
+    }
+  ],
+  "locale": "en",
+  "introSeconds": 5,
+  "outroSeconds": 38,
+  "narrationSrc": "assets/audio/timer-pwm-01-en/foerderhinweis.wav"
+}

@@ -1,0 +1,618 @@
+[
+  {
+    "text": "Pulse-width modulation, or PWM, switches between HIGH and LOW.",
+    "startMs": 5380,
+    "endMs": 10902,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Here, the period stays the same.",
+    "startMs": 11682,
+    "endMs": 13543,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The duty cycle is the fraction of time spent HIGH: for example",
+    "startMs": 14583,
+    "endMs": 18244,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "twenty, fifty, or eighty percent.",
+    "startMs": 18565,
+    "endMs": 20725,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "This changes the average drive without an intermediate analog level.",
+    "startMs": 21926,
+    "endMs": 25547,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Applications include dimming LEDs, DC motors, and heaters.",
+    "startMs": 26787,
+    "endMs": 31109,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "For an ideal resistive load at a fixed on-state level, average",
+    "startMs": 32389,
+    "endMs": 36511,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "power is proportional to duty cycle.",
+    "startMs": 36531,
+    "endMs": 38611,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The eye integrates light over time, but does not create",
+    "startMs": 39912,
+    "endMs": 43353,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "electrical power.",
+    "startMs": 43413,
+    "endMs": 44233,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Mechanical inertia smooths motor speed, and thermal inertia",
+    "startMs": 45454,
+    "endMs": 48835,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "smooths the heater response.",
+    "startMs": 49055,
+    "endMs": 50375,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Real effects are not generally linear.",
+    "startMs": 51716,
+    "endMs": 53816,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Frequencies that are too low can cause flicker or torque fluctuations.",
+    "startMs": 54917,
+    "endMs": 58418,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "How can a microcontroller generate this signal without the",
+    "startMs": 59678,
+    "endMs": 62779,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "CPU continuously switching it?",
+    "startMs": 62819,
+    "endMs": 64480,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "A hardware timer can provide a regular time base and trigger",
+    "startMs": 66093.33333333333,
+    "endMs": 69996.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "repeated level changes while the CPU performs other tasks.",
+    "startMs": 70076.33333333333,
+    "endMs": 73639.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "In the STM32F429, timers are peripherals of the microcontroller.",
+    "startMs": 74460.33333333333,
+    "endMs": 79924.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The Cortex-M4 is the processor core; these are different things.",
+    "startMs": 80665.33333333333,
+    "endMs": 84568.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Let us follow the path from the timer input clock to the",
+    "startMs": 85649.33333333333,
+    "endMs": 88771.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "internal PWM reference.",
+    "startMs": 88891.33333333333,
+    "endMs": 90573.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The starting point is the timer input clock.",
+    "startMs": 92266.66666666666,
+    "endMs": 95128.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "In the STM32, the clock tree distributes it, and it depends",
+    "startMs": 95868.66666666666,
+    "endMs": 100050.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "among other things on the bus clock configuration.",
+    "startMs": 100290.66666666666,
+    "endMs": 103071.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TIM1 is connected to APB2.",
+    "startMs": 104012.66666666666,
+    "endMs": 106773.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "In the example configuration in the lab manual, SystemCoreClock",
+    "startMs": 107733.66666666666,
+    "endMs": 111375.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "is 168 megahertz.",
+    "startMs": 111695.66666666666,
+    "endMs": 113396.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "This is not automatically the timer input clock.",
+    "startMs": 114197.66666666666,
+    "endMs": 116758.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "To determine that, we must check the actual RCC configuration,",
+    "startMs": 117438.66666666666,
+    "endMs": 121260.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "the APB2 prescaler, and TIMPRE.",
+    "startMs": 121760.66666666666,
+    "endMs": 125162.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "For our separate calculation model, we explicitly assume",
+    "startMs": 126042.66666666666,
+    "endMs": 129244.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "a timer clock of one megahertz; this is not the actual course clock.",
+    "startMs": 129364.66666666666,
+    "endMs": 133966.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The prescaler derives the counter clock from the input clock.",
+    "startMs": 135653.33333333334,
+    "endMs": 139054.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "When the PSC register holds nine, the internal divider passes",
+    "startMs": 140155.33333333334,
+    "endMs": 144316.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "through ten states, zero through nine.",
+    "startMs": 144356.33333333334,
+    "endMs": 146777.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Only after ten timer input clock edges does CNT advance by one count.",
+    "startMs": 147918.33333333334,
+    "endMs": 153120.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The stored terminal value is nine, so the divisor is PSC",
+    "startMs": 154080.33333333334,
+    "endMs": 158182.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "plus one, or ten.",
+    "startMs": 158282.33333333334,
+    "endMs": 159642.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "One megahertz thus becomes one hundred kilohertz.",
+    "startMs": 160662.33333333334,
+    "endMs": 163384.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The counter, CNT, counts up on each counter clock.",
+    "startMs": 164604.33333333334,
+    "endMs": 168185.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The auto-reload register ARR also holds nine.",
+    "startMs": 169006.33333333334,
+    "endMs": 172407.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "CNT therefore passes through ten values from zero to nine",
+    "startMs": 173427.33333333334,
+    "endMs": 177449.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "and then returns to zero.",
+    "startMs": 177909.33333333334,
+    "endMs": 179149.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ten counts at one hundred kilohertz make one complete period",
+    "startMs": 180890.33333333334,
+    "endMs": 184171.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "of one hundred microseconds.",
+    "startMs": 184311.33333333334,
+    "endMs": 185772.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "That corresponds to ten kilohertz.",
+    "startMs": 186492.33333333334,
+    "endMs": 188333.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Now we add output compare.",
+    "startMs": 190086.66666666666,
+    "endMs": 191927.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "In our example the capture compare register CCR1 holds the value four.",
+    "startMs": 192688.66666666666,
+    "endMs": 197890.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "In idealized PWM Mode 1, the internal reference is HIGH",
+    "startMs": 198731.66666666666,
+    "endMs": 203013.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "at counter values zero, one, two and three.",
+    "startMs": 203193.66666666666,
+    "endMs": 206615.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "From counter value four onward it is LOW.",
+    "startMs": 207395.66666666666,
+    "endMs": 210016.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "After wrapping back to zero the sequence starts again.",
+    "startMs": 210897.66666666666,
+    "endMs": 213378.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Four out of ten counts are HIGH: a duty cycle of forty percent.",
+    "startMs": 214279.66666666666,
+    "endMs": 218421.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Changing CCR moves the boundary between HIGH and LOW.",
+    "startMs": 219421.66666666666,
+    "endMs": 222763.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Changing the prescaler or ARR affects the time base or period respectively.",
+    "startMs": 223443.66666666666,
+    "endMs": 228506.66666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "So far we have considered an idealized internal timer signal.",
+    "startMs": 230140,
+    "endMs": 233942,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Additional configuration is needed for it to appear on a",
+    "startMs": 235042,
+    "endMs": 237664,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "real pin: the appropriate timer channel must be enabled,",
+    "startMs": 237704,
+    "endMs": 241065,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "the GPIO must use the correct alternate function, and on",
+    "startMs": 241505,
+    "endMs": 244887,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TIM1 the main output must also be enabled.",
+    "startMs": 244947,
+    "endMs": 247928,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "In the PES lab, the display DOT segment is driven using",
+    "startMs": 249189,
+    "endMs": 252831,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TIM1 channel two on pin PE11; here we use CCR2, not CCR1.",
+    "startMs": 252951,
+    "endMs": 259914,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The segment is active-low and the digit select must also be correct.",
+    "startMs": 261034,
+    "endMs": 264756,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "On the Discovery kit PE11 is also connected to an SDRAM",
+    "startMs": 265957,
+    "endMs": 270038,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "data line: both functions cannot be active at the same time.",
+    "startMs": 270078,
+    "endMs": 273220,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The clock tree supplies the timer clock, the prescaler slows",
+    "startMs": 275066.6666666667,
+    "endMs": 278688.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "it down, ARR determines the length of a counter cycle, and",
+    "startMs": 278728.6666666667,
+    "endMs": 283210.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "the compare value determines the fraction of internal HIGH",
+    "startMs": 283250.6666666667,
+    "endMs": 286692.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "time in the selected PWM mode.",
+    "startMs": 286732.6666666667,
+    "endMs": 288633.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Changing ARR does not automatically change the stored CCR",
+    "startMs": 289773.6666666667,
+    "endMs": 293675.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "value; the duty cycle can therefore change too.",
+    "startMs": 293695.6666666667,
+    "endMs": 296196.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The visible signal on the board also depends on enables,",
+    "startMs": 297497.6666666667,
+    "endMs": 300759.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "polarities, and wiring.",
+    "startMs": 301099.6666666667,
+    "endMs": 302339.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Two questions to finish: Which registers would you change",
+    "startMs": 303680.6666666667,
+    "endMs": 307202.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "to halve the PWM frequency?",
+    "startMs": 307262.6666666667,
+    "endMs": 309082.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "And why does an internally HIGH active signal not automatically",
+    "startMs": 309943.6666666667,
+    "endMs": 314445.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "mean that the DOT segment lights up?",
+    "startMs": 314505.6666666667,
+    "endMs": 316106.6666666667,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "This educational video was created as part of IncluLearn.ai",
+    "startMs": 317766.6666666666,
+    "endMs": 322089.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "at the Technische Hochschule Mittelhessen.",
+    "startMs": 322570.6666666666,
+    "endMs": 324731.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The project is carried out by the Institute of Technology",
+    "startMs": 325332.6666666666,
+    "endMs": 328194.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "and Computer Science and BliZ, the Centre for Blind and",
+    "startMs": 328274.6666666666,
+    "endMs": 331756.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Visually Impaired Students.",
+    "startMs": 331796.6666666666,
+    "endMs": 333037.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The Carl-Strehl-Schule-Marburg, blista, is an associated",
+    "startMs": 334038.6666666666,
+    "endMs": 337680.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "practice partner.",
+    "startMs": 337780.6666666666,
+    "endMs": 338501.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The project is funded by the European Regional Development",
+    "startMs": 339081.6666666666,
+    "endMs": 341883.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Fund and the State of Hesse.",
+    "startMs": 341923.6666666666,
+    "endMs": 343444.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Co-funded by the European Union.",
+    "startMs": 344085.6666666666,
+    "endMs": 345646.6666666666,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

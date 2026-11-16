@@ -1,0 +1,184 @@
+{
+  "cues": [
+    {
+      "id": "intro-duty",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "The duty cycle",
+      "edge": "start"
+    },
+    {
+      "id": "intro-apps",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "Applications include",
+      "edge": "start"
+    },
+    {
+      "id": "intro-motor",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "Mechanical inertia smooths motor speed",
+      "edge": "start"
+    },
+    {
+      "id": "intro-heat",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "thermal inertia smooths the heater response",
+      "edge": "start"
+    },
+    {
+      "id": "clock-bus",
+      "passageId": "clock",
+      "phrase": "bus clock configuration",
+      "edge": "start"
+    },
+    {
+      "id": "clock-tim",
+      "passageId": "clock",
+      "phrase": "TIM1 is connected to APB2",
+      "edge": "start"
+    },
+    {
+      "id": "clock-model",
+      "passageId": "clock",
+      "phrase": "For our separate calculation model",
+      "edge": "start"
+    },
+    {
+      "id": "psc-nine",
+      "passageId": "counter",
+      "phrase": "ten states, zero through nine",
+      "edge": "start"
+    },
+    {
+      "id": "psc-step",
+      "passageId": "counter",
+      "phrase": "Only after ten timer input clock edges",
+      "edge": "start"
+    },
+    {
+      "id": "psc-rate",
+      "passageId": "counter",
+      "phrase": "One megahertz thus becomes",
+      "edge": "start"
+    },
+    {
+      "id": "cnt-cycle",
+      "passageId": "counter",
+      "phrase": "CNT therefore passes through ten values",
+      "edge": "start"
+    },
+    {
+      "id": "cnt-wrap",
+      "passageId": "counter",
+      "phrase": "and then returns to zero",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-compare",
+      "passageId": "pwm",
+      "phrase": "the value four",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-zero",
+      "passageId": "pwm",
+      "phrase": "counter values zero",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-one",
+      "passageId": "pwm",
+      "phrase": "one, two and three",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-two",
+      "passageId": "pwm",
+      "phrase": "two and three",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-three",
+      "passageId": "pwm",
+      "phrase": "three. From",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-low",
+      "passageId": "pwm",
+      "phrase": "From counter value four onward",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-wrap",
+      "passageId": "pwm",
+      "phrase": "After wrapping back to zero",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-duty",
+      "passageId": "pwm",
+      "phrase": "Four out of ten counts",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-change",
+      "passageId": "pwm",
+      "phrase": "Changing CCR",
+      "edge": "start"
+    },
+    {
+      "id": "board-enable",
+      "passageId": "board",
+      "phrase": "the appropriate timer channel must be enabled",
+      "edge": "start"
+    },
+    {
+      "id": "board-moe",
+      "passageId": "board",
+      "phrase": "the main output must also be enabled",
+      "edge": "start"
+    },
+    {
+      "id": "board-pin",
+      "passageId": "board",
+      "phrase": "In the PES lab",
+      "edge": "start"
+    },
+    {
+      "id": "board-low",
+      "passageId": "board",
+      "phrase": "The segment is active-low",
+      "edge": "start"
+    },
+    {
+      "id": "board-conflict",
+      "passageId": "board",
+      "phrase": "On the Discovery kit PE11",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-arr",
+      "passageId": "transfer",
+      "phrase": "Changing ARR",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-questions",
+      "passageId": "transfer",
+      "phrase": "Two questions to finish",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-pause",
+      "passageId": "transfer",
+      "phrase": "Which registers would you change to halve the PWM frequency?",
+      "edge": "end"
+    },
+    {
+      "id": "transfer-end",
+      "passageId": "transfer",
+      "phrase": "And why does an internally HIGH active signal not automatically mean that the DOT segment lights up?",
+      "edge": "end"
+    }
+  ]
+}

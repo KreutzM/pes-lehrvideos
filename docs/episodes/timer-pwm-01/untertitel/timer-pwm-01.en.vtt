@@ -1,0 +1,265 @@
+WEBVTT
+
+00:00:05.380 --> 00:00:10.902
+Pulse-width modulation, or PWM, switches between HIGH and LOW.
+
+00:00:11.682 --> 00:00:13.543
+Here, the period stays the same.
+
+00:00:14.583 --> 00:00:18.244
+The duty cycle is the fraction of time spent HIGH: for example
+
+00:00:18.565 --> 00:00:20.725
+twenty, fifty, or eighty percent.
+
+00:00:21.926 --> 00:00:25.547
+This changes the average drive without an intermediate analog level.
+
+00:00:26.787 --> 00:00:31.109
+Applications include dimming LEDs, DC motors, and heaters.
+
+00:00:32.389 --> 00:00:36.511
+For an ideal resistive load at a fixed on-state level, average
+
+00:00:36.531 --> 00:00:38.611
+power is proportional to duty cycle.
+
+00:00:39.912 --> 00:00:43.353
+The eye integrates light over time, but does not create
+
+00:00:43.413 --> 00:00:44.233
+electrical power.
+
+00:00:45.454 --> 00:00:48.835
+Mechanical inertia smooths motor speed, and thermal inertia
+
+00:00:49.055 --> 00:00:50.375
+smooths the heater response.
+
+00:00:51.716 --> 00:00:53.816
+Real effects are not generally linear.
+
+00:00:54.917 --> 00:00:58.418
+Frequencies that are too low can cause flicker or torque fluctuations.
+
+00:00:59.678 --> 00:01:02.779
+How can a microcontroller generate this signal without the
+
+00:01:02.819 --> 00:01:04.480
+CPU continuously switching it?
+
+00:01:06.093 --> 00:01:09.996
+A hardware timer can provide a regular time base and trigger
+
+00:01:10.076 --> 00:01:13.639
+repeated level changes while the CPU performs other tasks.
+
+00:01:14.460 --> 00:01:19.924
+In the STM32F429, timers are peripherals of the microcontroller.
+
+00:01:20.665 --> 00:01:24.568
+The Cortex-M4 is the processor core; these are different things.
+
+00:01:25.649 --> 00:01:28.771
+Let us follow the path from the timer input clock to the
+
+00:01:28.891 --> 00:01:30.573
+internal PWM reference.
+
+00:01:32.267 --> 00:01:35.129
+The starting point is the timer input clock.
+
+00:01:35.869 --> 00:01:40.051
+In the STM32, the clock tree distributes it, and it depends
+
+00:01:40.291 --> 00:01:43.072
+among other things on the bus clock configuration.
+
+00:01:44.013 --> 00:01:46.774
+TIM1 is connected to APB2.
+
+00:01:47.734 --> 00:01:51.376
+In the example configuration in the lab manual, SystemCoreClock
+
+00:01:51.696 --> 00:01:53.397
+is 168 megahertz.
+
+00:01:54.198 --> 00:01:56.759
+This is not automatically the timer input clock.
+
+00:01:57.439 --> 00:02:01.261
+To determine that, we must check the actual RCC configuration,
+
+00:02:01.761 --> 00:02:05.163
+the APB2 prescaler, and TIMPRE.
+
+00:02:06.043 --> 00:02:09.245
+For our separate calculation model, we explicitly assume
+
+00:02:09.365 --> 00:02:13.967
+a timer clock of one megahertz; this is not the actual course clock.
+
+00:02:15.653 --> 00:02:19.054
+The prescaler derives the counter clock from the input clock.
+
+00:02:20.155 --> 00:02:24.316
+When the PSC register holds nine, the internal divider passes
+
+00:02:24.356 --> 00:02:26.777
+through ten states, zero through nine.
+
+00:02:27.918 --> 00:02:33.120
+Only after ten timer input clock edges does CNT advance by one count.
+
+00:02:34.080 --> 00:02:38.182
+The stored terminal value is nine, so the divisor is PSC
+
+00:02:38.282 --> 00:02:39.642
+plus one, or ten.
+
+00:02:40.662 --> 00:02:43.384
+One megahertz thus becomes one hundred kilohertz.
+
+00:02:44.604 --> 00:02:48.185
+The counter, CNT, counts up on each counter clock.
+
+00:02:49.006 --> 00:02:52.407
+The auto-reload register ARR also holds nine.
+
+00:02:53.427 --> 00:02:57.449
+CNT therefore passes through ten values from zero to nine
+
+00:02:57.909 --> 00:02:59.149
+and then returns to zero.
+
+00:03:00.890 --> 00:03:04.171
+Ten counts at one hundred kilohertz make one complete period
+
+00:03:04.311 --> 00:03:05.772
+of one hundred microseconds.
+
+00:03:06.492 --> 00:03:08.333
+That corresponds to ten kilohertz.
+
+00:03:10.087 --> 00:03:11.928
+Now we add output compare.
+
+00:03:12.689 --> 00:03:17.891
+In our example the capture compare register CCR1 holds the value four.
+
+00:03:18.732 --> 00:03:23.014
+In idealized PWM Mode 1, the internal reference is HIGH
+
+00:03:23.194 --> 00:03:26.616
+at counter values zero, one, two and three.
+
+00:03:27.396 --> 00:03:30.017
+From counter value four onward it is LOW.
+
+00:03:30.898 --> 00:03:33.379
+After wrapping back to zero the sequence starts again.
+
+00:03:34.280 --> 00:03:38.422
+Four out of ten counts are HIGH: a duty cycle of forty percent.
+
+00:03:39.422 --> 00:03:42.764
+Changing CCR moves the boundary between HIGH and LOW.
+
+00:03:43.444 --> 00:03:48.507
+Changing the prescaler or ARR affects the time base or period respectively.
+
+00:03:50.140 --> 00:03:53.942
+So far we have considered an idealized internal timer signal.
+
+00:03:55.042 --> 00:03:57.664
+Additional configuration is needed for it to appear on a
+
+00:03:57.704 --> 00:04:01.065
+real pin: the appropriate timer channel must be enabled,
+
+00:04:01.505 --> 00:04:04.887
+the GPIO must use the correct alternate function, and on
+
+00:04:04.947 --> 00:04:07.928
+TIM1 the main output must also be enabled.
+
+00:04:09.189 --> 00:04:12.831
+In the PES lab, the display DOT segment is driven using
+
+00:04:12.951 --> 00:04:19.914
+TIM1 channel two on pin PE11; here we use CCR2, not CCR1.
+
+00:04:21.034 --> 00:04:24.756
+The segment is active-low and the digit select must also be correct.
+
+00:04:25.957 --> 00:04:30.038
+On the Discovery kit PE11 is also connected to an SDRAM
+
+00:04:30.078 --> 00:04:33.220
+data line: both functions cannot be active at the same time.
+
+00:04:35.067 --> 00:04:38.689
+The clock tree supplies the timer clock, the prescaler slows
+
+00:04:38.729 --> 00:04:43.211
+it down, ARR determines the length of a counter cycle, and
+
+00:04:43.251 --> 00:04:46.693
+the compare value determines the fraction of internal HIGH
+
+00:04:46.733 --> 00:04:48.634
+time in the selected PWM mode.
+
+00:04:49.774 --> 00:04:53.676
+Changing ARR does not automatically change the stored CCR
+
+00:04:53.696 --> 00:04:56.197
+value; the duty cycle can therefore change too.
+
+00:04:57.498 --> 00:05:00.760
+The visible signal on the board also depends on enables,
+
+00:05:01.100 --> 00:05:02.340
+polarities, and wiring.
+
+00:05:03.681 --> 00:05:07.203
+Two questions to finish: Which registers would you change
+
+00:05:07.263 --> 00:05:09.083
+to halve the PWM frequency?
+
+00:05:09.944 --> 00:05:14.446
+And why does an internally HIGH active signal not automatically
+
+00:05:14.506 --> 00:05:16.107
+mean that the DOT segment lights up?
+
+00:05:17.767 --> 00:05:22.090
+This educational video was created as part of IncluLearn.ai
+
+00:05:22.571 --> 00:05:24.732
+at the Technische Hochschule Mittelhessen.
+
+00:05:25.333 --> 00:05:28.195
+The project is carried out by the Institute of Technology
+
+00:05:28.275 --> 00:05:31.757
+and Computer Science and BliZ, the Centre for Blind and
+
+00:05:31.797 --> 00:05:33.038
+Visually Impaired Students.
+
+00:05:34.039 --> 00:05:37.681
+The Carl-Strehl-Schule-Marburg, blista, is an associated
+
+00:05:37.781 --> 00:05:38.502
+practice partner.
+
+00:05:39.082 --> 00:05:41.884
+The project is funded by the European Regional Development
+
+00:05:41.924 --> 00:05:43.445
+Fund and the State of Hesse.
+
+00:05:44.086 --> 00:05:45.647
+Co-funded by the European Union.
