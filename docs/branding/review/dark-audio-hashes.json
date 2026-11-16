@@ -1,0 +1,11 @@
+{
+  "timer-pwm-01-branded-de": {
+    "samples": 7823360,
+    "sha256": "b4ba98e0c3b129adee279726bcbca8044ca3bc678889071f08adef200be51498"
+  },
+  "timer-pwm-01-branded-dark-de": {
+    "samples": 7823360,
+    "sha256": "b4ba98e0c3b129adee279726bcbca8044ca3bc678889071f08adef200be51498"
+  },
+  "identical": true
+}

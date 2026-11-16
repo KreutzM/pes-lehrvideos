@@ -1,0 +1,42 @@
+[
+  {
+    "id": "pwm-einfuehrung",
+    "lagSamples": 0,
+    "correlation": 0.9966583274440677
+  },
+  {
+    "id": "motivation",
+    "lagSamples": 0,
+    "correlation": 0.9976829609189585
+  },
+  {
+    "id": "clock",
+    "lagSamples": 0,
+    "correlation": 0.9977733162825363
+  },
+  {
+    "id": "counter",
+    "lagSamples": 0,
+    "correlation": 0.9884430652855151
+  },
+  {
+    "id": "pwm",
+    "lagSamples": 0,
+    "correlation": 0.9973723897568416
+  },
+  {
+    "id": "board",
+    "lagSamples": 0,
+    "correlation": 0.9955372901604211
+  },
+  {
+    "id": "transfer",
+    "lagSamples": 0,
+    "correlation": 0.9905485712631474
+  },
+  {
+    "id": "foerderhinweis",
+    "lagSamples": 0,
+    "correlation": 0.9990552546411088
+  }
+]

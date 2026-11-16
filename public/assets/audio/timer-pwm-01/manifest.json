@@ -1,0 +1,78 @@
+{
+  "model": "google/gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "recordings": [
+    {
+      "id": "pwm-einfuehrung",
+      "file": "pwm-einfuehrung.wav",
+      "sha256": "03e72602aff81f52a1bdbc48eba6910a83fdfd163e3f3a224c4ecf7703d5e055",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 52.96
+    },
+    {
+      "id": "motivation",
+      "file": "motivation.wav",
+      "sha256": "b0b9875b6d78dd1e004a7e78f8765110d55a6cd0ff42cff7d0c264235c392ebb",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 27.64
+    },
+    {
+      "id": "clock",
+      "file": "clock.wav",
+      "sha256": "a863af6c1bf3dae67da69c5b10b9018758458a8a5557a970a60de2e5312ba4a3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 35.32
+    },
+    {
+      "id": "counter",
+      "file": "counter.wav",
+      "sha256": "a13c562755c43d6e1dad1c3c85f1483029776cf5fa4e5d1904c8b62bc743b5f1",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 44.76
+    },
+    {
+      "id": "pwm",
+      "file": "pwm.wav",
+      "sha256": "019793f914a8a2eb25746546d1433d59cdec93cd99df3f92e38eb882d5cdab54",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 36.84
+    },
+    {
+      "id": "board",
+      "file": "board.wav",
+      "sha256": "e256905c1384d6fb9ea1623c14d97d7b407f58c84b15c84ba20a8321aacab77b",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 39.76
+    },
+    {
+      "id": "transfer",
+      "file": "transfer.wav",
+      "sha256": "6a67739e8b281e09ffb43ac3ac089c1f3924fb7bc4addec41c3df595e37351fb",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 38.68
+    },
+    {
+      "id": "foerderhinweis",
+      "file": "foerderhinweis.wav",
+      "sha256": "cac6129da665a2e6469c2807218f00c7b563aa4b7464780cbc80acc1f71edc12",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "durationSeconds": 25.52
+    }
+  ]
+}

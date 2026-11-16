@@ -1,10 +1,13 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {TimerPwm01Branded} from './episodes/timer-pwm-01/TimerPwm01Branded';
+import {brandingTiming} from './components/branding/branding.config';
 import {TimerPwm01} from './episodes/timer-pwm-01/TimerPwm01';
 import {TimerBasics} from './episodes/timer-basics/TimerBasics';
 import {TimerIntro} from './episodes/timer-intro/TimerIntro';
 import type {IntroProps} from './episodes/timer-intro/TimerIntro';
 export const RemotionRoot: React.FC = () => <>
+  <Composition id="Stm32TimerPwm01Branded" component={TimerPwm01Branded} width={1920} height={1080} fps={30} durationInFrames={9690} defaultProps={{clips: [], sections: [], fps: 30, durationInFrames: 8400, locale: 'de', introSeconds: 5, outroSeconds: 38}} calculateMetadata={({props}) => ({fps: props.fps, durationInFrames: brandingTiming(props.durationInFrames, props.fps, props.introSeconds, props.outroSeconds).durationInFrames})}/>
   <Composition id="Stm32TimerPwm01" component={TimerPwm01} width={1920} height={1080} fps={30} durationInFrames={8400} defaultProps={{clips: [], sections: [], fps: 30, durationInFrames: 8400}} calculateMetadata={({props}: {props: IntroProps}) => ({fps: props.fps, durationInFrames: props.durationInFrames})}/>
   <Composition id="Stm32TimerGrundlagen" component={TimerBasics} width={1920} height={1080} fps={30} durationInFrames={300}/>
   <Composition id="Stm32TimerIntro" component={TimerIntro} width={1920} height={1080} fps={30} durationInFrames={150} defaultProps={{clips: [], sections: [], fps: 30, durationInFrames: 150}} calculateMetadata={({props}: {props: IntroProps}) => ({fps: props.fps, durationInFrames: props.durationInFrames})}/>

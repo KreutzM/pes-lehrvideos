@@ -1,0 +1,395 @@
+1
+00:00:05,420 --> 00:00:09,342
+Pulsweitenmodulation, kurz PWM, schaltet zwischen HIGH und
+
+2
+00:00:09,402 --> 00:00:10,242
+LOW.
+
+3
+00:00:10,282 --> 00:00:12,283
+Die Periode bleibt hier gleich.
+
+4
+00:00:12,303 --> 00:00:16,204
+Der Duty Cycle, auch Tastgrad, ist der HIGH-Anteil: zum
+
+5
+00:00:16,224 --> 00:00:19,505
+Beispiel zwanzig, fünfzig oder achtzig Prozent.
+
+6
+00:00:19,545 --> 00:00:24,147
+So ändert sich die mittlere Ansteuerung ohne analogen Zwischenpegel.
+
+7
+00:00:24,187 --> 00:00:29,089
+Anwendungen sind LED-Dimmen, Gleichstrommotoren und Heizungen.
+
+8
+00:00:29,129 --> 00:00:32,530
+Bei einer idealen Widerstandslast und festem Einschaltpegel
+
+9
+00:00:32,550 --> 00:00:36,072
+ist die mittlere Leistung proportional zum Tastgrad.
+
+10
+00:00:36,092 --> 00:00:39,953
+Das Auge integriert Licht zeitlich, erzeugt aber keine elektrische
+
+11
+00:00:39,993 --> 00:00:41,054
+Leistung.
+
+12
+00:00:41,134 --> 00:00:45,155
+Mechanik glättet Motordrehzahl, Wärme die Heizung.
+
+13
+00:00:45,195 --> 00:00:48,076
+Reale Wirkungen sind nicht allgemein linear.
+
+14
+00:00:48,096 --> 00:00:51,277
+Zu niedrige Frequenzen können Flimmern oder Drehmomentschwankungen
+
+15
+00:00:51,297 --> 00:00:52,998
+verursachen.
+
+16
+00:00:53,018 --> 00:00:56,599
+Wie erzeugt ein Mikrocontroller dieses Signal ohne fortlaufende
+
+17
+00:00:56,619 --> 00:00:57,580
+Schaltarbeit der CPU?
+
+18
+00:00:59,407 --> 00:01:02,870
+Dafür kann ein Hardwaretimer eine regelmäßige Zeitbasis
+
+19
+00:01:02,890 --> 00:01:06,472
+bereitstellen und wiederkehrende Pegelwechsel auslösen,
+
+20
+00:01:06,492 --> 00:01:09,855
+während die CPU andere Aufgaben ausführt.
+
+21
+00:01:09,895 --> 00:01:17,000
+Im STM32F429 gehören die Timer zur Peripherie des Mikrocontrollers.
+
+22
+00:01:17,020 --> 00:01:21,283
+Der Cortex-M4 ist der Prozessorkern – das ist nicht dasselbe.
+
+23
+00:01:21,303 --> 00:01:24,806
+Wir verfolgen jetzt den Weg vom Timer-Eingangstakt bis zur
+
+24
+00:01:24,846 --> 00:01:26,307
+internen PWM-Referenz.
+
+25
+00:01:27,880 --> 00:01:30,322
+Am Anfang steht der Timer-Eingangstakt.
+
+26
+00:01:30,362 --> 00:01:33,623
+Er wird im STM32 über den Clock Tree verteilt und hängt
+
+27
+00:01:33,663 --> 00:01:36,845
+unter anderem von der Taktkonfiguration der Busse ab.
+
+28
+00:01:36,885 --> 00:01:39,987
+TIM1 ist an APB2 angebunden.
+
+29
+00:01:40,027 --> 00:01:43,149
+In der Beispielkonfiguration der Praktikumsanleitung beträgt
+
+30
+00:01:43,189 --> 00:01:46,431
+SystemCoreClock 168 Megahertz.
+
+31
+00:01:46,451 --> 00:01:49,372
+Das ist nicht automatisch der Timer-Eingangstakt.
+
+32
+00:01:49,392 --> 00:01:53,915
+Dafür müssen wir die konkrete RCC-Konfiguration, den APB2-Teiler
+
+33
+00:01:53,935 --> 00:01:55,716
+und TIMPRE prüfen.
+
+34
+00:01:55,736 --> 00:01:58,197
+Für unser getrenntes Rechenmodell nehmen wir ausdrücklich
+
+35
+00:01:58,237 --> 00:02:02,019
+einen Timer-Takt von einem Megahertz an; das ist keine reale
+
+36
+00:02:02,060 --> 00:02:02,540
+Kursclock.
+
+37
+00:02:04,393 --> 00:02:08,755
+Der Prescaler macht aus dem Eingangstakt den Takt des Zählers.
+
+38
+00:02:08,795 --> 00:02:12,857
+Steht im Register PSC der Wert neun, durchläuft der interne
+
+39
+00:02:12,897 --> 00:02:15,438
+Teiler die zehn Zustände null bis neun.
+
+40
+00:02:15,478 --> 00:02:19,860
+Erst nach zehn Timer-Eingangstakten folgt ein CNT-Zählschritt.
+
+41
+00:02:19,880 --> 00:02:23,702
+Der gespeicherte Endwert ist also neun, der Teiler ist PSC
+
+42
+00:02:23,722 --> 00:02:25,843
+plus eins, also zehn.
+
+43
+00:02:25,863 --> 00:02:28,784
+Aus einem Megahertz werden so einhundert Kilohertz.
+
+44
+00:02:28,824 --> 00:02:32,606
+Der Counter, kurz CNT, zählt bei jedem Zähltakt hoch.
+
+45
+00:02:32,646 --> 00:02:36,367
+Im Auto-Reload-Register ARR steht ebenfalls neun.
+
+46
+00:02:36,388 --> 00:02:39,729
+Damit durchläuft CNT die zehn Werte von null bis neun und
+
+47
+00:02:39,769 --> 00:02:41,490
+beginnt danach wieder bei null.
+
+48
+00:02:41,530 --> 00:02:44,331
+Zehn Zählschritte mit einhundert Kilohertz ergeben eine
+
+49
+00:02:44,351 --> 00:02:47,012
+vollständige Periode von einhundert Mikrosekunden.
+
+50
+00:02:47,032 --> 00:02:48,433
+Das entspricht zehn Kilohertz.
+
+51
+00:02:50,167 --> 00:02:52,408
+Jetzt kommt Output Compare hinzu.
+
+52
+00:02:52,428 --> 00:02:55,910
+Das Compare-Register CCR1 enthält in unserem Beispiel den
+
+53
+00:02:55,950 --> 00:02:57,331
+Wert vier.
+
+54
+00:02:57,371 --> 00:03:00,973
+Im idealisierten PWM Mode 1 ist die interne Referenz für
+
+55
+00:03:01,013 --> 00:03:04,935
+die Zählerstände null, eins, zwei und drei HIGH.
+
+56
+00:03:04,955 --> 00:03:07,197
+Ab Zählerstand vier ist sie LOW.
+
+57
+00:03:07,217 --> 00:03:10,458
+Nach dem Rücksprung auf null beginnt der Ablauf erneut.
+
+58
+00:03:10,478 --> 00:03:13,380
+Von zehn Zählschritten sind also vier HIGH: Das ist ein
+
+59
+00:03:13,400 --> 00:03:15,861
+Duty Cycle von vierzig Prozent.
+
+60
+00:03:15,901 --> 00:03:18,963
+Ändern wir CCR, verschieben wir die Grenze zwischen HIGH
+
+61
+00:03:19,003 --> 00:03:20,084
+und LOW.
+
+62
+00:03:20,124 --> 00:03:23,545
+Ändern wir dagegen den Prescaler oder ARR, beeinflussen
+
+63
+00:03:23,565 --> 00:03:26,187
+wir die Zeitbasis beziehungsweise die Periodendauer.
+
+64
+00:03:28,013 --> 00:03:30,955
+Bis hierher haben wir ein internes, idealisiertes Timersignal
+
+65
+00:03:30,975 --> 00:03:31,935
+betrachtet.
+
+66
+00:03:31,975 --> 00:03:34,617
+Damit es an einem wirklichen Pin erscheint, sind weitere
+
+67
+00:03:34,657 --> 00:03:37,578
+Einstellungen erforderlich: Der passende Timer-Kanal muss
+
+68
+00:03:37,618 --> 00:03:41,180
+freigegeben sein, das GPIO muss die richtige Alternate Function
+
+69
+00:03:41,200 --> 00:03:44,662
+verwenden, und bei TIM1 muss auch der Main Output aktiviert
+
+70
+00:03:44,682 --> 00:03:45,622
+sein.
+
+71
+00:03:45,682 --> 00:03:49,244
+Im PES-Praktikum wird das DOT-Segment der Anzeige über TIM1
+
+72
+00:03:49,264 --> 00:03:52,986
+Kanal zwei am Pin PE11 angesprochen – dort verwenden wir
+
+73
+00:03:53,026 --> 00:03:56,067
+CCR2, nicht CCR1.
+
+74
+00:03:56,107 --> 00:03:59,129
+Außerdem ist das Segment aktiv-low und die Ziffernwahl muss
+
+75
+00:03:59,169 --> 00:03:59,389
+passen.
+
+76
+00:04:00,329 --> 00:04:04,171
+PE11 ist auf dem Discovery-Kit zusätzlich mit einer SDRAM-Datenleitung
+
+77
+00:04:04,211 --> 00:04:06,913
+verbunden: Beide Funktionen können nicht gleichzeitig aktiv
+
+78
+00:04:06,933 --> 00:04:07,053
+sein.
+
+79
+00:04:08,507 --> 00:04:11,869
+Der Clock Tree liefert den Timer-Takt, der Prescaler verlangsamt
+
+80
+00:04:11,909 --> 00:04:15,911
+ihn, ARR bestimmt die Länge eines Zählerzyklus, und der
+
+81
+00:04:15,951 --> 00:04:18,973
+Compare-Wert bestimmt im gewählten PWM-Modus den Anteil
+
+82
+00:04:19,013 --> 00:04:21,294
+der internen HIGH-Zeit.
+
+83
+00:04:21,334 --> 00:04:24,595
+Eine Änderung von ARR ändert den gespeicherten CCR-Wert
+
+84
+00:04:24,615 --> 00:04:28,477
+nicht automatisch; dadurch kann sich auch der Tastgrad ändern.
+
+85
+00:04:28,517 --> 00:04:31,719
+Das sichtbare Signal am Board hängt zusätzlich von Freigaben,
+
+86
+00:04:31,739 --> 00:04:34,421
+Polaritäten und Verdrahtung ab.
+
+87
+00:04:34,441 --> 00:04:37,902
+Zwei Fragen zum Schluss: Welche Register würdest du ändern,
+
+88
+00:04:37,922 --> 00:04:40,964
+wenn die PWM-Frequenz halbiert werden soll?
+
+89
+00:04:41,004 --> 00:04:44,446
+Und warum bedeutet ein intern HIGH-aktives Signal nicht
+
+90
+00:04:44,486 --> 00:04:46,607
+automatisch, dass das DOT-Segment leuchtet?
+
+91
+00:04:48,287 --> 00:04:51,770
+Dieses Lehrvideo entstand im Projekt IncluLearn.ai an der
+
+92
+00:04:51,810 --> 00:04:53,852
+Technischen Hochschule Mittelhessen.
+
+93
+00:04:53,892 --> 00:04:56,875
+Durchgeführt wird es vom Institut für Technik und Informatik
+
+94
+00:04:56,915 --> 00:04:59,737
+und dem Zentrum für blinde und sehbehinderte Studierende,
+
+95
+00:04:59,777 --> 00:05:00,858
+BliZ.
+
+96
+00:05:00,878 --> 00:05:03,300
+Assoziierter Praxispartner ist blista.
+
+97
+00:05:03,320 --> 00:05:05,762
+Das Projekt wird aus Mitteln des Europäischen Fonds für
+
+98
+00:05:05,802 --> 00:05:08,825
+regionale Entwicklung und des Landes Hessen gefördert.
+
+99
+00:05:08,845 --> 00:05:10,687
+Kofinanziert von der Europäischen Union.

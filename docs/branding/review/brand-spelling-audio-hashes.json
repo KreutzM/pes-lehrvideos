@@ -1,0 +1,11 @@
+{
+  "timer-pwm-01-partnername-de": {
+    "samples": 7823360,
+    "sha256": "b2366de2b894ff1b1b1068bf4cd3aa81bd0a7b56f1ab4dc1ea560f0094a4e7bf"
+  },
+  "timer-pwm-01-inclulearn-de": {
+    "samples": 7823360,
+    "sha256": "b2366de2b894ff1b1b1068bf4cd3aa81bd0a7b56f1ab4dc1ea560f0094a4e7bf"
+  },
+  "identical": true
+}

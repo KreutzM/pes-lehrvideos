@@ -1,4 +1,5 @@
 import React from 'react';
+import {timerPwmChapterStarts} from './timeline';
 import {Audio} from '@remotion/media';
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {channelOutput, timerAtInputEdge, timerAtTick} from '../../models/timer';
@@ -11,7 +12,6 @@ import type {IntroProps} from '../timer-intro/TimerIntro';
 
 const config = {clockHz: 1_000_000, psc: 9, arr: 9, ccr: 4};
 const titles = ['Was ist PWM?', 'Ein Timer übernimmt', 'Der Weg des Takts', 'Zählen und zurückspringen', 'Vergleichen erzeugt PWM', 'Vom Timersignal zum Board', 'Transfer'];
-const ids = ['pwm-einfuehrung', 'motivation', 'clock', 'counter', 'pwm', 'board', 'transfer'];
 const accent = '#5ce0bb';
 const muted = '#b4cada';
 const panel: React.CSSProperties = {background: '#142f43', border: '2px solid #31556a', borderRadius: 20, padding: 28};
@@ -92,7 +92,7 @@ const Transfer: React.FC<{frame: number; showArr?: boolean; showQuestions?: bool
  </>;
 export const TimerPwm01: React.FC<IntroProps> = ({clips, durationInFrames, cues = []}) => {
  const frame = useCurrentFrame(); const {fps} = useVideoConfig();
- const starts = clips.length === 7 && ids.every((id, i) => clips[i].id === id) ? clips.map(c => c.startFrame) : ids.map((_, i) => i * 40 * fps);
+ const starts = timerPwmChapterStarts(clips, fps);
  const aligned = cues.length > 0;
  const at = (id: string) => cueFrame(cues, id);
  const guidedEdges = aligned ? frame < at('psc-step') ? Math.floor(9 * anchoredProgress(frame, at('psc-nine'), at('psc-step'))) : frame < at('cnt-cycle') ? 10 : Math.min(100, 10 + Math.floor(90 * anchoredProgress(frame, at('cnt-cycle'), at('cnt-wrap')))) : undefined;

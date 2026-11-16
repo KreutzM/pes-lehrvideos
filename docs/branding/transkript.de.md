@@ -1,0 +1,31 @@
+# Timer & PWM – Deutsch
+
+[Vorspann: Original-Logos IncluLearn.ai und THM; Timer & PWM, STM32F429.]
+
+Pulsweitenmodulation, kurz PWM, schaltet zwischen HIGH und LOW. Die Periode bleibt hier gleich. Der Duty Cycle, auch Tastgrad, ist der HIGH-Anteil: zum Beispiel zwanzig, fünfzig oder achtzig Prozent. So ändert sich die mittlere Ansteuerung ohne analogen Zwischenpegel. Anwendungen sind LED-Dimmen, Gleichstrommotoren und Heizungen. Bei einer idealen Widerstandslast und festem Einschaltpegel ist die mittlere Leistung proportional zum Tastgrad. Das Auge integriert Licht zeitlich, erzeugt aber keine elektrische Leistung. Mechanik glättet Motordrehzahl, Wärme die Heizung. Reale Wirkungen sind nicht allgemein linear. Zu niedrige Frequenzen können Flimmern oder Drehmomentschwankungen verursachen. Wie erzeugt ein Mikrocontroller dieses Signal ohne fortlaufende Schaltarbeit der CPU?
+
+Dafür kann ein Hardwaretimer eine regelmäßige Zeitbasis bereitstellen und wiederkehrende Pegelwechsel auslösen, während die CPU andere Aufgaben ausführt. Im STM32F429 gehören die Timer zur Peripherie des Mikrocontrollers. Der Cortex-M4 ist der Prozessorkern – das ist nicht dasselbe. Wir verfolgen jetzt den Weg vom Timer-Eingangstakt bis zur internen PWM-Referenz.
+
+Am Anfang steht der Timer-Eingangstakt. Er wird im STM32 über den Clock Tree verteilt und hängt unter anderem von der Taktkonfiguration der Busse ab. TIM1 ist an APB2 angebunden. In der Beispielkonfiguration der Praktikumsanleitung beträgt SystemCoreClock 168 Megahertz. Das ist nicht automatisch der Timer-Eingangstakt. Dafür müssen wir die konkrete RCC-Konfiguration, den APB2-Teiler und TIMPRE prüfen. Für unser getrenntes Rechenmodell nehmen wir ausdrücklich einen Timer-Takt von einem Megahertz an; das ist keine reale Kursclock.
+
+Der Prescaler macht aus dem Eingangstakt den Takt des Zählers. Steht im Register PSC der Wert neun, durchläuft der interne Teiler die zehn Zustände null bis neun. Erst nach zehn Timer-Eingangstakten folgt ein CNT-Zählschritt. Der gespeicherte Endwert ist also neun, der Teiler ist PSC plus eins, also zehn. Aus einem Megahertz werden so einhundert Kilohertz. Der Counter, kurz CNT, zählt bei jedem Zähltakt hoch. Im Auto-Reload-Register ARR steht ebenfalls neun. Damit durchläuft CNT die zehn Werte von null bis neun und beginnt danach wieder bei null. Zehn Zählschritte mit einhundert Kilohertz ergeben eine vollständige Periode von einhundert Mikrosekunden. Das entspricht zehn Kilohertz.
+
+Jetzt kommt Output Compare hinzu. Das Compare-Register CCR1 enthält in unserem Beispiel den Wert vier. Im idealisierten PWM Mode 1 ist die interne Referenz für die Zählerstände null, eins, zwei und drei HIGH. Ab Zählerstand vier ist sie LOW. Nach dem Rücksprung auf null beginnt der Ablauf erneut. Von zehn Zählschritten sind also vier HIGH: Das ist ein Duty Cycle von vierzig Prozent. Ändern wir CCR, verschieben wir die Grenze zwischen HIGH und LOW. Ändern wir dagegen den Prescaler oder ARR, beeinflussen wir die Zeitbasis beziehungsweise die Periodendauer.
+
+Bis hierher haben wir ein internes, idealisiertes Timersignal betrachtet. Damit es an einem wirklichen Pin erscheint, sind weitere Einstellungen erforderlich: Der passende Timer-Kanal muss freigegeben sein, das GPIO muss die richtige Alternate Function verwenden, und bei TIM1 muss auch der Main Output aktiviert sein. Im PES-Praktikum wird das DOT-Segment der Anzeige über TIM1 Kanal zwei am Pin PE11 angesprochen – dort verwenden wir CCR2, nicht CCR1. Außerdem ist das Segment aktiv-low und die Ziffernwahl muss passen. PE11 ist auf dem Discovery-Kit zusätzlich mit einer SDRAM-Datenleitung verbunden: Beide Funktionen können nicht gleichzeitig aktiv sein.
+
+Der Clock Tree liefert den Timer-Takt, der Prescaler verlangsamt ihn, ARR bestimmt die Länge eines Zählerzyklus, und der Compare-Wert bestimmt im gewählten PWM-Modus den Anteil der internen HIGH-Zeit. Eine Änderung von ARR ändert den gespeicherten CCR-Wert nicht automatisch; dadurch kann sich auch der Tastgrad ändern. Das sichtbare Signal am Board hängt zusätzlich von Freigaben, Polaritäten und Verdrahtung ab. Zwei Fragen zum Schluss: Welche Register würdest du ändern, wenn die PWM-Frequenz halbiert werden soll? Und warum bedeutet ein intern HIGH-aktives Signal nicht automatisch, dass das DOT-Segment leuchtet?
+
+[Abspann: Original-Logos IncluLearn.ai, THM und EU mit Kofinanzierungshinweis. Durchführung ITI/BliZ; assoziierter Praxispartner blista. Website https://inclulearn.owli-ai.com/.]
+
+Dieses Lehrvideo entstand im Projekt IncluLearn.ai an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist blista. Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union.
+
+## Visuelle Beschreibung der unveränderten Fachfolge
+
+1. Drei PWM-Signale zeigen 20, 50 und 80 Prozent HIGH-Anteil bei gleicher Periode. Ein weißer Cursor verbindet den Zeitpunkt mit dem Signalzustand. LED, Motor und Heizung illustrieren unterschiedliche qualitative Lastreaktionen; keine Messdaten.
+2. Ein Blockbild unterscheidet Cortex-M4-Prozessorkern und TIM1 als MCU-Peripherie. Eine symbolische LED erklärt die Motivation.
+3. Der Taktweg führt von RCC/HCLK über PCLK2 zur Timer-Takterzeugung. APB2-Teiler und TIMPRE sind Konfigurationsgrößen. Das Modell nimmt ausdrücklich 1 MHz an.
+4. Zehn Eingangstaktflanken erzeugen bei PSC = 9 einen Zählschritt. CNT zählt bei ARR = 9 von 0 bis 9 und springt zurück. Die Zeitlupe ist keine reale Frequenz.
+5. Eine gemeinsame Zeitachse zeigt Zählerstufen, CNT-Cursor und PWM. Bei CCR1 = 4 ist OC1REF für CNT kleiner 4 HIGH, sonst LOW. Der Rücksprung beginnt die nächste Periode.
+6. Das Prinzipbild trennt die mathematische CCR1-Demo vom realen TIM1_CH2/CCR2-Kontext. Freigaben, Polarität, aktiv-low-DOT, Ziffernwahl und die PE11/SDRAM-Kollision sind beschriftet. Keine gemessene GPIO-Kurve.
+7. Die Schlusskarte fasst Zeitbasis, Vergleich und Ausgang zusammen. Der relative Periodenvergleich zeigt bei CCR1 = 4 und ARR = 9 bzw. 19 die Anteile 40 bzw. 20 Prozent; zwei Transferfragen schließen den Fachteil ab.
