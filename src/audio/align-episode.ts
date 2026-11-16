@@ -6,8 +6,8 @@ import {passageTimeline, resolveCues} from './alignment.ts';
 import type {AlignedWord, CueDefinition} from './alignment.ts';
 
 async function main() {
-  const [manifestArg, episode, planArg] = process.argv.slice(2);
-  if (!manifestArg || !episode || !planArg) throw new Error('Verwendung: npm run tts:align -- MANIFEST EPISODEN-ID SYNC-PLAN');
+  const [manifestArg, episode, planArg, language = 'de'] = process.argv.slice(2);
+  if (!manifestArg || !episode || !planArg || !['de', 'en'].includes(language)) throw new Error('Verwendung: npm run tts:align -- MANIFEST EPISODEN-ID SYNC-PLAN [de|en]');
   const manifestPath = resolve(manifestArg);
   const props = await prepareEpisode(manifestPath, episode, resolve('public'));
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
@@ -15,7 +15,7 @@ async function main() {
   if (!Array.isArray(plan.cues) || new Set(plan.cues.map(c => c.id)).size !== plan.cues.length || plan.cues.some(c => !props.clips.some(p => p.id === c.passageId))) throw new Error('Ungültiger Sync-Plan');
   await mkdir('out/tts-aligned', {recursive: true});
   const wordsPath = resolve('out/tts-aligned', `${episode}-words.json`);
-  const run = spawnSync(process.env.WHISPERX_PYTHON ?? resolve('out/whisperx-venv/bin/python'), [resolve('scripts/align-audio.py'), manifestPath, wordsPath], {stdio: 'inherit'});
+  const run = spawnSync(process.env.WHISPERX_PYTHON ?? resolve('out/whisperx-venv/bin/python'), [resolve('scripts/align-audio.py'), manifestPath, wordsPath, language], {stdio: 'inherit'});
   if (run.error) throw run.error;
   if (run.status !== 0) throw new Error('WhisperX-Alignment fehlgeschlagen');
   const aligned = JSON.parse(await readFile(wordsPath, 'utf8')) as Record<string, {words: AlignedWord[]; silence: {start: number; end: number}[]}>;

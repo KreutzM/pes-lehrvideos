@@ -1,0 +1,17 @@
+{
+  "passages": [
+    {
+      "id": "foerderhinweis",
+      "text": "This educational video was created as part of IncluLearn.ai at the Technische Hochschule Mittelhessen. The project is carried out by the Institute of Technology and Computer Science and BliZ, the Centre for Blind and Visually Impaired Students. The Carl-Strehl-Schule-Marburg, blista, is an associated practice partner. The project is funded by the European Regional Development Fund and the State of Hesse. Co-funded by the European Union.",
+      "pauseSeconds": 1,
+      "instructions": "Speak in clear, natural English, with a calm closing tone. Pronounce names carefully. No music."
+    }
+  ],
+  "sections": [
+    {
+      "id": "foerderhinweis",
+      "passageId": "foerderhinweis",
+      "text": "This educational video was created as part of IncluLearn.ai at the Technische Hochschule Mittelhessen. The project is carried out by the Institute of Technology and Computer Science and BliZ, the Centre for Blind and Visually Impaired Students. The Carl-Strehl-Schule-Marburg, blista, is an associated practice partner. The project is funded by the European Regional Development Fund and the State of Hesse. Co-funded by the European Union."
+    }
+  ]
+}

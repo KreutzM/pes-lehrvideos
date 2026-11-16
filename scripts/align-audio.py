@@ -23,6 +23,11 @@ import whisperx
 
 torch.set_num_threads(4)
 manifest_path, output_path = map(Path, sys.argv[1:3])
+language = sys.argv[3] if len(sys.argv) > 3 else 'de'
+models = {'de': 'VOXPOPULI_ASR_BASE_10K_DE', 'en': 'WAV2VEC2_ASR_BASE_960H'}
+if language not in models:
+    raise ValueError('Unsupported alignment language: ' + language)
+model_name = models[language]
 manifest = json.loads(manifest_path.read_text())
 version = importlib.metadata.version('whisperx')
 model = metadata = None
@@ -33,7 +38,7 @@ for passage in manifest['passages']:
     if audio_hash != passage['audioHash']:
         raise ValueError('Audio hash mismatch: ' + passage['id'])
     text = passage['text']
-    identity = {'audioHash': audio_hash, 'text': text, 'whisperx': version, 'model': 'VOXPOPULI_ASR_BASE_10K_DE', 'adapter': 1}
+    identity = {'audioHash': audio_hash, 'text': text, 'whisperx': version, 'language': language, 'model': model_name, 'adapter': 2}
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     target = cache / 'alignments' / (key + '.json')
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -42,7 +47,7 @@ for passage in manifest['passages']:
     else:
         if model is None:
             nltk.download('punkt_tab', download_dir=os.environ['NLTK_DATA'], quiet=True, raise_on_error=True)
-            model, metadata = whisperx.load_align_model('de', 'cpu', model_dir=str(cache / 'models'))
+            model, metadata = whisperx.load_align_model(language, 'cpu', model_name=model_name, model_dir=str(cache / 'models'))
         audio = whisperx.load_audio(str(audio_path))
         duration = len(audio) / 16000
         result = whisperx.align([{'start': 0., 'end': duration, 'text': text}], model, metadata, audio, 'cpu')
