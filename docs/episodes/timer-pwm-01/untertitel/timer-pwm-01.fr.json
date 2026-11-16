@@ -1,0 +1,681 @@
+[
+  {
+    "text": "La modulation de largeur d’impulsion, ou MLI, aussi appelée PWM, alterne",
+    "startMs": 5360,
+    "endMs": 11822,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "entre un état haut et un état bas.",
+    "startMs": 11842,
+    "endMs": 14623,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ici, la période reste constante.",
+    "startMs": 14683,
+    "endMs": 17824,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le rapport cyclique est la proportion du temps passée à l’état haut :",
+    "startMs": 17864,
+    "endMs": 21485,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "par exemple vingt, cinquante ou quatre-vingts pour cent.",
+    "startMs": 21505,
+    "endMs": 25066,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "On modifie ainsi la commande moyenne sans niveau analogique",
+    "startMs": 25106,
+    "endMs": 28187,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "intermédiaire.",
+    "startMs": 28227,
+    "endMs": 29608,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "On utilise notamment cette technique pour faire varier une LED,",
+    "startMs": 29648,
+    "endMs": 33029,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "commander un moteur à courant continu ou un chauffage.",
+    "startMs": 33069,
+    "endMs": 36610,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Pour une charge résistive idéale à niveau de marche constant, la",
+    "startMs": 36630,
+    "endMs": 40191,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "puissance moyenne est proportionnelle au rapport cyclique.",
+    "startMs": 40271,
+    "endMs": 43612,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "L’œil intègre la lumière dans le temps, mais ne crée pas de puissance",
+    "startMs": 43652,
+    "endMs": 46833,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "électrique.",
+    "startMs": 46873,
+    "endMs": 48214,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "L’inertie mécanique lisse la vitesse du moteur et l’inertie thermique",
+    "startMs": 48254,
+    "endMs": 52495,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ralentit la réponse du chauffage.",
+    "startMs": 52535,
+    "endMs": 54996,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "En réalité, ces effets ne sont pas nécessairement linéaires.",
+    "startMs": 55036,
+    "endMs": 58757,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Une fréquence trop basse peut provoquer un scintillement ou des",
+    "startMs": 58797,
+    "endMs": 61758,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "variations de couple.",
+    "startMs": 61778,
+    "endMs": 62498,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Comment un microcontrôleur peut-il produire ce signal sans que le",
+    "startMs": 63779,
+    "endMs": 66980,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "processeur commute en permanence ?",
+    "startMs": 67000,
+    "endMs": 68220,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Un timer matériel peut fournir une base de temps régulière et provoquer",
+    "startMs": 69953.33333333333,
+    "endMs": 75757.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "des changements de niveau répétés pendant que le processeur accomplit",
+    "startMs": 75797.33333333333,
+    "endMs": 80500.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "d’autres tâches.",
+    "startMs": 80520.33333333333,
+    "endMs": 82461.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Dans le STM32F429, les timers sont des périphériques du microcontrôleur.",
+    "startMs": 82481.33333333333,
+    "endMs": 90005.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le Cortex-M4 est le cœur du processeur : ce sont deux choses distinctes.",
+    "startMs": 90025.33333333333,
+    "endMs": 96269.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Suivons le chemin de l’horloge d’entrée du timer jusqu’à la référence",
+    "startMs": 96309.33333333333,
+    "endMs": 100912.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "PWM interne.",
+    "startMs": 100952.33333333333,
+    "endMs": 102093.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le point de départ est l’horloge d’entrée du timer.",
+    "startMs": 103953.33333333333,
+    "endMs": 108375.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Dans le STM32, l’arbre d’horloge la distribue ; elle dépend notamment de",
+    "startMs": 108415.33333333333,
+    "endMs": 114117.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "la configuration de l’horloge du bus.",
+    "startMs": 114157.33333333333,
+    "endMs": 117439.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TIM1 est relié à APB2.",
+    "startMs": 117479.33333333333,
+    "endMs": 121760.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Dans l’exemple de configuration du manuel de travaux pratiques,",
+    "startMs": 121780.33333333333,
+    "endMs": 125462.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "SystemCoreClock vaut cent soixante-huit mégahertz.",
+    "startMs": 125482.33333333333,
+    "endMs": 129544.33333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ce n’est pas automatiquement l’horloge d’entrée du timer.",
+    "startMs": 129584.33333333333,
+    "endMs": 133525.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Pour la déterminer, il faut vérifier la configuration réelle de RCC, le",
+    "startMs": 133565.3333333333,
+    "endMs": 138787.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "prédiviseur APB2 et TIMPRE.",
+    "startMs": 138827.3333333333,
+    "endMs": 143849.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Pour notre modèle de calcul distinct, nous supposons explicitement une",
+    "startMs": 143889.3333333333,
+    "endMs": 148131.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "horloge de timer à un mégahertz ; ce n’est pas l’horloge réelle du",
+    "startMs": 148151.3333333333,
+    "endMs": 151973.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "cours.",
+    "startMs": 152013.3333333333,
+    "endMs": 152193.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le prédiviseur produit l’horloge du compteur à partir de l’horloge",
+    "startMs": 154033.3333333333,
+    "endMs": 157935.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "d’entrée.",
+    "startMs": 157955.3333333333,
+    "endMs": 159375.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Lorsque le registre PSC contient neuf, le diviseur interne parcourt dix",
+    "startMs": 159415.3333333333,
+    "endMs": 164777.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "états, de zéro à neuf.",
+    "startMs": 164837.3333333333,
+    "endMs": 167718.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ce n’est qu’après dix fronts de l’horloge d’entrée du timer que CNT",
+    "startMs": 167738.3333333333,
+    "endMs": 171980.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "avance d’un pas.",
+    "startMs": 172020.3333333333,
+    "endMs": 173960.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "La valeur finale enregistrée est neuf : le diviseur vaut donc PSC plus",
+    "startMs": 173980.3333333333,
+    "endMs": 178922.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "un, soit dix.",
+    "startMs": 178962.3333333333,
+    "endMs": 181103.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Un mégahertz devient ainsi cent kilohertz.",
+    "startMs": 181143.3333333333,
+    "endMs": 184984.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le compteur CNT s’incrémente à chaque cycle de son horloge.",
+    "startMs": 185004.3333333333,
+    "endMs": 189726.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le registre d’auto-rechargement ARR contient lui aussi neuf.",
+    "startMs": 189766.3333333333,
+    "endMs": 195628.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "CNT parcourt donc dix valeurs de zéro à neuf, puis revient à zéro.",
+    "startMs": 195648.3333333333,
+    "endMs": 201370.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Dix pas à cent kilohertz constituent une période complète de cent",
+    "startMs": 201410.3333333333,
+    "endMs": 205852.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "microsecondes, ce qui correspond à dix kilohertz.",
+    "startMs": 205892.3333333333,
+    "endMs": 209153.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ajoutons maintenant la comparaison de sortie.",
+    "startMs": 210913.33333333334,
+    "endMs": 214515.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Dans notre exemple, le registre de capture et comparaison CCR1 contient",
+    "startMs": 214535.33333333334,
+    "endMs": 219937.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "la valeur quatre.",
+    "startMs": 219997.33333333334,
+    "endMs": 222277.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "En mode PWM un idéalisé, la référence interne est à l’état haut pour les",
+    "startMs": 222318.33333333334,
+    "endMs": 227940.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "valeurs de compteur zéro, un, deux et trois.",
+    "startMs": 227960.33333333334,
+    "endMs": 233642.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "À partir de la valeur quatre, elle est à l’état bas.",
+    "startMs": 233682.33333333334,
+    "endMs": 238024.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Après le retour à zéro, la séquence recommence.",
+    "startMs": 238044.33333333334,
+    "endMs": 242365.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Quatre pas sur dix sont à l’état haut : le rapport cyclique est de",
+    "startMs": 242405.33333333334,
+    "endMs": 246487.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "quarante pour cent.",
+    "startMs": 246527.33333333334,
+    "endMs": 249488.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Modifier CCR déplace la frontière entre les états haut et bas.",
+    "startMs": 249528.33333333334,
+    "endMs": 255930.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Modifier le prédiviseur ou ARR agit respectivement sur la base de temps",
+    "startMs": 255950.33333333334,
+    "endMs": 261533.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ou sur la période.",
+    "startMs": 261573.33333333334,
+    "endMs": 262313.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Jusqu’ici, nous avons considéré un signal interne idéalisé du timer.",
+    "startMs": 264153.3333333334,
+    "endMs": 269655.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Pour qu’il apparaisse sur une broche réelle, une configuration",
+    "startMs": 269695.3333333334,
+    "endMs": 273037.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "supplémentaire est nécessaire : le canal du timer concerné doit être",
+    "startMs": 273077.3333333334,
+    "endMs": 277378.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "activé, le GPIO doit utiliser la bonne fonction alternative et, sur",
+    "startMs": 277438.3333333334,
+    "endMs": 283681.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TIM1, la sortie principale doit également être activée.",
+    "startMs": 283721.3333333334,
+    "endMs": 287882.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Dans le TP PES, le segment DOT de l’afficheur est commandé par le canal",
+    "startMs": 287902.3333333334,
+    "endMs": 292964.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "deux de TIM1 sur la broche PE11 ; on utilise ici CCR2 et non CCR1.",
+    "startMs": 293004.3333333334,
+    "endMs": 301487.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le segment est actif à l’état bas et la sélection du chiffre doit",
+    "startMs": 301507.3333333334,
+    "endMs": 305089.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "également être correcte.",
+    "startMs": 305129.3333333334,
+    "endMs": 307370.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Sur le kit Discovery, PE11 est aussi reliée à une ligne de données SDRAM",
+    "startMs": 307390.3333333334,
+    "endMs": 312251.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": ": les deux fonctions ne peuvent pas être actives simultanément.",
+    "startMs": 313192.3333333334,
+    "endMs": 315973.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "L’arbre d’horloge fournit l’horloge du timer, le prédiviseur la",
+    "startMs": 317620,
+    "endMs": 322802,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ralentit, ARR détermine la durée d’un cycle du compteur et la valeur de",
+    "startMs": 322822,
+    "endMs": 329745,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "comparaison détermine la proportion à l’état haut interne dans le mode",
+    "startMs": 329785,
+    "endMs": 335027,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "PWM choisi.",
+    "startMs": 335047,
+    "endMs": 337728,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Modifier ARR ne change pas automatiquement la valeur enregistrée dans",
+    "startMs": 337748,
+    "endMs": 342229,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "CCR ; le rapport cyclique peut donc aussi changer.",
+    "startMs": 342269,
+    "endMs": 347331,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le signal visible sur la carte dépend également des autorisations, des",
+    "startMs": 347351,
+    "endMs": 352053,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "polarités et du câblage.",
+    "startMs": 352073,
+    "endMs": 354714,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Pour finir, deux questions : quels registres modifieriez-vous pour",
+    "startMs": 354734,
+    "endMs": 359416,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "diviser par deux la fréquence PWM ?",
+    "startMs": 359436,
+    "endMs": 362837,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Et pourquoi un signal interne actif à l’état haut ne signifie-t-il pas",
+    "startMs": 362897,
+    "endMs": 367979,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "automatiquement que le segment DOT s’allume ?",
+    "startMs": 368039,
+    "endMs": 370320,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Cette vidéo pédagogique a été réalisée dans le cadre du projet",
+    "startMs": 372160,
+    "endMs": 375863,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "IncluLearn.ai à la Technische Hochschule Mittelhessen.",
+    "startMs": 375923,
+    "endMs": 380906,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le projet est porté par l’Institut de technologie et d’informatique,",
+    "startMs": 380946,
+    "endMs": 384228,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ITI, et par BliZ, le centre pour les étudiants aveugles et malvoyants.",
+    "startMs": 384288,
+    "endMs": 389952,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "La Carl-Strehl-Schule-Marburg, blista, est un partenaire associé de",
+    "startMs": 389972,
+    "endMs": 394114,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "terrain.",
+    "startMs": 394154,
+    "endMs": 395555,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Le projet est financé par le Fonds européen de développement régional,",
+    "startMs": 395595,
+    "endMs": 398637,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "FEDER, et par le Land de Hesse.",
+    "startMs": 398757,
+    "endMs": 401259,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Cofinancé par l’Union européenne.",
+    "startMs": 401279,
+    "endMs": 402740,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

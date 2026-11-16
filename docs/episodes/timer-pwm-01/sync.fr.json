@@ -69,7 +69,7 @@
     {
       "id": "cnt-wrap",
       "passageId": "counter",
-      "phrase": "puis revient à zéro",
+      "phrase": "puis revient",
       "edge": "start"
     },
     {

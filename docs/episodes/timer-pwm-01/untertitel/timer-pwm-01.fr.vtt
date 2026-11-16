@@ -1,0 +1,292 @@
+WEBVTT
+
+00:00:05.360 --> 00:00:11.822
+La modulation de largeur d’impulsion, ou MLI, aussi appelée PWM, alterne
+
+00:00:11.842 --> 00:00:14.623
+entre un état haut et un état bas.
+
+00:00:14.683 --> 00:00:17.824
+Ici, la période reste constante.
+
+00:00:17.864 --> 00:00:21.485
+Le rapport cyclique est la proportion du temps passée à l’état haut :
+
+00:00:21.505 --> 00:00:25.066
+par exemple vingt, cinquante ou quatre-vingts pour cent.
+
+00:00:25.106 --> 00:00:28.187
+On modifie ainsi la commande moyenne sans niveau analogique
+
+00:00:28.227 --> 00:00:29.608
+intermédiaire.
+
+00:00:29.648 --> 00:00:33.029
+On utilise notamment cette technique pour faire varier une LED,
+
+00:00:33.069 --> 00:00:36.610
+commander un moteur à courant continu ou un chauffage.
+
+00:00:36.630 --> 00:00:40.191
+Pour une charge résistive idéale à niveau de marche constant, la
+
+00:00:40.271 --> 00:00:43.612
+puissance moyenne est proportionnelle au rapport cyclique.
+
+00:00:43.652 --> 00:00:46.833
+L’œil intègre la lumière dans le temps, mais ne crée pas de puissance
+
+00:00:46.873 --> 00:00:48.214
+électrique.
+
+00:00:48.254 --> 00:00:52.495
+L’inertie mécanique lisse la vitesse du moteur et l’inertie thermique
+
+00:00:52.535 --> 00:00:54.996
+ralentit la réponse du chauffage.
+
+00:00:55.036 --> 00:00:58.757
+En réalité, ces effets ne sont pas nécessairement linéaires.
+
+00:00:58.797 --> 00:01:01.758
+Une fréquence trop basse peut provoquer un scintillement ou des
+
+00:01:01.778 --> 00:01:02.498
+variations de couple.
+
+00:01:03.779 --> 00:01:06.980
+Comment un microcontrôleur peut-il produire ce signal sans que le
+
+00:01:07.000 --> 00:01:08.220
+processeur commute en permanence ?
+
+00:01:09.953 --> 00:01:15.757
+Un timer matériel peut fournir une base de temps régulière et provoquer
+
+00:01:15.797 --> 00:01:20.500
+des changements de niveau répétés pendant que le processeur accomplit
+
+00:01:20.520 --> 00:01:22.461
+d’autres tâches.
+
+00:01:22.481 --> 00:01:30.005
+Dans le STM32F429, les timers sont des périphériques du microcontrôleur.
+
+00:01:30.025 --> 00:01:36.269
+Le Cortex-M4 est le cœur du processeur : ce sont deux choses distinctes.
+
+00:01:36.309 --> 00:01:40.912
+Suivons le chemin de l’horloge d’entrée du timer jusqu’à la référence
+
+00:01:40.952 --> 00:01:42.093
+PWM interne.
+
+00:01:43.953 --> 00:01:48.375
+Le point de départ est l’horloge d’entrée du timer.
+
+00:01:48.415 --> 00:01:54.117
+Dans le STM32, l’arbre d’horloge la distribue ; elle dépend notamment de
+
+00:01:54.157 --> 00:01:57.439
+la configuration de l’horloge du bus.
+
+00:01:57.479 --> 00:02:01.760
+TIM1 est relié à APB2.
+
+00:02:01.780 --> 00:02:05.462
+Dans l’exemple de configuration du manuel de travaux pratiques,
+
+00:02:05.482 --> 00:02:09.544
+SystemCoreClock vaut cent soixante-huit mégahertz.
+
+00:02:09.584 --> 00:02:13.525
+Ce n’est pas automatiquement l’horloge d’entrée du timer.
+
+00:02:13.565 --> 00:02:18.787
+Pour la déterminer, il faut vérifier la configuration réelle de RCC, le
+
+00:02:18.827 --> 00:02:23.849
+prédiviseur APB2 et TIMPRE.
+
+00:02:23.889 --> 00:02:28.131
+Pour notre modèle de calcul distinct, nous supposons explicitement une
+
+00:02:28.151 --> 00:02:31.973
+horloge de timer à un mégahertz ; ce n’est pas l’horloge réelle du
+
+00:02:32.013 --> 00:02:32.193
+cours.
+
+00:02:34.033 --> 00:02:37.935
+Le prédiviseur produit l’horloge du compteur à partir de l’horloge
+
+00:02:37.955 --> 00:02:39.375
+d’entrée.
+
+00:02:39.415 --> 00:02:44.777
+Lorsque le registre PSC contient neuf, le diviseur interne parcourt dix
+
+00:02:44.837 --> 00:02:47.718
+états, de zéro à neuf.
+
+00:02:47.738 --> 00:02:51.980
+Ce n’est qu’après dix fronts de l’horloge d’entrée du timer que CNT
+
+00:02:52.020 --> 00:02:53.960
+avance d’un pas.
+
+00:02:53.980 --> 00:02:58.922
+La valeur finale enregistrée est neuf : le diviseur vaut donc PSC plus
+
+00:02:58.962 --> 00:03:01.103
+un, soit dix.
+
+00:03:01.143 --> 00:03:04.984
+Un mégahertz devient ainsi cent kilohertz.
+
+00:03:05.004 --> 00:03:09.726
+Le compteur CNT s’incrémente à chaque cycle de son horloge.
+
+00:03:09.766 --> 00:03:15.628
+Le registre d’auto-rechargement ARR contient lui aussi neuf.
+
+00:03:15.648 --> 00:03:21.370
+CNT parcourt donc dix valeurs de zéro à neuf, puis revient à zéro.
+
+00:03:21.410 --> 00:03:25.852
+Dix pas à cent kilohertz constituent une période complète de cent
+
+00:03:25.892 --> 00:03:29.153
+microsecondes, ce qui correspond à dix kilohertz.
+
+00:03:30.913 --> 00:03:34.515
+Ajoutons maintenant la comparaison de sortie.
+
+00:03:34.535 --> 00:03:39.937
+Dans notre exemple, le registre de capture et comparaison CCR1 contient
+
+00:03:39.997 --> 00:03:42.277
+la valeur quatre.
+
+00:03:42.318 --> 00:03:47.940
+En mode PWM un idéalisé, la référence interne est à l’état haut pour les
+
+00:03:47.960 --> 00:03:53.642
+valeurs de compteur zéro, un, deux et trois.
+
+00:03:53.682 --> 00:03:58.024
+À partir de la valeur quatre, elle est à l’état bas.
+
+00:03:58.044 --> 00:04:02.365
+Après le retour à zéro, la séquence recommence.
+
+00:04:02.405 --> 00:04:06.487
+Quatre pas sur dix sont à l’état haut : le rapport cyclique est de
+
+00:04:06.527 --> 00:04:09.488
+quarante pour cent.
+
+00:04:09.528 --> 00:04:15.930
+Modifier CCR déplace la frontière entre les états haut et bas.
+
+00:04:15.950 --> 00:04:21.533
+Modifier le prédiviseur ou ARR agit respectivement sur la base de temps
+
+00:04:21.573 --> 00:04:22.313
+ou sur la période.
+
+00:04:24.153 --> 00:04:29.655
+Jusqu’ici, nous avons considéré un signal interne idéalisé du timer.
+
+00:04:29.695 --> 00:04:33.037
+Pour qu’il apparaisse sur une broche réelle, une configuration
+
+00:04:33.077 --> 00:04:37.378
+supplémentaire est nécessaire : le canal du timer concerné doit être
+
+00:04:37.438 --> 00:04:43.681
+activé, le GPIO doit utiliser la bonne fonction alternative et, sur
+
+00:04:43.721 --> 00:04:47.882
+TIM1, la sortie principale doit également être activée.
+
+00:04:47.902 --> 00:04:52.964
+Dans le TP PES, le segment DOT de l’afficheur est commandé par le canal
+
+00:04:53.004 --> 00:05:01.487
+deux de TIM1 sur la broche PE11 ; on utilise ici CCR2 et non CCR1.
+
+00:05:01.507 --> 00:05:05.089
+Le segment est actif à l’état bas et la sélection du chiffre doit
+
+00:05:05.129 --> 00:05:07.370
+également être correcte.
+
+00:05:07.390 --> 00:05:12.251
+Sur le kit Discovery, PE11 est aussi reliée à une ligne de données SDRAM
+
+00:05:13.192 --> 00:05:15.973
+: les deux fonctions ne peuvent pas être actives simultanément.
+
+00:05:17.620 --> 00:05:22.802
+L’arbre d’horloge fournit l’horloge du timer, le prédiviseur la
+
+00:05:22.822 --> 00:05:29.745
+ralentit, ARR détermine la durée d’un cycle du compteur et la valeur de
+
+00:05:29.785 --> 00:05:35.027
+comparaison détermine la proportion à l’état haut interne dans le mode
+
+00:05:35.047 --> 00:05:37.728
+PWM choisi.
+
+00:05:37.748 --> 00:05:42.229
+Modifier ARR ne change pas automatiquement la valeur enregistrée dans
+
+00:05:42.269 --> 00:05:47.331
+CCR ; le rapport cyclique peut donc aussi changer.
+
+00:05:47.351 --> 00:05:52.053
+Le signal visible sur la carte dépend également des autorisations, des
+
+00:05:52.073 --> 00:05:54.714
+polarités et du câblage.
+
+00:05:54.734 --> 00:05:59.416
+Pour finir, deux questions : quels registres modifieriez-vous pour
+
+00:05:59.436 --> 00:06:02.837
+diviser par deux la fréquence PWM ?
+
+00:06:02.897 --> 00:06:07.979
+Et pourquoi un signal interne actif à l’état haut ne signifie-t-il pas
+
+00:06:08.039 --> 00:06:10.320
+automatiquement que le segment DOT s’allume ?
+
+00:06:12.160 --> 00:06:15.863
+Cette vidéo pédagogique a été réalisée dans le cadre du projet
+
+00:06:15.923 --> 00:06:20.906
+IncluLearn.ai à la Technische Hochschule Mittelhessen.
+
+00:06:20.946 --> 00:06:24.228
+Le projet est porté par l’Institut de technologie et d’informatique,
+
+00:06:24.288 --> 00:06:29.952
+ITI, et par BliZ, le centre pour les étudiants aveugles et malvoyants.
+
+00:06:29.972 --> 00:06:34.114
+La Carl-Strehl-Schule-Marburg, blista, est un partenaire associé de
+
+00:06:34.154 --> 00:06:35.555
+terrain.
+
+00:06:35.595 --> 00:06:38.637
+Le projet est financé par le Fonds européen de développement régional,
+
+00:06:38.757 --> 00:06:41.259
+FEDER, et par le Land de Hesse.
+
+00:06:41.279 --> 00:06:42.740
+Cofinancé par l’Union européenne.
