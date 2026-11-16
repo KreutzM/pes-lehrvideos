@@ -1,6 +1,6 @@
 # Timer & PWM – Deutsch
 
-[Vorspann: Original-Logos InkluLearn.AI und THM; Timer & PWM, STM32F429.]
+[Vorspann: Original-Logos IncluLearn.ai und THM; Timer & PWM, STM32F429.]
 
 Pulsweitenmodulation, kurz PWM, schaltet zwischen HIGH und LOW. Die Periode bleibt hier gleich. Der Duty Cycle, auch Tastgrad, ist der HIGH-Anteil: zum Beispiel zwanzig, fünfzig oder achtzig Prozent. So ändert sich die mittlere Ansteuerung ohne analogen Zwischenpegel. Anwendungen sind LED-Dimmen, Gleichstrommotoren und Heizungen. Bei einer idealen Widerstandslast und festem Einschaltpegel ist die mittlere Leistung proportional zum Tastgrad. Das Auge integriert Licht zeitlich, erzeugt aber keine elektrische Leistung. Mechanik glättet Motordrehzahl, Wärme die Heizung. Reale Wirkungen sind nicht allgemein linear. Zu niedrige Frequenzen können Flimmern oder Drehmomentschwankungen verursachen. Wie erzeugt ein Mikrocontroller dieses Signal ohne fortlaufende Schaltarbeit der CPU?
 
@@ -16,9 +16,9 @@ Bis hierher haben wir ein internes, idealisiertes Timersignal betrachtet. Damit 
 
 Der Clock Tree liefert den Timer-Takt, der Prescaler verlangsamt ihn, ARR bestimmt die Länge eines Zählerzyklus, und der Compare-Wert bestimmt im gewählten PWM-Modus den Anteil der internen HIGH-Zeit. Eine Änderung von ARR ändert den gespeicherten CCR-Wert nicht automatisch; dadurch kann sich auch der Tastgrad ändern. Das sichtbare Signal am Board hängt zusätzlich von Freigaben, Polaritäten und Verdrahtung ab. Zwei Fragen zum Schluss: Welche Register würdest du ändern, wenn die PWM-Frequenz halbiert werden soll? Und warum bedeutet ein intern HIGH-aktives Signal nicht automatisch, dass das DOT-Segment leuchtet?
 
-[Abspann: Original-Logos InkluLearn.AI, THM und EU mit Kofinanzierungshinweis. Durchführung ITI/BliZ; assoziierter Praxispartner blista. Website https://inclulearn.owli-ai.com/.]
+[Abspann: Original-Logos IncluLearn.ai, THM und EU mit Kofinanzierungshinweis. Durchführung ITI/BliZ; assoziierter Praxispartner blista. Website https://inclulearn.owli-ai.com/.]
 
-Dieses Lehrvideo entstand im Projekt InkluLearn.AI an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist blista. Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union.
+Dieses Lehrvideo entstand im Projekt IncluLearn.ai an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist blista. Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union.
 
 ## Visuelle Beschreibung der unveränderten Fachfolge
 

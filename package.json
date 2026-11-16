@@ -37,7 +37,7 @@
     "render": "remotion render Stm32TimerGrundlagen out/stm32-timer.mp4 --codec=h264 --audio-codec=aac",
     "branding:prepare": "node --experimental-strip-types src/audio/prepare-branding.ts",
     "branding:prepare:retake": "node --experimental-strip-types src/audio/prepare-branding.ts out/tts-aligned/timer-pwm-01-retake-20261116.json out/tts-aligned/timer-pwm-01-retake-20261116-words.json out/tts-partnername-20261116/outro/manifest.json out/tts-partnername-20261116/outro/words.json",
-    "render:branded": "remotion render Stm32TimerPwm01Branded out/timer-pwm-01-partnername-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac",
+    "render:branded": "remotion render Stm32TimerPwm01Branded out/timer-pwm-01-inclulearn-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac",
     "tts:sample": "node --experimental-strip-types src/audio/sample.ts",
     "tts:prepare": "node --experimental-strip-types src/audio/prepare-remotion.ts",
     "tts:align": "node --experimental-strip-types src/audio/align-episode.ts"

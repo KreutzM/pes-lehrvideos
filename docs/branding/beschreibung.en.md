@@ -1,6 +1,6 @@
 # Video description – en
 
-InkluLearn.AI – AI-assisted creation of accessible STEM learning materials
+IncluLearn.ai – AI-assisted creation of accessible STEM learning materials
 
 Technische Hochschule Mittelhessen (THM)
 

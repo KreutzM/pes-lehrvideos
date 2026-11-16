@@ -2,16 +2,16 @@
   "passages": [
     {
       "id": "foerderhinweis",
-      "text": "Dieses Lehrvideo entstand im Projekt InkluLearn.AI an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist die Carl-Strehl-Schule-Marburg (blista). Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union.",
+      "text": "Dieses Lehrvideo entstand im Projekt IncluLearn.ai an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist die Carl-Strehl-Schule-Marburg (blista). Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union.",
       "pauseSeconds": 1,
-      "instructions": "Sprich den deutschen Förderhinweis ruhig, natürlich und klar, mit dezenter Satzmelodie wie am Ende eines Lehrvideos. Keine auffällige Betonung der Namen oder Förderbegriffe. InkluLearn.AI ist der Projektname; BliZ und blista sind Eigennamen. Kurze natürliche Satzpausen, keine Musik. Den Schulnamen flüssig als Carl-Strehl-Schule Marburg sprechen, ohne die Bindestriche zu benennen. Die Klammer um blista nicht mitsprechen."
+      "instructions": "Sprich den deutschen Förderhinweis ruhig, natürlich und klar, mit dezenter Satzmelodie wie am Ende eines Lehrvideos. Keine auffällige Betonung der Namen oder Förderbegriffe. IncluLearn.ai ist der Projektname; BliZ und blista sind Eigennamen. Kurze natürliche Satzpausen, keine Musik. Den Schulnamen flüssig als Carl-Strehl-Schule Marburg sprechen, ohne die Bindestriche zu benennen. Die Klammer um blista nicht mitsprechen."
     }
   ],
   "sections": [
     {
       "id": "foerderhinweis",
       "passageId": "foerderhinweis",
-      "text": "Dieses Lehrvideo entstand im Projekt InkluLearn.AI an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist die Carl-Strehl-Schule-Marburg (blista). Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union."
+      "text": "Dieses Lehrvideo entstand im Projekt IncluLearn.ai an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist die Carl-Strehl-Schule-Marburg (blista). Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union."
     }
   ]
 }

@@ -13,7 +13,7 @@ export const VideoOutro: React.FC<{locale: Locale; narrationSrc?: string}> = ({l
   <div style={{height: 2, background: theme.border, marginTop: 36}}/>
   <div style={{display: 'grid', gridTemplateColumns: '800px 848px', gap: 72, marginTop: 44}}>
    <div>
-    <Interactive.Div name="Projekt" style={{fontSize: 60, fontWeight: 700, color: theme.accent}}>InkluLearn.AI</Interactive.Div>
+    <Interactive.Div name="Projekt" style={{fontSize: 60, fontWeight: 700, color: theme.accent}}>IncluLearn.ai</Interactive.Div>
     <div style={{fontSize: 34, lineHeight: 1.4, marginTop: 18}}>{text.project}</div>
     <div style={{fontSize: 32, color: theme.muted, lineHeight: 1.4, marginTop: 28}}>{text.institution}</div>
     <Interactive.Div name="Projektrollen" style={{fontSize: 32, lineHeight: 1.5, marginTop: 28}}>{text.delivery.replace('\n', ' ')}</Interactive.Div>

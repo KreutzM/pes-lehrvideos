@@ -15,7 +15,7 @@ Die bestehenden ignorierten Charon-Dateien und alignierten Props werden vorausge
 ```bash
 # Aktuelle neue Takes und deren Alignment verwenden; keine TTS-Anfragen.
 npm run branding:prepare:retake
-npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-partnername-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac --is-production=false
+npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-inclulearn-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac --is-production=false
 npx remotion studio --props=out/branding-review/props.de.json
 ```
 
@@ -38,9 +38,9 @@ Verbindliche Projektspezifikation: [Issue #9](https://github.com/KreutzM/pes-leh
 
 Öffentliche Primärquellen, geprüft am 16.11.2026: [Hessen Öffentlichkeitsarbeit](https://wirtschaft.hessen.de/wirtschaft/efre-europaeischer-strukturfonds/foerderung-2021-2027/oeffentlichkeitsarbeit), [Hessen-Leitfaden, Stand 22.10.2025](https://wirtschaft.hessen.de/sites/wirtschaft.hessen.de/files/2024-04/leitfaden_kommunikationsmassnahmen_efre_fp_2021-27_he.pdf), S. 3–4 und Anhang, [offizielles EU-Downloadcenter](https://ec.europa.eu/regional_policy/information-sources/logo-download-center_en). Die Kennzeichnung verwendet die unveränderte offizielle transparente Negativvariante. Eine weiße Unterlage direkt hinter der Flagge ergänzt deren Rand auf exakt 1/25 der Flaggenhöhe; siehe Asset-Dokumentation.
 
-Numerischer Nachweis (1920×1080): InkluLearn-Bild 184×138 px; THM 280×93,13 px. EU-Lockup jeweils 800 px breit; transparenter Layoutbereich 848 px inklusive 24 px Außenraum auf jeder Seite. Die transparenten Layout-Slots sind keine Logo-Abmessungen. Gemessene Flaggenhöhe in Originalpixeln: DE/EN/FR je 788/919 bei 4184, 4119 bzw. 4086 px Bildbreite. Resultierende Flaggenhöhen: DE 150,67 px, EN 153,05 px, FR 154,28 px. Jede übertrifft 138 px. Messung bezieht sich ausdrücklich auf das blaue Flaggenrechteck, nicht auf die Gesamtdatei. Alle Assets bleiben ungecroppt. Die EU-Flagge und der verbundene Finanzierungstext sind von den anderen Logos räumlich getrennt.
+Numerischer Nachweis (1920×1080): IncluLearn-Bild 184×138 px; THM 280×93,13 px. EU-Lockup jeweils 800 px breit; transparenter Layoutbereich 848 px inklusive 24 px Außenraum auf jeder Seite. Die transparenten Layout-Slots sind keine Logo-Abmessungen. Gemessene Flaggenhöhe in Originalpixeln: DE/EN/FR je 788/919 bei 4184, 4119 bzw. 4086 px Bildbreite. Resultierende Flaggenhöhen: DE 150,67 px, EN 153,05 px, FR 154,28 px. Jede übertrifft 138 px. Messung bezieht sich ausdrücklich auf das blaue Flaggenrechteck, nicht auf die Gesamtdatei. Alle Assets bleiben ungecroppt. Die EU-Flagge und der verbundene Finanzierungstext sind von den anderen Logos räumlich getrennt.
 
-Die [Projektwebsite](https://inclulearn.owli-ai.com/) verwendet derzeit **IncluLearn.AI**; Logo und Issue verwenden **InkluLearn.AI**. Entwurf folgt Issue/Original; Schreibweise vor Veröffentlichung abstimmen. Der Partnerlink `https://owli-ai.com/partners/` war im Abruf nicht verfügbar; Rollen folgen der ausdrücklichen Projektspezifikation. Der öffentliche OpenRouter-Modellkatalog lieferte keinen Eintrag zum vorgegebenen TTS-Modell; die bestehende Konfiguration mit Charon wurde erfolgreich verwendet. Eine aktuelle Katalogbestätigung der Stimme bleibt offen.
+Die Schreibweise ist durch den Nutzer als **IncluLearn.ai** bestätigt und im bereitgestellten SVG korrigiert. Die [Projektwebsite](https://inclulearn.owli-ai.com/) bleibt unverändert. Der Partnerlink `https://owli-ai.com/partners/` war im Abruf nicht verfügbar; Rollen folgen der ausdrücklichen Projektspezifikation. Der öffentliche OpenRouter-Modellkatalog lieferte keinen Eintrag zum vorgegebenen TTS-Modell; die bestehende Konfiguration mit Charon wurde erfolgreich verwendet. Eine aktuelle Katalogbestätigung der Stimme bleibt offen.
 
 ## Fördernachweis und Veröffentlichung
 
@@ -48,7 +48,7 @@ Keine automatische Veröffentlichung. `beschreibung.de.md` enthält den unverän
 
 | Nachweis | Ablage / Status |
 | --- | --- |
-| Vollständiger MP4-Export | `out/timer-pwm-01-partnername-de.mp4` |
+| Vollständiger MP4-Export | `out/timer-pwm-01-inclulearn-de.mp4` |
 | Förder-Screenshot | `out/branding-review/outro.de.png` |
 | Medien-/Synchronprüfung | `review.md`, lokale Diagnose-JSONs |
 | Veröffentlichungslink | offen – erst nach Freigabe ergänzen |

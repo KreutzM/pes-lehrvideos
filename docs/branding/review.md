@@ -1,3 +1,7 @@
+# Aktueller Stand: IncluLearn.ai und korrigiertes SVG
+
+Verbindliche Schreibweise: **IncluLearn.ai**. Neuer Export: `out/timer-pwm-01-inclulearn-de.mp4`. Das vom Nutzer korrigierte SVG ist eingebunden, Texte und Untertitel sind orthografisch korrigiert. Keine Audios neu erzeugt. [Aktuelles Prüfprotokoll](schreibweise-inclulearn.md). Die folgenden Abschnitte dokumentieren frühere Prüfstände.
+
 # Aktueller Stand: ausgeschriebener Partnername und neuer Förderton
 
 Neueste Fassung: `out/timer-pwm-01-partnername-de.mp4`. Auf Nutzerwunsch steht und spricht der Abspann jetzt „Carl-Strehl-Schule-Marburg (blista)“. Die Rolle bleibt assoziierter Praxispartner. Die neue zusammenhängende Charon-Aufnahme dauert 25,52 Sekunden; die Förderfolie bleibt 38 Sekunden sichtbar. Alle sieben Fachaufnahmen und ihre Cues bleiben erhalten.
@@ -36,4 +40,4 @@ Aktuelle Screenshots: [DE-Intro](review/intro.de.png), [DE-Abspann](review/outro
 
 Keine agentenseitige tatsächliche Hörprüfung und keine vollständige Echtzeitsichtung; hier ist keine Audio-Abhörfunktion verfügbar. Aussprache von Projekt-/Einrichtungsnamen, subjektive Bild-Ton-Wirkung, Übergänge und Untertitellesegeschwindigkeit müssen menschlich geprüft werden. Automatische Wortzeiten ersetzen diese Prüfung nicht. Die frühere menschliche Charon-Abnahme gilt weiterhin für die sechs unveränderten Fachaufnahmen; die zwei neuen Takes benötigen eine neue Hörabnahme.
 
-EN/FR-Beschreibungen und Brandingübersetzungen benötigen sprachredaktionelle Freigabe; die Fachfolge ist weiterhin deutsch. Vor Veröffentlichung Schreibweise InkluLearn/IncluLearn, Sonderauflagen des nicht vorliegenden Zuwendungsbescheids und des separaten Projektleitfadens klären. Publikationslink, Veröffentlichungsdatum und Screenshot der Veröffentlichungsseite sind noch offen. Keine abschließende Förderkonformitäts- oder Barrierefreiheitszertifizierung behauptet.
+EN/FR-Beschreibungen und Brandingübersetzungen benötigen sprachredaktionelle Freigabe; die Fachfolge ist weiterhin deutsch. Vor Veröffentlichung Sonderauflagen des nicht vorliegenden Zuwendungsbescheids und des separaten Projektleitfadens klären. Publikationslink, Veröffentlichungsdatum und Screenshot der Veröffentlichungsseite sind noch offen. Keine abschließende Förderkonformitäts- oder Barrierefreiheitszertifizierung behauptet.

@@ -13,6 +13,8 @@ const stamp = (ms: number, separator: string) => {
  return `${String(Math.floor(n/3600000)).padStart(2,'0')}:${String(Math.floor(n/60000)%60).padStart(2,'0')}:${String(Math.floor(n/1000)%60).padStart(2,'0')}${separator}${String(n%1000).padStart(3,'0')}`;
 };
 async function writeCaptions(path: string, captions: Caption[]) {
+ // Correct the brand spelling in existing aligned words without touching their timestamps or audio.
+ captions = captions.map(c=>({...c,text:c.text.replace(/\bIn[kc]luLearn\.ai\b/gi,'IncluLearn.ai')}));
  for (let i=0; i<captions.length; i++) {
   const c = captions[i];
   if (!(c.startMs >= 0 && c.endMs > c.startMs) || (i && c.startMs < captions[i-1].endMs)) throw new Error('Ungültige Untertitelzeiten');
@@ -57,13 +59,13 @@ async function main() {
  captions.push(...closing);
  await writeCaptions(`${output}/timer-pwm-01.de`,captions);
  await writeCaptions(`${output}/branding.de`,closing);
- await writeFile(`${output}/transkript.de.md`, '# Timer & PWM – Deutsch\n\n[Vorspann: Original-Logos InkluLearn.AI und THM; Timer & PWM, STM32F429.]\n\n'+episode.clips.map(c=>c.text).join('\n\n')+'\n\n[Abspann: Original-Logos InkluLearn.AI, THM und EU mit Kofinanzierungshinweis. Durchführung ITI/BliZ; assoziierter Praxispartner Carl-Strehl-Schule-Marburg (blista). Website https://inclulearn.owli-ai.com/.]\n\n'+branding.de.narration+'\n');
+ await writeFile(`${output}/transkript.de.md`, '# Timer & PWM – Deutsch\n\n[Vorspann: Original-Logos IncluLearn.ai und THM; Timer & PWM, STM32F429.]\n\n'+episode.clips.map(c=>c.text).join('\n\n')+'\n\n[Abspann: Original-Logos IncluLearn.ai, THM und EU mit Kofinanzierungshinweis. Durchführung ITI/BliZ; assoziierter Praxispartner Carl-Strehl-Schule-Marburg (blista). Website https://inclulearn.owli-ai.com/.]\n\n'+branding.de.narration+'\n');
  // Translations of the five German spoken sentences, timed to their actual source words.
  const translations = {
-  en: ['This educational video was produced within InkluLearn.AI at Technische Hochschule Mittelhessen.', 'The project is implemented by the Institute of Technology and Computer Science and the Centre for Blind and Visually Impaired Students, BliZ.', 'The associated practice partner is Carl-Strehl-Schule-Marburg (blista).', 'The project is supported by the European Regional Development Fund and the State of Hesse.', 'Co-funded by the European Union.'],
-  fr: ['Cette vidéo pédagogique a été réalisée dans le cadre du projet InkluLearn.AI à la Technische Hochschule Mittelhessen.', 'Le projet est mis en œuvre par l’Institut de technologie et d’informatique et le Centre pour les étudiants aveugles et malvoyants, BliZ.', 'Le partenaire de terrain associé est Carl-Strehl-Schule-Marburg (blista).', 'Le projet est soutenu par le Fonds européen de développement régional et le Land de Hesse.', 'Cofinancé par l’Union européenne.'],
+  en: ['This educational video was produced within IncluLearn.ai at Technische Hochschule Mittelhessen.', 'The project is implemented by the Institute of Technology and Computer Science and the Centre for Blind and Visually Impaired Students, BliZ.', 'The associated practice partner is Carl-Strehl-Schule-Marburg (blista).', 'The project is supported by the European Regional Development Fund and the State of Hesse.', 'Co-funded by the European Union.'],
+  fr: ['Cette vidéo pédagogique a été réalisée dans le cadre du projet IncluLearn.ai à la Technische Hochschule Mittelhessen.', 'Le projet est mis en œuvre par l’Institut de technologie et d’informatique et le Centre pour les étudiants aveugles et malvoyants, BliZ.', 'Le partenaire de terrain associé est Carl-Strehl-Schule-Marburg (blista).', 'Le projet est soutenu par le Fonds européen de développement régional et le Land de Hesse.', 'Cofinancé par l’Union européenne.'],
  };
- // InkluLearn.AI contains internal punctuation; only sentence-final punctuation separates groups.
+ // IncluLearn.ai contains internal punctuation; only sentence-final punctuation separates groups.
  const sentences: Word[][] = []; let sentence: Word[] = [];
  for (const word of closingWords.foerderhinweis.words) {
   sentence.push(word);
@@ -74,7 +76,7 @@ async function main() {
   if (sentences.length !== translations[locale].length) throw new Error('Übersetzte Satzzuordnung muss redaktionell geprüft werden');
   const translated: Caption[] = sentences.map((words,i)=>({text: translations[locale][i],startMs:timing.outroStart/episode.fps*1000+words[0].start!*1000,endMs:timing.outroStart/episode.fps*1000+words[words.length-1].end!*1000,timestampMs:null,confidence:null}));
   await writeCaptions(`${output}/branding.${locale}`,translated);
-  await writeFile(`${output}/transkript.${locale}.md`, `# InkluLearn.AI – ${locale}\n\nBranding only; translation of German outro audio. The technical episode remains German.\n\n`+translations[locale].join(' ')+'\n\n'+branding[locale].delivery+'\n'+branding[locale].partner+'\n'+branding[locale].funding+'\nhttps://inclulearn.owli-ai.com/\n');
+  await writeFile(`${output}/transkript.${locale}.md`, `# IncluLearn.ai – ${locale}\n\nBranding only; translation of German outro audio. The technical episode remains German.\n\n`+translations[locale].join(' ')+'\n\n'+branding[locale].delivery+'\n'+branding[locale].partner+'\n'+branding[locale].funding+'\nhttps://inclulearn.owli-ai.com/\n');
  }
  await writeFile(`${output}/timeline.json`,JSON.stringify({...timing,contentFrames:episode.durationInFrames,fps:episode.fps,narrationSeconds:narrationManifest.passages[0].duration,narrationSlotSeconds:duration},null,2)+'\n');
  console.log(`Branding-Props, gemessene DE-Untertitel und Transkript: ${output}`);

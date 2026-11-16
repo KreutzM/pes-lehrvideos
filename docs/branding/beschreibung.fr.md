@@ -1,6 +1,6 @@
 # Video description – fr
 
-InkluLearn.AI – Création assistée par IA de supports pédagogiques STIM accessibles
+IncluLearn.ai – Création assistée par IA de supports pédagogiques STIM accessibles
 
 Technische Hochschule Mittelhessen (THM)
 

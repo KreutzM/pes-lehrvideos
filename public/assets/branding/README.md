@@ -1,4 +1,4 @@
-# InkluLearn.AI – Branding-Assets (PES-Lehrvideos)
+# IncluLearn.ai – Branding-Assets (PES-Lehrvideos)
 
 ## Status
 
@@ -6,9 +6,9 @@ Die vier bereitgestellten Originale wurden in Commit `e257abe` importiert und SH
 
 ## Bereitgestellte Originale
 
-| Ziel im Repository | Ursprünglicher Dateiname | Pixel | Farbmodus | SHA-256 |
+| Ziel im Repository | Ursprünglicher Dateiname / Herkunft | Pixel | Farbmodus | SHA-256 |
 | --- | --- | --- | --- | --- |
-| `inklulearn-ai.png` | `InkluLearn.AI mit Braille-Handsymbol.png` | 1448×1086 | RGBA | `6d52bf51605bd3502b18081a26a69246dc36bc18dd682ed8e0838b75c16c0eb1` |
+| `inklulearn-ai.png` | PNG aus ursprünglichem Upload (Archiv) | 1448×1086 | RGBA | `6d52bf51605bd3502b18081a26a69246dc36bc18dd682ed8e0838b75c16c0eb1` |
 | `thm-logo.png` | `THM_Logo_4c.png` | 1828×608 | RGBA | `73123af53f41c0eb3f1d2e599e6c41bf0181e8b440a90aab557b45c631aab7e1` |
 | `eu-cofunded-de-horizontal.jpg` | `de_kofinanziert_von_der_europaeischen_union_pos.jpg` | 2048×429 | RGB | `75b6b83f5cf79604e847df49169c5436b68fcd37f2755ed4b5b89c53fa017bff` |
 | `eu-cofunded-de-vertical.jpg` | `de_v_kofinanziert_von_der_europaeischen_union_pos.jpg` | 910×922 | CMYK | `3d6ff212f2ecbd7d94a2cf3bcc5c75c99062c04163aad3c7be6a377be43495ac` |
@@ -28,8 +28,8 @@ Bis zur Sichtprüfung und Auswahl des offiziellen EN-/FR-Assets gilt die Produkt
 
 ## Inhalt und Kommunikationsregeln
 
-- Offizieller Projektname für die Videoproduktion gemäß bereitgestelltem Projektlogo und Kommunikationsleitfaden: **InkluLearn.AI** (Schreibweise vor Publikation gegen aktuelle Projektkommunikation verifizieren).
-- THM und InkluLearn.AI als die zwei Projekt-/Einrichtungslogos, EU-Emblem mit **verpflichtendem Kofinanzierungshinweis** als drittes Logo.
+- Offizieller Projektname für die Videoproduktion gemäß bereitgestelltem Projektlogo und Kommunikationsleitfaden: **IncluLearn.ai** (Schreibweise durch den Nutzer bestätigt).
+- THM und IncluLearn.ai als die zwei Projekt-/Einrichtungslogos, EU-Emblem mit **verpflichtendem Kofinanzierungshinweis** als drittes Logo.
 - Keine zusätzlichen Logos für **Institut für Technik und Informatik (ITI)**, **BliZ** oder **blista**. Diese erscheinen **namentlich**, mit unterschiedlichen Rollen: ITI/BliZ als durchführende THM-Einrichtungen, **blista** als assoziierter Praxispartner.
 - Abspann: vollständig lesbare Förderinformation, EFRE und Land Hessen; Website `https://inclulearn.owli-ai.com/`.
 - Vorspann optional, ca. 5 Sekunden; Abspann mit EU-Kofinanzierungskennzeichnung ca. 8–10 Sekunden (gemäß Kommunikationsleitfaden mindestens empfohlen 5–8 Sekunden, bei vielen Informationen länger falls nötig).
@@ -72,7 +72,7 @@ Regelgrundlage: [Europäische Kommission, Use of the EU emblem, 2021–2027](htt
 
 ## Bereitgestelltes Dark-Mode-Projektlogo
 
-`inklulearn-ai_dark.svg` wurde vom Nutzer am 16.11.2026 in den Asset-Ordner kopiert und wird unverändert in Vor- und Abspann verwendet. Eigenständiges SVG mit transparentem Hintergrund, viewBox `0 0 1448 1086`; keine externen Bild-/Schriftressourcen oder Skripte. SHA-256: `bfcf3b5ac88315224d1ef936835a6f8bc619acdf4d6bca4e3e442303933f76fb`. Das zuvor bereitgestellte PNG bleibt erhalten.
+`inclulearn-ai_dark.svg` wurde vom Nutzer am 16.11.2026 in den Asset-Ordner kopiert und wird unverändert in Vor- und Abspann verwendet. Eigenständiges SVG mit transparentem Hintergrund, viewBox `0 0 1448 1086`; keine externen Bild-/Schriftressourcen oder Skripte. SHA-256: `bfcf3b5ac88315224d1ef936835a6f8bc619acdf4d6bca4e3e442303933f76fb`. Das zuvor bereitgestellte PNG bleibt erhalten.
 
 Auch `thm-logo.png` besitzt bereits Transparenz und bleibt bytegleich. Die bisherigen weißen HTML-Karten entfallen. Die graue kleine Originalunterzeile wird nicht umgefärbt; der Hochschulname steht zusätzlich in gut lesbarer heller Schrift im Vorspann und im Abspann. Logogrößen und EU-Größenverhältnis bleiben unverändert.
 
@@ -80,3 +80,10 @@ Auch `thm-logo.png` besitzt bereits Transparenz und bleibt bytegleich. Die bishe
 ### Aktualisierte Nutzerversion mit Hellgrau
 
 Für den aktuellen Export wird die vom Nutzer überarbeitete SVG-Version unverändert übernommen: ehemalige weiße Flächen jetzt `#D7E1E8`, Metadatum `data-neutral="cool-gray-v5"`. Aktueller SHA-256: `22a5249e245484eced0a203dc610572ecc79f0da5d81f0b72796dc39fb50c237`. Dateiname, viewBox und Größen bleiben gleich. Der zuvor dokumentierte Hash gehört zur vorherigen Revision; sie bleibt in Git erhalten.
+
+
+### Korrigierter Projektname und neue Logo-Datei
+
+Verbindliche Schreibweise seit Nutzerkorrektur: **IncluLearn.ai**. Aktives Logo: `inclulearn-ai_dark.svg`, unverändert vom Nutzer übernommen, SHA-256 `662d30d21d7235d806276f64fef2bae5934d08fa44a6a549c8ddda0d79392d73`. Die bisherige Dark-SVG-Datei wurde durch diese neue Datei ersetzt. Die Hellgrau-Gestaltung und Transparenz bleiben erhalten.
+
+Historische ZIP- und PNG-Dateinamen im Importer sowie der unbenutzte ursprüngliche PNG-Upload bleiben als technische Quellenkennungen erhalten; sie sind keine Vorgabe für die Schreibweise und werden im Video nicht verwendet. Sichtbare Texte, Alt-Texte, Sprechertextvorlagen, Untertitel und Transkripte verwenden die korrigierte Schreibweise. Vorhandene Audio-WAVs und ihre Alignment-Caches wurden nicht verändert und keine TTS-Anfrage ausgeführt.

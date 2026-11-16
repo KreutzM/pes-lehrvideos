@@ -1,6 +1,6 @@
 1
 00:04:48,387 --> 00:04:55,453
-Cette vidéo pédagogique a été réalisée dans le cadre du projet InkluLearn.AI à la Technische Hochschule Mittelhessen.
+Cette vidéo pédagogique a été réalisée dans le cadre du projet IncluLearn.ai à la Technische Hochschule Mittelhessen.
 
 2
 00:04:55,493 --> 00:05:03,519
