@@ -1,0 +1,50 @@
+# InkluLearn.AI – Branding-Assets (PES-Lehrvideos)
+
+## Status
+
+Dieser Branch enthält die verbindliche **Asset-Spezifikation und den geprüften Importer**. Die vier vom Projekt bereitgestellten Originalbilddateien werden **nicht** durch KI nachgezeichnet oder aus anderen Logos rekonstruiert. Ihr Binärimport erfolgt aus dem vorbereiteten Original-Asset-Paket in `public/assets/branding/` (siehe `scripts/import-branding-assets.sh`). **Solange die Dateien nicht tatsächlich im Branch liegen, ist der Asset-Import noch offen.**
+
+## Bereitgestellte Originale
+
+| Ziel im Repository | Ursprünglicher Dateiname | Pixel | Farbmodus | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `inklulearn-ai.png` | `InkluLearn.AI mit Braille-Handsymbol.png` | 1448×1086 | RGBA | `6d52bf51605bd3502b18081a26a69246dc36bc18dd682ed8e0838b75c16c0eb1` |
+| `thm-logo.png` | `THM_Logo_4c.png` | 1828×608 | RGBA | `73123af53f41c0eb3f1d2e599e6c41bf0181e8b440a90aab557b45c631aab7e1` |
+| `eu-cofunded-de-horizontal.jpg` | `de_kofinanziert_von_der_europaeischen_union_pos.jpg` | 2048×429 | RGB | `75b6b83f5cf79604e847df49169c5436b68fcd37f2755ed4b5b89c53fa017bff` |
+| `eu-cofunded-de-vertical.jpg` | `de_v_kofinanziert_von_der_europaeischen_union_pos.jpg` | 910×922 | CMYK | `3d6ff212f2ecbd7d94a2cf3bcc5c75c99062c04163aad3c7be6a377be43495ac` |
+
+**Quelle:** Dateien wurden am 16.11.2026 vom Projektverantwortlichen für die Video-Produktion bereitgestellt. Keine externen Ersatzlogos verwenden. Die übertragene Datei ist mittels SHA-256 zu prüfen. Die vertikale EU-Datei ist CMYK; für Chromium/Remotion die horizontale RGB-JPG bevorzugen. Die Quelldateien bleiben unverändert; rein technische Farbprofilkonvertierungen, falls erforderlich, als separat bezeichnete Derivate anlegen, niemals über die Originale schreiben.
+
+## Offizielle EU-Embleme für weitere Sprachen
+
+Für den dreisprachigen Abspann (`de`, `en`, `fr`) die **offizielle kofinanzierte** Variante in der jeweiligen Sprache benutzen, ohne das deutsche Logo umzubeschriften:
+
+- [Europäische Kommission: mehrsprachiges Logo-Downloadcenter](https://ec.europa.eu/regional_policy/information-sources/logo-download-center_en), Abschnitt **Co-funded by the European Union**.
+- Englisch: [`co-funded_en.zip`](https://ec.europa.eu/regional_policy/sources/information-sources/logo-download-center/co-funded_en.zip).
+- Französisch: [`co-funded_fr.zip`](https://ec.europa.eu/regional_policy/sources/information-sources/logo-download-center/co-funded_fr.zip).
+- Benennung der ausgewählten unveränderten horizontalen Originale nach dem Import: `eu-cofunded-en-horizontal.<format>`, `eu-cofunded-fr-horizontal.<format>`. Das tatsächliche Format entsprechend dem Original belassen; keine imaginären Dateinamen oder Formate annehmen.
+
+Bis zur Sichtprüfung und Auswahl des offiziellen EN-/FR-Assets gilt die Produktion dieser Fassungen als **noch unvollständig**.
+
+## Inhalt und Kommunikationsregeln
+
+- Offizieller Projektname für die Videoproduktion gemäß bereitgestelltem Projektlogo und Kommunikationsleitfaden: **InkluLearn.AI** (Schreibweise vor Publikation gegen aktuelle Projektkommunikation verifizieren).
+- THM und InkluLearn.AI als die zwei Projekt-/Einrichtungslogos, EU-Emblem mit **verpflichtendem Kofinanzierungshinweis** als drittes Logo.
+- Keine zusätzlichen Logos für **Institut für Technik und Informatik (ITI)**, **BliZ** oder **blista**. Diese erscheinen **namentlich**, mit unterschiedlichen Rollen: ITI/BliZ als durchführende THM-Einrichtungen, **blista** als assoziierter Praxispartner.
+- Abspann: vollständig lesbare Förderinformation, EFRE und Land Hessen; Website `https://inclulearn.owli-ai.com/`.
+- Vorspann optional, ca. 5 Sekunden; Abspann mit EU-Kofinanzierungskennzeichnung ca. 8–10 Sekunden (gemäß Kommunikationsleitfaden mindestens empfohlen 5–8 Sekunden, bei vielen Informationen länger falls nötig).
+- **Größenregel:** EU-Emblem bei weiteren Logos mindestens so hoch oder breit wie das größte andere Logo darstellen, **bezogen auf das tatsächliche Emblem**, nicht bloß die breite JPG-Gesamtfläche.
+- Amtliche Logos nicht beschneiden, umkolorieren, übermalen, verzerren, mit anderen Elementen verschmelzen oder neu generieren. Für die offizielle EU-Kennzeichnung die Farb-/Freiraum-/Kontrastvorgaben des Zuwendungsbescheids und der Förderstelle prüfen.
+- Förderhinweise in Video- und Veröffentlichungsbeschreibung; keine Behauptung, ein zusätzliches THM-/BliZ-/blista-Logo sei Fördergeber-Logo.
+- Barrierefreiheit: vollständiger Sprecherhinweis zur Projekt-/Förderzuordnung im Endteil, Textalternative/Transkript, zeitlich präzise Untertitel in DE/EN/FR, ausreichender Kontrast und Schriftgröße.
+- Dokumentation für Förderabrechnung: finaler Export, Screenshot EU-Endfolie, Publikationslink + Screenshot, Veröffentlichungsdatum. Originaldateien und Quellen dokumentieren.
+- Prüfgrundlagen: [Hessen-Wirtschaft/EFRE Öffentlichkeitsarbeit](https://wirtschaft.hessen.de/wirtschaft/efre-europaeischer-strukturfonds/foerderung-2021-2027/oeffentlichkeitsarbeit), [EU 2021–2027 Logo-Downloadcenter](https://ec.europa.eu/regional_policy/information-sources/logo-download-center_en). Der tatsächlich geltende **Zuwendungsbescheid** und spezifische EFRE-Hessen-Vorgaben haben Vorrang.
+
+## Import der vier Originaldateien
+
+1. Das bereitgestellte Original-Asset-Paket `inklulearn-branding-git-assets.zip` auf den Ubuntu-Server übertragen.
+2. Im Repository-Root `bash scripts/import-branding-assets.sh /pfad/zum/inklulearn-branding-git-assets.zip` ausführen.
+3. Alle vier Originale im neuen Branch per `git add public/assets/branding/` versionieren und committen.
+4. Für englische und französische Fassungen die offiziellen Sprachvarianten aus dem EU-Downloadcenter herunterladen, Bilddateien auswählen, Prüfinformationen ergänzen und zusätzlich versionieren.
+
+**Wichtig:** Dieser README ist die Asset-Provenienz, **kein Ersatz für die Binärdateien**.
