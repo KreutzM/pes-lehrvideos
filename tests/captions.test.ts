@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import {strict as assert} from 'node:assert';
+import {captionsFromWords, formatCaptions} from '../src/audio/captions.ts';
+
+test('Untertitel behalten gemessene Wortzeiten und französischen Text', () => {
+  const captions = captionsFromWords([{word: 'L’horloge', start: 0.2, end: 0.5}, {word: 'avance.', start: 0.6, end: 1}], 5000);
+  assert.deepEqual(captions.map(c => [c.text, c.startMs, c.endMs]), [['L’horloge avance.', 5200, 6000]]);
+  assert.match(formatCaptions(captions, 'srt'), /00:00:05,200 --> 00:00:06,000/);
+  assert.match(formatCaptions(captions, 'vtt'), /^WEBVTT\n\n00:00:05\.200/);
+  assert.throws(() => captionsFromWords([{word: 'absent'}], 0));
+  assert.throws(() => captionsFromWords([{word: 'a', start: 0, end: 1}, {word: 'b', start: 0.5, end: 2}], 0));
+});

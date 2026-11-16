@@ -1,0 +1,17 @@
+{
+  "passages": [
+    {
+      "id": "foerderhinweis",
+      "text": "Cette vidéo pédagogique a été réalisée dans le cadre du projet IncluLearn.ai à la Technische Hochschule Mittelhessen. Le projet est porté par l’Institut de technologie et d’informatique, ITI, et par BliZ, le centre pour les étudiants aveugles et malvoyants. La Carl-Strehl-Schule-Marburg, blista, est un partenaire associé de terrain. Le projet est financé par le Fonds européen de développement régional, FEDER, et par le Land de Hesse. Cofinancé par l’Union européenne.",
+      "pauseSeconds": 1,
+      "instructions": "Parlez en français clair et naturel, à un rythme pédagogique mesuré, avec de courtes pauses naturelles. Prononcez distinctement les sigles techniques. Sans musique."
+    }
+  ],
+  "sections": [
+    {
+      "id": "foerderhinweis",
+      "passageId": "foerderhinweis",
+      "text": "Cette vidéo pédagogique a été réalisée dans le cadre du projet IncluLearn.ai à la Technische Hochschule Mittelhessen. Le projet est porté par l’Institut de technologie et d’informatique, ITI, et par BliZ, le centre pour les étudiants aveugles et malvoyants. La Carl-Strehl-Schule-Marburg, blista, est un partenaire associé de terrain. Le projet est financé par le Fonds européen de développement régional, FEDER, et par le Land de Hesse. Cofinancé par l’Union européenne."
+    }
+  ]
+}

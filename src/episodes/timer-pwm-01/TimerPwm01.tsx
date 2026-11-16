@@ -72,7 +72,7 @@ const Counter: React.FC<{frame: number; guidedCnt?: number; nextPeriod?: boolean
   <span>PSC = 9; ARR = 9; CCR1 = 4</span><b style={{color: high ? accent : '#ffc77a'}}>CNT = {cnt} → OC1REF {high ? 'HIGH' : 'LOW'}</b>
  </div>
  <CounterWaveform config={config} tick={cnt} nextPeriod={nextPeriod}/>
- <div style={{fontSize: 30, color: cnt === 3 || cnt === 9 ? '#ffc77a' : muted}}>{guidedCnt !== undefined ? 'Upcounting · edge-aligned · PWM Mode 1; CNT < CCR1 → HIGH' : cnt === 3 ? t("Denkpause: Was geschieht bei CNT = CCR1?") : cnt === 9 ? t("Denkpause: Was folgt nach ARR = 9?") : t("Eine gemeinsame Zeitachse · Simulation in Zeitlupe")}</div>
+ <div style={{fontSize: 30, color: cnt === 3 || cnt === 9 ? '#ffc77a' : muted}}>{guidedCnt !== undefined ? t('Upcounting · edge-aligned · PWM Mode 1; CNT < CCR1 → HIGH') : cnt === 3 ? t("Denkpause: Was geschieht bei CNT = CCR1?") : cnt === 9 ? t("Denkpause: Was folgt nach ARR = 9?") : t("Eine gemeinsame Zeitachse · Simulation in Zeitlupe")}</div>
  <p style={{fontSize: 30, marginTop: 18}}>{t("4 HIGH-Schritte / 10 =")} <b style={{color: accent}}>40 %</b>; CCR1 = 0 → 0 %; CCR1 = 9 → 90 %</p>
  </>;
 };
