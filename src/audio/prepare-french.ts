@@ -4,7 +4,7 @@ import {resolve, sep} from 'node:path';
 import {sha256} from './pipeline.ts';
 import {prepareEpisode} from './prepare-episode.ts';
 import {brandingTiming} from '../components/branding/branding.config.ts';
-import {captionsFromWords, formatCaptions} from './captions.ts';
+import {assertCaptionTranscript, captionsFromWords, formatCaptions} from './captions.ts';
 import type {Caption, CaptionWord} from './captions.ts';
 import type {IntroProps} from '../episodes/timer-intro/TimerIntro';
 
@@ -30,8 +30,10 @@ async function main() {
     const root = publicDir + sep;
     const file = resolve(root, clip.src);
     if (!file.startsWith(root) || sha256(await readFile(file)) !== words[clip.id].identity.audioHash || clip.text !== words[clip.id].identity.text) throw new Error(`Wortzeiten passen nicht zur Aufnahme: ${clip.id}`);
+    assertCaptionTranscript(words[clip.id].words, clip.text);
     captions.push(...captionsFromWords(words[clip.id].words, (timing.introFrames + clip.startFrame) / episode.fps * 1000));
   }
+  assertCaptionTranscript(closing.foerderhinweis.words, manifest.passages[0].text);
   captions.push(...captionsFromWords(closing.foerderhinweis.words, timing.outroStart / episode.fps * 1000));
   const output = resolve(outputArg);
   await mkdir(output, {recursive: true});

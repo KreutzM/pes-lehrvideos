@@ -2,6 +2,14 @@
 export type CaptionWord = {word: string; start?: number; end?: number};
 export type Caption = {text: string; startMs: number; endMs: number; timestampMs: null; confidence: null};
 
+/** Require every transcript token to occur in order in the alignment. */
+export function assertCaptionTranscript(words: CaptionWord[], transcript: string): void {
+  const tokenize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('fr').match(/[\p{L}\p{N}]+/gu) ?? [];
+  const expected = tokenize(transcript);
+  const actual = tokenize(words.map(w => w.word).join(' '));
+  if (!expected.length || expected.length !== actual.length || expected.some((token, i) => token !== actual[i])) throw new Error('Wortzeiten decken den Sprechertext nicht vollständig ab');
+}
+
 export function captionsFromWords(words: CaptionWord[], offsetMs: number): Caption[] {
   if (!words.length || !Number.isFinite(offsetMs) || offsetMs < 0) throw new Error('Untertitelwörter oder Offset fehlen');
   const captions: Caption[] = [];
