@@ -24,3 +24,5 @@ Typecheck, Lint, 32 Tests und Composition-Erkennung erfolgreich. Regressionprüf
 Die gesamte dekodierte PCM-Tonspur ist identisch zur unmittelbar vorherigen Partnername-Fassung: 7.823.360 Samples bei 24 kHz Mono/s16le; SHA-256 `b2366de2b894ff1b1b1068bf4cd3aa81bd0a7b56f1ab4dc1ea560f0094a4e7bf`. [Vollständiger Tonvergleich](review/brand-spelling-audio-hashes.json). Damit sind Sprecheraufnahmen und ihre Platzierung unverändert.
 
 Aus der fertigen MP4 wurden außerdem 0, 146, 150, 154, 8643, 8647, 8670 und 9778 extrahiert und im Kontaktbogen tatsächlich angesehen: neues Logo, korrekte Schrift, weiche Übergänge und vollständiges Endbild. Eine neue Hörprüfung wurde nicht behauptet; es wurden ausschließlich die vorhandenen Audios verwendet.
+
+Die zusätzliche Git-Whitespace-Prüfung meldet eine Leerzeichenzeile in Zeile 9 des gelieferten SVGs. Diese nichtfunktionale Stelle bleibt erhalten, damit die Nutzerdatei bytegleich und ihr dokumentierter Originalhash unverändert bleibt. Typecheck, Lint, Tests und Rendering sind davon nicht betroffen.
