@@ -10,13 +10,12 @@ Der Abspann enthält genau drei Original-Logos; ITI/BliZ sind durchführende THM
 
 ## Lokale Reproduktion
 
-Die bestehenden ignorierten Charon-Dateien und alignierten Props werden vorausgesetzt. Die sechs nicht betroffenen Fachpassagen nicht neu synthetisieren. Der aktuelle Retake erneuert nur `pwm-einfuehrung` und den Förderhinweis; siehe [Retake-Protokoll](retake-20261116.md). Audio und MP4 bleiben unversioniert.
+Die aktuellen Produktionsaufnahmen sind unter `public/assets/audio/timer-pwm-01/` versioniert; die passenden Props liegen unter `docs/episodes/timer-pwm-01/render-props.de.json`. `npm run render:branded` benötigt keine TTS-Caches. Die sechs nicht betroffenen Fachpassagen nicht neu synthetisieren. Der aktuelle Retake erneuert nur `pwm-einfuehrung` und den Förderhinweis; siehe [Retake-Protokoll](retake-20261116.md). Die verwendeten Audioassets sind auf ausdrücklichen Nutzerauftrag eingecheckt. Ältere Takes, Caches und MP4-Ausgaben bleiben unversioniert.
 
 ```bash
-# Aktuelle neue Takes und deren Alignment verwenden; keine TTS-Anfragen.
-npm run branding:prepare:retake
-npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-inclulearn-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac --is-production=false
-npx remotion studio --props=out/branding-review/props.de.json
+# Vollständiger Export aus versionierten Quellen, ohne TTS-Anfragen oder Alignment-Caches.
+npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-inclulearn-de.mp4 --props=docs/episodes/timer-pwm-01/render-props.de.json --codec=h264 --audio-codec=aac --is-production=false
+npx remotion studio --props=docs/episodes/timer-pwm-01/render-props.de.json
 ```
 
 Der Adapter kopiert den hashgeprüften Förderton nach `public/tts-generated/branding-de/`, berechnet die Länge aus WAV-Metadaten und lässt mindestens acht Sekunden Nachlesezeit. Er überschreibt keine ursprünglichen Untertitel oder Alignment-Dateien. Untertitelzeiten stammen aus WhisperX-Wortzeiten, niemals aus proportional aufgeteilten Gesamtdauern. Zusammengeschnittene Fachpassagen werden für den Untertitelexport ausdrücklich abgewiesen, bis deren Schnitte umgesetzt sind.

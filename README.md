@@ -76,3 +76,13 @@ npx remotion render Stm32TimerPwm01 out/timer-pwm-01-charon-review.mp4 --props=o
 ```
 
 WAV-Cache und Manifest liegen in `out/tts-timer-pwm-01/`, vorbereitete Props in `out/tts-prepared/timer-pwm-01.json`. Generierte Audio- und Videodateien bleiben unversioniert. Die menschliche Hör- und Sichtabnahme steht aus; ungewöhnlich kostenintensive Aktionen benötigen weiterhin vorherige Rückfrage.
+
+## IncluLearn.ai-Fassung mit Vor- und Abspann
+
+Alle aktuell verwendeten Logos und acht Charon-Aufnahmen sind als Produktionsassets eingecheckt. Die vollständige deutsche Fassung lässt sich ohne neue TTS-Anfragen und ohne lokale Alignment-Caches rendern:
+
+```bash
+npm run render:branded
+```
+
+Die Ausgabe liegt unter `out/timer-pwm-01-inclulearn-de.mp4`. Versionierte Render-Props: [render-props.de.json](docs/episodes/timer-pwm-01/render-props.de.json). Asset-Herkunft und Prüfsummen: [Logos](public/assets/branding/README.md), [Audio](public/assets/audio/timer-pwm-01/README.md). [Branding und Prüfnachweise](docs/branding/README.md).

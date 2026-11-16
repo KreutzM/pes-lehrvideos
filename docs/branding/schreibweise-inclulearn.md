@@ -10,7 +10,7 @@ Aktuelle lokale Reproduktion ohne Synthese:
 
 ```bash
 npm run branding:prepare:retake
-npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-inclulearn-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac --is-production=false
+npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-inclulearn-de.mp4 --props=docs/episodes/timer-pwm-01/render-props.de.json --codec=h264 --audio-codec=aac --is-production=false
 ```
 
 Visuell tatsächlich geprüft: DE-Frames 0, 146, 150, 154, 8643, 8647, 8670, 9778 im Kontaktbogen; 0 und 8670 zusätzlich separat in voller Auflösung. EN/FR jeweils 0 und 8670 separat in voller Auflösung. Das neue SVG und die korrekte Schreibweise sind lesbar, ohne neue Beschneidungen oder Überlagerungen. Logoskalierung, EU-Förderhinweis, weißer Flaggenrand und Übergänge bleiben erhalten.
@@ -26,3 +26,9 @@ Die gesamte dekodierte PCM-Tonspur ist identisch zur unmittelbar vorherigen Part
 Aus der fertigen MP4 wurden außerdem 0, 146, 150, 154, 8643, 8647, 8670 und 9778 extrahiert und im Kontaktbogen tatsächlich angesehen: neues Logo, korrekte Schrift, weiche Übergänge und vollständiges Endbild. Eine neue Hörprüfung wurde nicht behauptet; es wurden ausschließlich die vorhandenen Audios verwendet.
 
 Die zusätzliche Git-Whitespace-Prüfung meldet eine Leerzeichenzeile in Zeile 9 des gelieferten SVGs. Diese nichtfunktionale Stelle bleibt erhalten, damit die Nutzerdatei bytegleich und ihr dokumentierter Originalhash unverändert bleibt. Typecheck, Lint, Tests und Rendering sind davon nicht betroffen.
+
+## Versionierte Produktionsassets für den PR
+
+Auf ausdrücklichen Nutzerauftrag wurden zusätzlich alle acht verwendeten WAV-Aufnahmen unter `public/assets/audio/timer-pwm-01/` eingecheckt; Logos waren bereits versioniert. Das Audiomanifest dokumentiert SHA-256, PCM-Format und gemessene Dauer. `docs/episodes/timer-pwm-01/render-props.de.json` referenziert ausschließlich versionierte Produktionsassets. Inhalt und Timing entsprechen den bisherigen geprüften Props; nur die Quellpfade ändern sich.
+
+Nach Kopie wurden alle acht Hashes und WAV-Header validiert und die vollständigen Props nach Rückabbildung der Quellpfade exakt mit der vorherigen Fassung verglichen. Typecheck, Lint, 32 Tests und Composition-Erkennung erfolgreich; mit den versionierten Props gerenderte Frames 0 und 8670 tatsächlich angesehen. `npm run render:branded` benötigt keine TTS-Caches. MP4-Dateien, temporäre Renderbilder und frühere Cache-Dateien bleiben unversioniert.
