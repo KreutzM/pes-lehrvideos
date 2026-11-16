@@ -1,0 +1,186 @@
+{
+  "cues": [
+    {
+      "id": "intro-duty",
+      "frame": 365,
+      "endFrame": 394,
+      "score": 0.9420000000000001
+    },
+    {
+      "id": "intro-apps",
+      "frame": 762,
+      "endFrame": 794,
+      "score": 0.869
+    },
+    {
+      "id": "intro-motor",
+      "frame": 1440,
+      "endFrame": 1470,
+      "score": 0.9246666666666666
+    },
+    {
+      "id": "intro-heat",
+      "frame": 1535,
+      "endFrame": 1562,
+      "score": 0.9076666666666666
+    },
+    {
+      "id": "clock-bus",
+      "frame": 3455,
+      "endFrame": 3480,
+      "score": 0.8983333333333333
+    },
+    {
+      "id": "clock-tim",
+      "frame": 3519,
+      "endFrame": 3565,
+      "score": 0.8769999999999999
+    },
+    {
+      "id": "clock-model",
+      "frame": 4273,
+      "endFrame": 4329,
+      "score": 0.7876666666666666
+    },
+    {
+      "id": "psc-nine",
+      "frame": 4884,
+      "endFrame": 4948,
+      "score": 0.8449999999999999
+    },
+    {
+      "id": "psc-step",
+      "frame": 4977,
+      "endFrame": 5026,
+      "score": 0.8156000000000001
+    },
+    {
+      "id": "psc-rate",
+      "frame": 5414,
+      "endFrame": 5456,
+      "score": 0.86925
+    },
+    {
+      "id": "cnt-cycle",
+      "frame": 5819,
+      "endFrame": 5888,
+      "score": 0.9203333333333333
+    },
+    {
+      "id": "cnt-wrap",
+      "frame": 5944,
+      "endFrame": 5977,
+      "score": 0.9099999999999999
+    },
+    {
+      "id": "pwm-compare",
+      "frame": 6545,
+      "endFrame": 6590,
+      "score": 0.86075
+    },
+    {
+      "id": "pwm-zero",
+      "frame": 6830,
+      "endFrame": 6866,
+      "score": 0.919
+    },
+    {
+      "id": "pwm-one",
+      "frame": 6884,
+      "endFrame": 6939,
+      "score": 0.93375
+    },
+    {
+      "id": "pwm-two",
+      "frame": 6908,
+      "endFrame": 6939,
+      "score": 0.9183333333333333
+    },
+    {
+      "id": "pwm-three",
+      "frame": 6932,
+      "endFrame": 6982,
+      "score": 0.9103333333333333
+    },
+    {
+      "id": "pwm-low",
+      "frame": 6968,
+      "endFrame": 7007,
+      "score": 0.884
+    },
+    {
+      "id": "pwm-wrap",
+      "frame": 7081,
+      "endFrame": 7117,
+      "score": 0.7318
+    },
+    {
+      "id": "pwm-duty",
+      "frame": 7218,
+      "endFrame": 7253,
+      "score": 0.80975
+    },
+    {
+      "id": "pwm-change",
+      "frame": 7427,
+      "endFrame": 7462,
+      "score": 0.5549999999999999
+    },
+    {
+      "id": "board-enable",
+      "frame": 8185,
+      "endFrame": 8252,
+      "score": 0.8844000000000001
+    },
+    {
+      "id": "board-moe",
+      "frame": 8476,
+      "endFrame": 8545,
+      "score": 0.8233333333333334
+    },
+    {
+      "id": "board-pin",
+      "frame": 8578,
+      "endFrame": 8609,
+      "score": 0.82225
+    },
+    {
+      "id": "board-low",
+      "frame": 8990,
+      "endFrame": 9043,
+      "score": 0.7825714285714286
+    },
+    {
+      "id": "board-conflict",
+      "frame": 9174,
+      "endFrame": 9243,
+      "score": 0.8513999999999999
+    },
+    {
+      "id": "transfer-arr",
+      "frame": 10072,
+      "endFrame": 10117,
+      "score": 0.5569999999999999
+    },
+    {
+      "id": "transfer-questions",
+      "frame": 10557,
+      "endFrame": 10607,
+      "score": 0.93125
+    },
+    {
+      "id": "transfer-pause",
+      "frame": 10734,
+      "endFrame": 10735,
+      "score": 0.8053636363636362
+    },
+    {
+      "id": "transfer-end",
+      "frame": 10976,
+      "endFrame": 10977,
+      "score": 0.8435
+    }
+  ],
+  "warnings": [],
+  "addedFrames": 0
+}

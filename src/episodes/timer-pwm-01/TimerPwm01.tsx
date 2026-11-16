@@ -45,7 +45,7 @@ const PwmIntro: React.FC<{frame: number; fps: number; appsStart: number; motorSt
 const Motivation: React.FC<{frame: number}> = ({frame}) => { const t = useTimerText(); return <>
  <div style={{display: 'flex', gap: 30, alignItems: 'stretch', marginTop: 75}}>
   <div style={{...panel, flex: 1.5}}><div style={{fontSize: 34, color: muted}}>{t("STM32F429 · Mikrocontroller")}</div><div style={{display: 'flex', gap: 30, marginTop: 38}}><Box title={t("Prozessorkern")}>Cortex-M4<br/><span style={{fontSize: 27, color: muted}}>{t("Programm")}</span></Box><Box title={t("MCU-Peripherie")}>TIM1<br/><span style={{fontSize: 27, color: muted}}>{t("Zeitbasis")}</span></Box></div></div>
-  <Arrow/><div style={{...panel, width: 460, textAlign: 'center'}}><div style={{fontSize: 32, color: muted}}>Motivation</div><div style={{fontSize: 125, color: frame % 120 < 48 ? '#ffe39a' : '#635942', marginTop: 20}}>●</div><div style={{fontSize: 35}}>{t("LED dimmen")}</div></div>
+  <Arrow/><div style={{...panel, width: 460, textAlign: 'center'}}><div style={{fontSize: 32, color: muted}}>{t("Motivation")}</div><div style={{fontSize: 125, color: frame % 120 < 48 ? '#ffe39a' : '#635942', marginTop: 20}}>●</div><div style={{fontSize: 35}}>{t("LED dimmen")}</div></div>
  </div><p style={{fontSize: 37, marginTop: 55}}>{t("Der Timer erzeugt wiederkehrende Zeitpunkte, während die CPU anderes ausführt.")}</p><p style={{fontSize: 29, color: muted}}>{t("Symbolische Darstellung · keine Messung")}</p>
 </>; };
 const Clock: React.FC<{frame: number; stage?: number}> = ({frame, stage}) => { const t = useTimerText(); return <>
@@ -95,7 +95,7 @@ const Transfer: React.FC<{frame: number; showArr?: boolean; showQuestions?: bool
  <div style={{display: 'flex', gap: 30, marginTop: 18}}>{[10,20].map(n => <div key={n} style={{flex: 1, opacity: n === 20 && !(showArr ?? frame >= 180) ? 0 : 1}}><div style={{fontSize: 25, color: muted}}>ARR = {n-1}: {n} {t("Zählschritte")}</div><div style={{display: 'flex', height: 36, marginTop: 9}}>{Array.from({length:n},(_,i)=><div key={i} style={{flex:1, background:i<4?'#5ce0bb':'#906a42', border:'1px solid #142f43'}} />)}</div></div>)}</div></div>
  <div style={{...panel, marginTop: 24, fontSize: 31, lineHeight: 1.6, opacity: (showQuestions ?? true) ? 1 : 0}}>{t("1. Wie lässt sich die PWM-Frequenz halbieren?")}<br/>{t("2. Warum leuchtet DOT bei internem HIGH nicht automatisch?")}</div>
  </>; };
-export const TimerPwm01: React.FC<IntroProps & {locale?: 'de' | 'en' | 'fr'}> = (props) => <TimerLocale.Provider value={props.locale ?? 'de'}><TimerPwmContent {...props}/></TimerLocale.Provider>;
+export const TimerPwm01: React.FC<IntroProps & {locale?: 'de' | 'en' | 'fr' | 'es'}> = (props) => <TimerLocale.Provider value={props.locale ?? 'de'}><TimerPwmContent {...props}/></TimerLocale.Provider>;
 const TimerPwmContent: React.FC<IntroProps> = ({clips, durationInFrames, cues = []}) => {
  const t = useTimerText();
  const frame = useCurrentFrame(); const {fps} = useVideoConfig();
@@ -106,7 +106,7 @@ const TimerPwmContent: React.FC<IntroProps> = ({clips, durationInFrames, cues = 
  const index = Math.max(0, starts.reduce((found, start, i) => frame >= start ? i : found, 0)); const local = frame - starts[index];
  return <AbsoluteFill style={{background: '#081a2a', color: '#f4f8fb', fontFamily: 'Arial, sans-serif', padding: '68px 100px'}}>
  {clips.flatMap(clip => (clip.parts ?? [{from: 0, trimBefore: 0, durationInFrames: clip.endFrame-clip.startFrame}]).map((part, i) => <Sequence key={`${clip.id}-${i}`} from={clip.startFrame+part.from} durationInFrames={part.durationInFrames} layout="none" name={`Sprecher ${clip.id} · ${i+1}`}><Audio src={staticFile(clip.src)} trimBefore={part.trimBefore}/></Sequence>))}
- <div style={{fontSize: 27, color: accent, fontWeight: 700, letterSpacing: 3}}>PES · TIMER & PWM <span style={{float: 'right', color: muted}}>0{index + 1} / 07</span></div>
+ <div style={{fontSize: 27, color: accent, fontWeight: 700, letterSpacing: 3}}>{t("PES · TIMER & PWM")} <span style={{float: 'right', color: muted}}>0{index + 1} / 07</span></div>
  <div style={{fontSize: 66, fontWeight: 700, marginTop: 30}}>{t(titles[index])}</div>
  {index === 0 && <PwmIntro frame={local} fps={fps} appsStart={aligned ? at('intro-apps') : 20*fps} motorStart={aligned ? at('intro-motor') : 36*fps} heatStart={aligned ? at('intro-heat') : 38*fps}/ >}{index === 1 && <Motivation frame={local}/ >}{index === 2 && <Clock frame={local} stage={aligned ? frame < at('clock-bus') ? 0 : frame < at('clock-tim') ? 1 : 2 : undefined}/ >}{index === 3 && <Prescaler frame={local} inputEdges={guidedEdges}/ >}{index === 4 && <Counter frame={local} guidedCnt={aligned ? guidedCounter(frame, cues) : undefined} nextPeriod={aligned && frame >= at('pwm-wrap')}/ >}{index === 5 && <Board frame={local} guidedStage={aligned ? frame < at('board-enable') ? 0 : frame < at('board-moe') ? 1 : 2 : undefined}/ >}{index === 6 && <Transfer frame={local} showArr={aligned ? frame >= at('transfer-arr') : undefined} showQuestions={aligned ? frame >= at('transfer-questions') : undefined}/>}
  <div style={{position: 'absolute', bottom: 56, left: 100, right: 100, height: 5, background: '#315369'}}><div style={{height: 5, background: accent, width: `${100 * frame / Math.max(1, durationInFrames - 1)}%`}}/></div>

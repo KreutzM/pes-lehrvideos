@@ -17,7 +17,7 @@ async function main() {
     else if (args[i] === '--language' && args[i + 1] && /^[a-z]{2}$/.test(args[i + 1])) language = args[++i];
     else if (args[i] === '--input' && args[i + 1] && !args[i + 1].startsWith('--')) input = args[++i];
     else if (args[i] === '--output' && args[i + 1] && !args[i + 1].startsWith('--')) output = resolve(args[++i]);
-    else throw new Error('Verwendung: npm run tts:sample -- [--input Datei] [--output Ordner] [--language de|en|fr] [--generate]');
+    else throw new Error('Verwendung: npm run tts:sample -- [--input Datei] [--output Ordner] [--language de|en|fr|es] [--generate]');
   }
   const inputData: unknown = JSON.parse(await readFile(input, 'utf8'));
   // Ältere Segmentlisten bleiben ausdrücklich nutzbar; sie erzeugen weiterhin je Segment Audio.

@@ -7,7 +7,7 @@ import type {AlignedWord, CueDefinition} from './alignment.ts';
 
 async function main() {
   const [manifestArg, episode, planArg, language = 'de'] = process.argv.slice(2);
-  if (!manifestArg || !episode || !planArg || !['de', 'en', 'fr'].includes(language)) throw new Error('Verwendung: npm run tts:align -- MANIFEST EPISODEN-ID SYNC-PLAN [de|en|fr]');
+  if (!manifestArg || !episode || !planArg || !['de', 'en', 'fr', 'es'].includes(language)) throw new Error('Verwendung: npm run tts:align -- MANIFEST EPISODEN-ID SYNC-PLAN [de|en|fr|es]');
   const manifestPath = resolve(manifestArg);
   const props = await prepareEpisode(manifestPath, episode, resolve('public'));
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));

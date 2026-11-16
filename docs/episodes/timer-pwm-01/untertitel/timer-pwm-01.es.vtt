@@ -1,0 +1,276 @@
+WEBVTT
+
+00:00:05.460 --> 00:00:09.621
+La modulación por ancho de pulso, o PWM,
+
+00:00:10.221 --> 00:00:16.243
+alterna entre un nivel alto y un nivel
+bajo. Aquí el período permanece constante.
+
+00:00:17.163 --> 00:00:21.345
+El ciclo de trabajo es la proporción
+del tiempo en nivel alto: por ejemplo,
+
+00:00:21.805 --> 00:00:27.847
+veinte, cincuenta u ochenta por ciento.
+Así se modifica la acción media sin un
+
+00:00:27.887 --> 00:00:32.868
+nivel analógico intermedio. Esta técnica
+se utiliza, entre otras aplicaciones,
+
+00:00:33.268 --> 00:00:38.450
+para regular una LED, controlar un motor
+de corriente continua o una calefacción.
+
+00:00:39.550 --> 00:00:43.551
+Para una carga resistiva
+ideal con nivel de encendido constante,
+
+00:00:44.071 --> 00:00:49.113
+la potencia media es proporcional
+al ciclo de trabajo. El ojo integra la
+
+00:00:49.153 --> 00:00:54.674
+luz en el tiempo, pero no genera potencia
+eléctrica. La inercia mecánica suaviza la
+
+00:00:54.734 --> 00:00:59.375
+velocidad del motor y la inercia térmica
+ralentiza la respuesta de la calefacción.
+
+00:01:00.296 --> 00:01:04.777
+En la práctica, estos efectos no son
+necesariamente lineales. Una frecuencia
+
+00:01:04.857 --> 00:01:09.718
+demasiado baja puede causar parpadeo
+o variaciones del par. ¿Cómo puede
+
+00:01:09.918 --> 00:01:14.780
+un microcontrolador generar esta señal sin
+que el procesador conmute continuamente?
+
+00:01:16.600 --> 00:01:18.622
+Un temporizador hardware puede
+
+00:01:18.682 --> 00:01:23.465
+proporcionar una base de tiempo regular
+y generar cambios de nivel repetidos
+
+00:01:23.925 --> 00:01:30.329
+mientras el procesador
+realiza otras tareas. En el STM32F429,
+
+00:01:31.010 --> 00:01:36.093
+los temporizadores son periféricos
+del microcontrolador. El Cortex-M4
+
+00:01:36.333 --> 00:01:41.557
+es el núcleo del procesador: son elementos
+distintos. Sigamos el recorrido desde
+
+00:01:41.577 --> 00:01:45.079
+el reloj de entrada del temporizador
+hasta la referencia PWM interna.
+
+00:01:47.893 --> 00:01:51.695
+El punto de partida
+es el reloj de entrada del temporizador.
+
+00:01:52.575 --> 00:01:55.896
+En el STM32 lo distribuye el árbol
+
+00:01:55.956 --> 00:02:00.999
+de reloj; depende, entre otras cosas,
+de la configuración del reloj del bus.
+
+00:02:02.299 --> 00:02:07.621
+TIM1 está conectado
+a APB2. En el ejemplo de configuración
+
+00:02:07.701 --> 00:02:12.943
+del manual de prácticas, SystemCoreClock
+vale ciento sesenta y ocho megahercios.
+
+00:02:13.844 --> 00:02:17.966
+Ese valor no es automáticamente
+el reloj de entrada del temporizador.
+
+00:02:19.086 --> 00:02:24.988
+Para determinarlo hay que comprobar la
+configuración real de RCC, el divisor APB2
+
+00:02:25.509 --> 00:02:31.131
+y TIMPRE. Para nuestro modelo de cálculo
+independiente, suponemos explícitamente
+
+00:02:31.411 --> 00:02:35.933
+un reloj del temporizador de un
+megahercio; no es el reloj real del curso.
+
+00:02:37.540 --> 00:02:42.002
+El preescalador genera el reloj del
+contador a partir del reloj de entrada.
+
+00:02:42.842 --> 00:02:48.944
+Cuando el registro PSC contiene nueve, el
+divisor interno recorre diez estados, de
+
+00:02:49.044 --> 00:02:54.406
+cero a nueve. Solo después de diez flancos
+del reloj de entrada del temporizador,
+
+00:02:54.766 --> 00:03:01.049
+CNT avanza un paso. El valor final
+almacenado es nueve: por tanto, el divisor
+
+00:03:01.089 --> 00:03:07.851
+es PSC más uno, es decir diez.
+Un megahercio se convierte así en cien
+
+00:03:07.911 --> 00:03:14.754
+kilohercios. El contador CNT se incrementa
+en cada ciclo de su reloj. El registro
+
+00:03:14.814 --> 00:03:20.856
+de autorrecarga ARR también contiene
+nueve. CNT recorre, por tanto, diez
+
+00:03:20.916 --> 00:03:27.598
+valores de cero a nueve y luego vuelve a
+cero. Diez pasos a cien kilohercios forman
+
+00:03:27.638 --> 00:03:32.240
+un período completo de cien microsegundos,
+equivalente a diez kilohercios.
+
+00:03:33.893 --> 00:03:36.474
+Añadamos ahora la comparación de salida.
+
+00:03:37.375 --> 00:03:43.637
+En nuestro ejemplo, el registro
+de captura y comparación CCR1 contiene
+
+00:03:43.677 --> 00:03:50.340
+el valor cuatro. En el modo
+PWM uno idealizado, la referencia interna
+
+00:03:50.360 --> 00:03:56.302
+está en nivel alto para los valores
+del contador cero, uno, dos y tres.
+
+00:03:57.262 --> 00:04:00.083
+A partir
+del valor cuatro está en nivel bajo.
+
+00:04:01.024 --> 00:04:06.766
+Después de volver a cero, la secuencia
+comienza de nuevo. Cuatro de diez pasos
+
+00:04:06.786 --> 00:04:12.888
+están en nivel alto: el ciclo de trabajo
+es del cuarenta por ciento. Cambiar
+
+00:04:12.908 --> 00:04:18.931
+CCR desplaza el límite entre los niveles
+alto y bajo. Cambiar el preescalador
+
+00:04:18.951 --> 00:04:24.333
+o ARR afecta, respectivamente,
+a la base de tiempo o al período.
+
+00:04:26.153 --> 00:04:31.855
+Hasta ahora hemos considerado una
+señal interna idealizada del temporizador.
+
+00:04:32.796 --> 00:04:37.997
+Para que aparezca en un pin real
+hace falta configuración adicional: debe
+
+00:04:38.058 --> 00:04:44.040
+habilitarse el canal correspondiente del
+temporizador, el GPIO debe usar la función
+
+00:04:44.100 --> 00:04:49.842
+alternativa correcta y, en TIM1, también
+debe habilitarse la salida principal.
+
+00:04:50.942 --> 00:04:56.464
+En la práctica PES, el segmento DOT de la
+pantalla se controla mediante el canal dos
+
+00:04:56.684 --> 00:05:03.447
+de TIM1 en
+el pin PE11; aquí se usa CCR2 y no CCR1.
+
+00:05:04.667 --> 00:05:08.369
+El segmento es activo
+en nivel bajo y también debe ser correcta
+
+00:05:08.409 --> 00:05:14.491
+la selección del dígito. En la placa
+Discovery, PE11 también está conectado a
+
+00:05:14.591 --> 00:05:20.033
+una línea de datos SDRAM: ambas funciones
+no pueden estar activas simultáneamente.
+
+00:05:21.780 --> 00:05:27.963
+El árbol de reloj proporciona el reloj del
+temporizador, el preescalador lo divide,
+
+00:05:28.963 --> 00:05:34.445
+ARR determina la duración de un ciclo
+del contador y el valor de comparación
+
+00:05:34.465 --> 00:05:39.727
+determina la proporción interna
+en nivel alto en el modo PWM elegido.
+
+00:05:40.748 --> 00:05:44.209
+Cambiar ARR no modifica automáticamente
+
+00:05:44.269 --> 00:05:49.251
+el valor almacenado en CCR; por eso
+también puede cambiar el ciclo de trabajo.
+
+00:05:50.172 --> 00:05:54.073
+La señal visible en la placa
+depende además de las habilitaciones, las
+
+00:05:54.653 --> 00:06:00.836
+polaridades y el cableado. Para terminar,
+dos preguntas: ¿qué registros modificarías
+
+00:06:00.916 --> 00:06:06.398
+para reducir a la mitad la frecuencia
+PWM? ¿Y por qué una señal interna activa
+
+00:06:06.418 --> 00:06:10.880
+en nivel alto no significa automáticamente
+que el segmento DOT se encienda?
+
+00:06:12.533 --> 00:06:15.976
+Este vídeo educativo
+se ha realizado en el marco del proyecto
+
+00:06:16.296 --> 00:06:22.180
+IncluLearn.ai de la Technische Hochschule
+Mittelhessen. El proyecto lo llevan a cabo
+
+00:06:22.200 --> 00:06:26.783
+ITI y BliZ, el centro para estudiantes
+ciegos y con discapacidad visual.
+
+00:06:27.544 --> 00:06:31.727
+El socio práctico asociado
+es Carl-Strehl-Schule-Marburg, blista.
+
+00:06:32.828 --> 00:06:35.389
+Cuenta con
+el apoyo del Fondo Europeo de Desarrollo
+
+00:06:35.469 --> 00:06:40.273
+Regional y del estado federado de
+Hesse. Cofinanciado por la Unión Europea.

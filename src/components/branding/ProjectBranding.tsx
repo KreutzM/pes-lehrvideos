@@ -14,7 +14,7 @@ export const FundingLogo: React.FC<{locale: Locale}> = ({locale}) => {
   return <div style={{padding: 24, width: logoSizes.euWidth+48, boxSizing: 'border-box'}}>
     <div style={{position: 'relative', width: logoSizes.euWidth, height: logoSizes.euWidth * euLogos[locale].height / euLogos[locale].width}}>
       <div aria-hidden="true" style={{position: 'absolute', left: frame.left, top: frame.top, width: frame.width, height: frame.height, background: '#fff'}}/>
-      <Img alt={locale === 'de' ? 'Kofinanziert von der Europäischen Union' : locale === 'en' ? 'Co-funded by the European Union' : 'Cofinancé par l’Union européenne'} src={staticFile(`assets/branding/${euLogos[locale].src}`)} style={{position: 'relative', display: 'block', width: logoSizes.euWidth, height: logoSizes.euWidth * euLogos[locale].height / euLogos[locale].width}}/>
+      <Img alt={locale === 'de' ? 'Kofinanziert von der Europäischen Union' : locale === 'en' ? 'Co-funded by the European Union' : locale === 'fr' ? 'Cofinancé par l’Union européenne' : 'Cofinanciado por la Unión Europea'} src={staticFile(`assets/branding/${euLogos[locale].src}`)} style={{position: 'relative', display: 'block', width: logoSizes.euWidth, height: logoSizes.euWidth * euLogos[locale].height / euLogos[locale].width}}/>
     </div>
   </div>;
 };

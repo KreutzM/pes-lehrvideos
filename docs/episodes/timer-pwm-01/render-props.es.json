@@ -1,0 +1,327 @@
+{
+  "clips": [
+    {
+      "id": "pwm-einfuehrung",
+      "text": "La modulación por ancho de pulso, o PWM, alterna entre un nivel alto y un nivel bajo. Aquí el período permanece constante. El ciclo de trabajo es la proporción del tiempo en nivel alto: por ejemplo, veinte, cincuenta u ochenta por ciento. Así se modifica la acción media sin un nivel analógico intermedio. Esta técnica se utiliza, entre otras aplicaciones, para regular una LED, controlar un motor de corriente continua o una calefacción. Para una carga resistiva ideal con nivel de encendido constante, la potencia media es proporcional al ciclo de trabajo. El ojo integra la luz en el tiempo, pero no genera potencia eléctrica. La inercia mecánica suaviza la velocidad del motor y la inercia térmica ralentiza la respuesta de la calefacción. En la práctica, estos efectos no son necesariamente lineales. Una frecuencia demasiado baja puede causar parpadeo o variaciones del par. ¿Cómo puede un microcontrolador generar esta señal sin que el procesador conmute continuamente?",
+      "src": "assets/audio/timer-pwm-01-es/pwm-einfuehrung.wav",
+      "startFrame": 0,
+      "endFrame": 2106,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 2106
+        }
+      ]
+    },
+    {
+      "id": "motivation",
+      "text": "Un temporizador hardware puede proporcionar una base de tiempo regular y generar cambios de nivel repetidos mientras el procesador realiza otras tareas. En el STM32F429, los temporizadores son periféricos del microcontrolador. El Cortex-M4 es el núcleo del procesador: son elementos distintos. Sigamos el recorrido desde el reloj de entrada del temporizador hasta la referencia PWM interna.",
+      "src": "assets/audio/timer-pwm-01-es/motivation.wav",
+      "startFrame": 2136,
+      "endFrame": 3043,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 907
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "text": "El punto de partida es el reloj de entrada del temporizador. En el STM32 lo distribuye el árbol de reloj; depende, entre otras cosas, de la configuración del reloj del bus. TIM1 está conectado a APB2. En el ejemplo de configuración del manual de prácticas, SystemCoreClock vale ciento sesenta y ocho megahercios. Ese valor no es automáticamente el reloj de entrada del temporizador. Para determinarlo hay que comprobar la configuración real de RCC, el divisor APB2 y TIMPRE. Para nuestro modelo de cálculo independiente, suponemos explícitamente un reloj del temporizador de un megahercio; no es el reloj real del curso.",
+      "src": "assets/audio/timer-pwm-01-es/clock.wav",
+      "startFrame": 3073,
+      "endFrame": 4536,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1463
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "text": "El preescalador genera el reloj del contador a partir del reloj de entrada. Cuando el registro PSC contiene nueve, el divisor interno recorre diez estados, de cero a nueve. Solo después de diez flancos del reloj de entrada del temporizador, CNT avanza un paso. El valor final almacenado es nueve: por tanto, el divisor es PSC más uno, es decir diez. Un megahercio se convierte así en cien kilohercios. El contador CNT se incrementa en cada ciclo de su reloj. El registro de autorrecarga ARR también contiene nueve. CNT recorre, por tanto, diez valores de cero a nueve y luego vuelve a cero. Diez pasos a cien kilohercios forman un período completo de cien microsegundos, equivalente a diez kilohercios.",
+      "src": "assets/audio/timer-pwm-01-es/counter.wav",
+      "startFrame": 4566,
+      "endFrame": 6226,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1660
+        }
+      ]
+    },
+    {
+      "id": "pwm",
+      "text": "Añadamos ahora la comparación de salida. En nuestro ejemplo, el registro de captura y comparación CCR1 contiene el valor cuatro. En el modo PWM uno idealizado, la referencia interna está en nivel alto para los valores del contador cero, uno, dos y tres. A partir del valor cuatro está en nivel bajo. Después de volver a cero, la secuencia comienza de nuevo. Cuatro de diez pasos están en nivel alto: el ciclo de trabajo es del cuarenta por ciento. Cambiar CCR desplaza el límite entre los niveles alto y bajo. Cambiar el preescalador o ARR afecta, respectivamente, a la base de tiempo o al período.",
+      "src": "assets/audio/timer-pwm-01-es/pwm.wav",
+      "startFrame": 6256,
+      "endFrame": 7792,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1536
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "text": "Hasta ahora hemos considerado una señal interna idealizada del temporizador. Para que aparezca en un pin real hace falta configuración adicional: debe habilitarse el canal correspondiente del temporizador, el GPIO debe usar la función alternativa correcta y, en TIM1, también debe habilitarse la salida principal. En la práctica PES, el segmento DOT de la pantalla se controla mediante el canal dos de TIM1 en el pin PE11; aquí se usa CCR2 y no CCR1. El segmento es activo en nivel bajo y también debe ser correcta la selección del dígito. En la placa Discovery, PE11 también está conectado a una línea de datos SDRAM: ambas funciones no pueden estar activas simultáneamente.",
+      "src": "assets/audio/timer-pwm-01-es/board.wav",
+      "startFrame": 7822,
+      "endFrame": 9462,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1640
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "text": "El árbol de reloj proporciona el reloj del temporizador, el preescalador lo divide, ARR determina la duración de un ciclo del contador y el valor de comparación determina la proporción interna en nivel alto en el modo PWM elegido. Cambiar ARR no modifica automáticamente el valor almacenado en CCR; por eso también puede cambiar el ciclo de trabajo. La señal visible en la placa depende además de las habilitaciones, las polaridades y el cableado. Para terminar, dos preguntas: ¿qué registros modificarías para reducir a la mitad la frecuencia PWM? ¿Y por qué una señal interna activa en nivel alto no significa automáticamente que el segmento DOT se encienda?",
+      "src": "assets/audio/timer-pwm-01-es/transfer.wav",
+      "startFrame": 9492,
+      "endFrame": 10984,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1492
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pwm-einfuehrung-scene",
+      "passageId": "pwm-einfuehrung",
+      "text": "La modulación por ancho de pulso, o PWM, alterna entre un nivel alto y un nivel bajo. Aquí el período permanece constante. El ciclo de trabajo es la proporción del tiempo en nivel alto: por ejemplo, veinte, cincuenta u ochenta por ciento. Así se modifica la acción media sin un nivel analógico intermedio. Esta técnica se utiliza, entre otras aplicaciones, para regular una LED, controlar un motor de corriente continua o una calefacción. Para una carga resistiva ideal con nivel de encendido constante, la potencia media es proporcional al ciclo de trabajo. El ojo integra la luz en el tiempo, pero no genera potencia eléctrica. La inercia mecánica suaviza la velocidad del motor y la inercia térmica ralentiza la respuesta de la calefacción. En la práctica, estos efectos no son necesariamente lineales. Una frecuencia demasiado baja puede causar parpadeo o variaciones del par. ¿Cómo puede un microcontrolador generar esta señal sin que el procesador conmute continuamente?"
+    },
+    {
+      "id": "motivation-scene",
+      "passageId": "motivation",
+      "text": "Un temporizador hardware puede proporcionar una base de tiempo regular y generar cambios de nivel repetidos mientras el procesador realiza otras tareas. En el STM32F429, los temporizadores son periféricos del microcontrolador. El Cortex-M4 es el núcleo del procesador: son elementos distintos. Sigamos el recorrido desde el reloj de entrada del temporizador hasta la referencia PWM interna."
+    },
+    {
+      "id": "clock-scene",
+      "passageId": "clock",
+      "text": "El punto de partida es el reloj de entrada del temporizador. En el STM32 lo distribuye el árbol de reloj; depende, entre otras cosas, de la configuración del reloj del bus. TIM1 está conectado a APB2. En el ejemplo de configuración del manual de prácticas, SystemCoreClock vale ciento sesenta y ocho megahercios. Ese valor no es automáticamente el reloj de entrada del temporizador. Para determinarlo hay que comprobar la configuración real de RCC, el divisor APB2 y TIMPRE. Para nuestro modelo de cálculo independiente, suponemos explícitamente un reloj del temporizador de un megahercio; no es el reloj real del curso."
+    },
+    {
+      "id": "counter-scene",
+      "passageId": "counter",
+      "text": "El preescalador genera el reloj del contador a partir del reloj de entrada. Cuando el registro PSC contiene nueve, el divisor interno recorre diez estados, de cero a nueve. Solo después de diez flancos del reloj de entrada del temporizador, CNT avanza un paso. El valor final almacenado es nueve: por tanto, el divisor es PSC más uno, es decir diez. Un megahercio se convierte así en cien kilohercios. El contador CNT se incrementa en cada ciclo de su reloj. El registro de autorrecarga ARR también contiene nueve. CNT recorre, por tanto, diez valores de cero a nueve y luego vuelve a cero. Diez pasos a cien kilohercios forman un período completo de cien microsegundos, equivalente a diez kilohercios."
+    },
+    {
+      "id": "pwm-scene",
+      "passageId": "pwm",
+      "text": "Añadamos ahora la comparación de salida. En nuestro ejemplo, el registro de captura y comparación CCR1 contiene el valor cuatro. En el modo PWM uno idealizado, la referencia interna está en nivel alto para los valores del contador cero, uno, dos y tres. A partir del valor cuatro está en nivel bajo. Después de volver a cero, la secuencia comienza de nuevo. Cuatro de diez pasos están en nivel alto: el ciclo de trabajo es del cuarenta por ciento. Cambiar CCR desplaza el límite entre los niveles alto y bajo. Cambiar el preescalador o ARR afecta, respectivamente, a la base de tiempo o al período."
+    },
+    {
+      "id": "board-scene",
+      "passageId": "board",
+      "text": "Hasta ahora hemos considerado una señal interna idealizada del temporizador. Para que aparezca en un pin real hace falta configuración adicional: debe habilitarse el canal correspondiente del temporizador, el GPIO debe usar la función alternativa correcta y, en TIM1, también debe habilitarse la salida principal. En la práctica PES, el segmento DOT de la pantalla se controla mediante el canal dos de TIM1 en el pin PE11; aquí se usa CCR2 y no CCR1. El segmento es activo en nivel bajo y también debe ser correcta la selección del dígito. En la placa Discovery, PE11 también está conectado a una línea de datos SDRAM: ambas funciones no pueden estar activas simultáneamente."
+    },
+    {
+      "id": "transfer-scene",
+      "passageId": "transfer",
+      "text": "El árbol de reloj proporciona el reloj del temporizador, el preescalador lo divide, ARR determina la duración de un ciclo del contador y el valor de comparación determina la proporción interna en nivel alto en el modo PWM elegido. Cambiar ARR no modifica automáticamente el valor almacenado en CCR; por eso también puede cambiar el ciclo de trabajo. La señal visible en la placa depende además de las habilitaciones, las polaridades y el cableado. Para terminar, dos preguntas: ¿qué registros modificarías para reducir a la mitad la frecuencia PWM? ¿Y por qué una señal interna activa en nivel alto no significa automáticamente que el segmento DOT se encienda?"
+    }
+  ],
+  "fps": 30,
+  "durationInFrames": 11014,
+  "cues": [
+    {
+      "id": "intro-duty",
+      "frame": 365,
+      "endFrame": 394,
+      "score": 0.9420000000000001
+    },
+    {
+      "id": "intro-apps",
+      "frame": 762,
+      "endFrame": 794,
+      "score": 0.869
+    },
+    {
+      "id": "intro-motor",
+      "frame": 1440,
+      "endFrame": 1470,
+      "score": 0.9246666666666666
+    },
+    {
+      "id": "intro-heat",
+      "frame": 1535,
+      "endFrame": 1562,
+      "score": 0.9076666666666666
+    },
+    {
+      "id": "clock-bus",
+      "frame": 3455,
+      "endFrame": 3480,
+      "score": 0.8983333333333333
+    },
+    {
+      "id": "clock-tim",
+      "frame": 3519,
+      "endFrame": 3565,
+      "score": 0.8769999999999999
+    },
+    {
+      "id": "clock-model",
+      "frame": 4273,
+      "endFrame": 4329,
+      "score": 0.7876666666666666
+    },
+    {
+      "id": "psc-nine",
+      "frame": 4884,
+      "endFrame": 4948,
+      "score": 0.8449999999999999
+    },
+    {
+      "id": "psc-step",
+      "frame": 4977,
+      "endFrame": 5026,
+      "score": 0.8156000000000001
+    },
+    {
+      "id": "psc-rate",
+      "frame": 5414,
+      "endFrame": 5456,
+      "score": 0.86925
+    },
+    {
+      "id": "cnt-cycle",
+      "frame": 5819,
+      "endFrame": 5888,
+      "score": 0.9203333333333333
+    },
+    {
+      "id": "cnt-wrap",
+      "frame": 5944,
+      "endFrame": 5977,
+      "score": 0.9099999999999999
+    },
+    {
+      "id": "pwm-compare",
+      "frame": 6545,
+      "endFrame": 6590,
+      "score": 0.86075
+    },
+    {
+      "id": "pwm-zero",
+      "frame": 6830,
+      "endFrame": 6866,
+      "score": 0.919
+    },
+    {
+      "id": "pwm-one",
+      "frame": 6884,
+      "endFrame": 6939,
+      "score": 0.93375
+    },
+    {
+      "id": "pwm-two",
+      "frame": 6908,
+      "endFrame": 6939,
+      "score": 0.9183333333333333
+    },
+    {
+      "id": "pwm-three",
+      "frame": 6932,
+      "endFrame": 6982,
+      "score": 0.9103333333333333
+    },
+    {
+      "id": "pwm-low",
+      "frame": 6968,
+      "endFrame": 7007,
+      "score": 0.884
+    },
+    {
+      "id": "pwm-wrap",
+      "frame": 7081,
+      "endFrame": 7117,
+      "score": 0.7318
+    },
+    {
+      "id": "pwm-duty",
+      "frame": 7218,
+      "endFrame": 7253,
+      "score": 0.80975
+    },
+    {
+      "id": "pwm-change",
+      "frame": 7427,
+      "endFrame": 7462,
+      "score": 0.5549999999999999
+    },
+    {
+      "id": "board-enable",
+      "frame": 8185,
+      "endFrame": 8252,
+      "score": 0.8844000000000001
+    },
+    {
+      "id": "board-moe",
+      "frame": 8476,
+      "endFrame": 8545,
+      "score": 0.8233333333333334
+    },
+    {
+      "id": "board-pin",
+      "frame": 8578,
+      "endFrame": 8609,
+      "score": 0.82225
+    },
+    {
+      "id": "board-low",
+      "frame": 8990,
+      "endFrame": 9043,
+      "score": 0.7825714285714286
+    },
+    {
+      "id": "board-conflict",
+      "frame": 9174,
+      "endFrame": 9243,
+      "score": 0.8513999999999999
+    },
+    {
+      "id": "transfer-arr",
+      "frame": 10072,
+      "endFrame": 10117,
+      "score": 0.5569999999999999
+    },
+    {
+      "id": "transfer-questions",
+      "frame": 10557,
+      "endFrame": 10607,
+      "score": 0.93125
+    },
+    {
+      "id": "transfer-pause",
+      "frame": 10734,
+      "endFrame": 10735,
+      "score": 0.8053636363636362
+    },
+    {
+      "id": "transfer-end",
+      "frame": 10976,
+      "endFrame": 10977,
+      "score": 0.8435
+    }
+  ],
+  "locale": "es",
+  "introSeconds": 5,
+  "outroSeconds": 38,
+  "narrationSrc": "assets/audio/timer-pwm-01-es/foerderhinweis.wav"
+}
