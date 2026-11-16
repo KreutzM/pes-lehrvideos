@@ -7,7 +7,7 @@ Technische Hochschule Mittelhessen (THM)
 Mise en œuvre : Institut für Technik und Informatik (ITI) et
 BliZ – Centre pour les étudiants aveugles et malvoyants
 
-Partenaire de terrain associé : blista
+Partenaire de terrain associé : Carl-Strehl-Schule-Marburg (blista)
 
 Soutenu par le Fonds européen de développement régional
 (FEDER) et le Land de Hesse.

@@ -62,7 +62,7 @@ test('Editoriale Überblendungen folgen denselben Kapitelstarts wie die Fachfolg
  assert.deepEqual(timerPwmSceneCuts(clips,30,[{id:'pwm-wrap',frame:450}]),[101,202,303,404,505,606]);
 });
 test('Neue Untertitel passen zur gemessenen Retake-Timeline; alte Spuren bleiben separat',()=>{
- const root='docs/branding/untertitel/retake-20261116-hellgrau';
+ for(const root of ['docs/branding/untertitel/retake-20261116-hellgrau','docs/branding/untertitel/partnername-20261116']) {
  const timeline=JSON.parse(readFileSync(`${root}/timeline.json`,'utf8')) as {fps:number;durationInFrames:number;outroStart:number;narrationSeconds:number};
  assert.ok(timeline.narrationSeconds>0);
  for(const name of ['timer-pwm-01.de','branding.de','branding.en','branding.fr']) {
@@ -70,5 +70,6 @@ test('Neue Untertitel passen zur gemessenen Retake-Timeline; alte Spuren bleiben
   assert.ok(captions.length>0);
   captions.forEach((c,i)=>{assert.ok(c.text.trim());assert.ok(c.startMs>=5000 && c.endMs>c.startMs && c.endMs<=timeline.durationInFrames/timeline.fps*1000);if(i)assert.ok(c.startMs>=captions[i-1].endMs);});
   if(name.startsWith('branding'))assert.ok(captions[0].startMs>=timeline.outroStart/timeline.fps*1000);
+ }
  }
 });

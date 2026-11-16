@@ -1,0 +1,7 @@
+{
+  "id": "foerderhinweis",
+  "model": "google/gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "durationSeconds": 25.52,
+  "audioHash": "cac6129da665a2e6469c2807218f00c7b563aa4b7464780cbc80acc1f71edc12"
+}

@@ -17,7 +17,7 @@ export const VideoOutro: React.FC<{locale: Locale; narrationSrc?: string}> = ({l
     <div style={{fontSize: 34, lineHeight: 1.4, marginTop: 18}}>{text.project}</div>
     <div style={{fontSize: 32, color: theme.muted, lineHeight: 1.4, marginTop: 28}}>{text.institution}</div>
     <Interactive.Div name="Projektrollen" style={{fontSize: 32, lineHeight: 1.5, marginTop: 28}}>{text.delivery.replace('\n', ' ')}</Interactive.Div>
-    <div style={{fontSize: 32, lineHeight: 1.5, marginTop: 22, color: theme.muted}}>{text.partner}</div>
+    <div style={{fontSize: 32, lineHeight: 1.5, marginTop: 22, color: theme.muted, whiteSpace: 'pre-line'}}>{text.partner}</div>
    </div>
    <div>
     <FundingLogo locale={locale}/>

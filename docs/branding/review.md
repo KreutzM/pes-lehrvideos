@@ -1,3 +1,9 @@
+# Aktueller Stand: ausgeschriebener Partnername und neuer Förderton
+
+Neueste Fassung: `out/timer-pwm-01-partnername-de.mp4`. Auf Nutzerwunsch steht und spricht der Abspann jetzt „Carl-Strehl-Schule-Marburg (blista)“. Die Rolle bleibt assoziierter Praxispartner. Die neue zusammenhängende Charon-Aufnahme dauert 25,52 Sekunden; die Förderfolie bleibt 38 Sekunden sichtbar. Alle sieben Fachaufnahmen und ihre Cues bleiben erhalten.
+
+Aktuelles Protokoll: [Partnername und TTS](partnername-20261116.md). Aktuelle DE/EN/FR-Screenshots sind unter den bestehenden Screenshot-Links abgelegt. Die nachfolgende ausführliche Prüfung dokumentiert die vorherige Hellgrau-Fassung.
+
 # Abnahmeprotokoll – Hellgraues Logo und zwei neue Sprachaufnahmen, 16.11.2026
 
 Referenz: `Stm32TimerPwm01Branded`, Props `out/branding-review/props.de.json`, vollständiger Export `out/timer-pwm-01-hellgrau-retake-de.mp4`. Keine Veröffentlichung; Draft-PR.

@@ -4,7 +4,7 @@ Dieses Lehrvideo entstand im Rahmen des Projekts **InkluLearn.AI – KI-gestütz
 
 Das Projekt wird aus Mitteln des **Europäischen Fonds für regionale Entwicklung (EFRE)** und des **Landes Hessen** gefördert.
 
-Assoziierter Praxispartner: **blista**.
+Assoziierter Praxispartner: **Carl-Strehl-Schule-Marburg (blista)**.
 
 Kofinanziert von der Europäischen Union.
 
