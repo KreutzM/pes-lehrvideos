@@ -21,6 +21,7 @@ async function main() {
   if (closing.foerderhinweis.identity.audioHash !== manifest.passages[0].audioHash || closing.foerderhinweis.identity.text !== manifest.passages[0].text) throw new Error('Förderwortzeiten passen nicht zum Manifest');
   const publicDir = resolve(process.env.PES_PUBLIC_DIR ?? 'public');
   const audio = await prepareEpisode(resolve(manifestPath), 'branding-fr', publicDir);
+  if (audio.fps !== episode.fps) throw new Error('Bildraten von Episode und Förderton stimmen nicht überein');
   const outroSeconds = Math.max(38, Math.ceil(audio.durationInFrames / audio.fps + 8));
   const timing = brandingTiming(episode.durationInFrames, episode.fps, 5, outroSeconds);
   const captions: Caption[] = [];
@@ -31,10 +32,14 @@ async function main() {
     const file = resolve(root, clip.src);
     if (!file.startsWith(root) || sha256(await readFile(file)) !== words[clip.id].identity.audioHash || clip.text !== words[clip.id].identity.text) throw new Error(`Wortzeiten passen nicht zur Aufnahme: ${clip.id}`);
     assertCaptionTranscript(words[clip.id].words, clip.text);
-    captions.push(...captionsFromWords(words[clip.id].words, (timing.introFrames + clip.startFrame) / episode.fps * 1000));
+    const clipCaptions = captionsFromWords(words[clip.id].words, (timing.introFrames + clip.startFrame) / episode.fps * 1000);
+    if (clipCaptions[clipCaptions.length - 1].endMs > (timing.introFrames + clip.endFrame + 1) / episode.fps * 1000 || clip.endFrame > episode.durationInFrames) throw new Error(`Wortzeiten außerhalb der Passage: ${clip.id}`);
+    captions.push(...clipCaptions);
   }
   assertCaptionTranscript(closing.foerderhinweis.words, manifest.passages[0].text);
-  captions.push(...captionsFromWords(closing.foerderhinweis.words, timing.outroStart / episode.fps * 1000));
+  const closingCaptions = captionsFromWords(closing.foerderhinweis.words, timing.outroStart / episode.fps * 1000);
+  if (closingCaptions[closingCaptions.length - 1].endMs > (timing.outroStart + audio.clips[0].endFrame + 1) / episode.fps * 1000) throw new Error('Wortzeiten außerhalb des Fördertons');
+  captions.push(...closingCaptions);
   const output = resolve(outputArg);
   await mkdir(output, {recursive: true});
   const props = {...episode, locale: 'fr', introSeconds: 5, outroSeconds, narrationSrc: audio.clips[0].src};

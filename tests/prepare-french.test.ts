@@ -29,6 +29,10 @@ test('FR-Vorbereitung verbindet geprüfte Aufnahmen mit gemessenen Untertiteln',
   const captions = JSON.parse(await readFile(join(dir, 'output/timer-pwm-01.fr.json'), 'utf8'));
   assert.equal(captions[0].startMs, 5100); assert.equal(captions[1].startMs, 7100);
   assert.match(await readFile(join(dir, 'output/timer-pwm-01.fr.srt'), 'utf8'), /Bonjour\./);
+  const longWords = {...entry, words: [{word: 'Bonjour.', start: 0.1, end: 3}]};
+  await writeFile(join(dir, 'words.json'), JSON.stringify({x: longWords}));
+  assert.notEqual(run().status, 0);
+  await writeFile(join(dir, 'words.json'), JSON.stringify(files['words.json']));
   files['closing.json'].foerderhinweis.identity.language = 'en';
   await writeFile(join(dir, 'closing.json'), JSON.stringify(files['closing.json']));
   assert.notEqual(run().status, 0);
