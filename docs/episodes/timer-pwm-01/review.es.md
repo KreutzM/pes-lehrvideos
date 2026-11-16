@@ -16,6 +16,10 @@ Wörter mit Score unter 0,35: Einführung `La`, `y`, `en`, `por`, `y`, `o`; Moti
 
 Untertitel basieren auf den echten spanischen Wortzeiten einschließlich Intro- und Abspann-Offset. 70 Cues, maximal zwei Zeilen mit je 42 Zeichen, keine Standzeit unter 0,8 s und keine Lesegeschwindigkeit über 20 Zeichen/s. Der Algorithmus erfindet keine Wortzeiten; trotzdem sind Wortgrenzen und Lesbarkeit menschlich zu prüfen.
 
+## Zusätzlicher automatischer Sprachvergleich
+
+Ein unabhängiger lokaler ASR-Durchlauf mit `faster-whisper-small` (CPU, Spanisch, ohne vorgegebenes Transkript) erfasste die Kurzprobe und alle acht WAVs. Die wesentlichen spanischen Sätze und Rechenwerte wurden weitgehend wiedererkannt. Die Erkennung schrieb unter anderem TIM1 als „Team 1“, TIMPRE als „Team Pre“, ITI als „E.T.“, BliZ als „Blitz“ und Hesse als „G.C.“. Dies können Erkennungsfehler oder Ausspracheprobleme sein; die tatsächlichen Stellen sind bei der menschlichen Hörabnahme besonders zu kontrollieren. Automatische Spracherkennung ist kein Ersatz für die geforderte Hörprobe und belegt keine vollständige inhaltliche oder phonetische Korrektheit.
+
 ## Visuelle Kontrolle
 
 Gerenderte Bilder mit spanischen Props betrachtet: 100, 600, 920, 1100, 1600, 1900, 2600, 3900, 5126–5127, 5200, 6000, 6980, 7034, 7058, 7082, 7117–7118, 7230–7231, 8800, 9400, 10400, 10800 und 11800. Sie zeigen Intro, alle sieben Abschnitte, 20/50/80 %, Zehntflanke, 3→4, 9→0, PE11/DOT und Förderabspann. Der Zähler und die HIGH-/LOW-Zustände stimmen in den geprüften Übergängen überein. Eine zunächst deutsche Beschriftung und ein langer Achsentext wurden korrigiert und erneut betrachtet. Diese Auswahl ersetzt keine vollständige Sichtabnahme.
