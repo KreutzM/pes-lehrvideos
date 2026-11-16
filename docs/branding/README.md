@@ -1,0 +1,55 @@
+# Wiederverwendbares PES-Branding – Issue #9
+
+`Stm32TimerPwm01` und dessen Modelle, Cues, Originalaufnahmen und Props bleiben unverändert. `Stm32TimerPwm01Branded` kapselt die gesamte Fachfolge in einer Sequence: fünf Sekunden Intro, vollständiger Originalinhalt, 38 Sekunden Förderfolie. `durationInFrames` bezeichnet weiterhin ausschließlich die Fachfolge; `calculateMetadata` addiert die Branding-Dauer. Der Abspann enthält genau drei Original-Logos; ITI/BliZ sind durchführende THM-Einrichtungen, blista ist assoziierter Praxispartner.
+
+`locale: de | en | fr`, `introSeconds`, `outroSeconds`, optionale Titel und `narrationSrc` sind Props. `VideoIntro`, `VideoOutro` und `ProjectBranding` sind wiederverwendbar. Die Standard-Composition ist eine stumme Vorschau. Für die vollständige Fassung müssen die vorbereiteten Props geladen werden. Fremdsprachige Props lokalisieren nur das Branding; die Fachfolge bleibt deutsch. EN/FR-Prüfprops enthalten bewusst keinen deutschen Förderton.
+
+## Lokale Reproduktion
+
+Die bestehenden ignorierten Charon-Dateien und alignierten Props werden vorausgesetzt. Keine neue Synthese der Fachfolge ausführen. Audio und MP4 bleiben unversioniert.
+
+```bash
+# Bereits erzeugter Förderhinweis: out/branding-tts/manifest.json und WAV.
+# Nur bei bewusst gewünschter neuer kostenpflichtiger Generierung:
+node --env-file=.env --experimental-strip-types src/audio/sample.ts --input docs/branding/sprecher.de.json --output out/branding-tts --generate
+out/whisperx-venv/bin/python scripts/align-audio.py out/branding-tts/manifest.json out/branding-tts/words.json
+node --experimental-strip-types src/audio/prepare-branding.ts
+npx remotion render Stm32TimerPwm01Branded out/timer-pwm-01-branded-de.mp4 --props=out/branding-review/props.de.json --codec=h264 --audio-codec=aac --is-production=false
+npx remotion studio --props=out/branding-review/props.de.json
+```
+
+Der Adapter kopiert den hashgeprüften Förderton nach `public/tts-generated/branding-de/`, berechnet die Länge aus WAV-Metadaten und lässt mindestens acht Sekunden Nachlesezeit. Er überschreibt keine ursprünglichen Untertitel oder Alignment-Dateien. Untertitelzeiten stammen aus WhisperX-Wortzeiten, niemals aus proportional aufgeteilten Gesamtdauern. Zusammengeschnittene Fachpassagen werden für den Untertitelexport ausdrücklich abgewiesen, bis deren Schnitte umgesetzt sind.
+
+## Barrierefreiheit und Sprachen
+
+- Statische, kontrastreiche Folien ohne Blinken, Logoanimation oder Musik. Fließtext 32–38 px, Titel 82 px. Originalbilder werden proportional und vollständig dargestellt.
+- Deutscher Förderhinweis: ein zusammenhängender Charon-Take, gemessen 27 Sekunden, keine Änderungen an den bisherigen Charon-Takes.
+- `untertitel/timer-pwm-01.de.{json,srt,vtt}`: vollständige neue DE-Spur einschließlich Förderton mit fünf Sekunden Intro-Offset; bestehende DE-Spuren bleiben erhalten. JSON entspricht der Caption-Datenstruktur.
+- `untertitel/branding.{de,en,fr}.{json,srt,vtt}`: nur Förderteil, absolute Zeiten in der deutschen Referenzfassung. EN/FR sind übersetzte Untertitel des **deutschen** Fördertons, keine fremdsprachigen Tonaufnahmen. Diese Spuren niemals als vollständige EN/FR-Episodenuntertitel deklarieren. Bei EN/FR-Synthese neu alignieren.
+- Transkripte: `transkript.de.md` enthält den vollständigen deutschen Sprechertext; `transkript.en.md` und `transkript.fr.md` enthalten den Brandingteil. Die visuellen Beschreibungen ergänzen die Textalternative. Vollständige Übersetzung der Fachfolge ist ein Folgeauftrag, keine behauptete vorhandene Leistung.
+- SRT/VTT extern mit tatsächlicher Sprachkennzeichnung anbieten (`srclang=de/en/fr` im Player). Keine eingebrannten Untertitel über die Logos legen. Automatische Wortzeiten, Lesegeschwindigkeit und Übersetzungen benötigen redaktionelle Abnahme; keine zertifizierte Barrierefreiheit behauptet.
+
+## Quellen, Größen und offene Freigaben
+
+Verbindliche Projektspezifikation: [Issue #9](https://github.com/KreutzM/pes-lehrvideos/issues/9) und [Asset-Dokumentation](../../public/assets/branding/README.md). Vollständiger separater Projekt-Kommunikationsleitfaden und Zuwendungsbescheid liegen im Repository nicht vor; Sonderauflagen müssen vor Publikation durch den Projektverantwortlichen abgeglichen werden.
+
+Öffentliche Primärquellen, geprüft am 16.11.2026: [Hessen Öffentlichkeitsarbeit](https://wirtschaft.hessen.de/wirtschaft/efre-europaeischer-strukturfonds/foerderung-2021-2027/oeffentlichkeitsarbeit), [Hessen-Leitfaden, Stand 22.10.2025](https://wirtschaft.hessen.de/sites/wirtschaft.hessen.de/files/2024-04/leitfaden_kommunikationsmassnahmen_efre_fp_2021-27_he.pdf), S. 3–4 und Anhang, [offizielles EU-Downloadcenter](https://ec.europa.eu/regional_policy/information-sources/logo-download-center_en). Die Kennzeichnung kombiniert unverändertes EU-Emblem und offiziellen Finanzierungshinweis auf Weiß.
+
+Numerischer Nachweis (1920×1080): InkluLearn-Bild 240×180 px; THM 360×119,74 px. EU-Lockup jeweils 1280 px breit. Gemessene Flaggenhöhe in Originalpixeln: DE 379/429 bei 2048 px Breite, EN und FR je 788/919 bei 4119 bzw. 4087 px Breite. Resultierende Flaggenhöhen: DE 236,88 px, EN 244,87 px, FR 246,79 px. Jede übertrifft 180 px. Messung bezieht sich ausdrücklich auf das blaue Flaggenrechteck, nicht auf die Gesamtdatei. Alle Assets bleiben ungecroppt. Die EU-Flagge und der verbundene Finanzierungstext sind von den anderen Logos räumlich getrennt.
+
+Die [Projektwebsite](https://inclulearn.owli-ai.com/) verwendet derzeit **IncluLearn.AI**; Logo und Issue verwenden **InkluLearn.AI**. Entwurf folgt Issue/Original; Schreibweise vor Veröffentlichung abstimmen. Der Partnerlink `https://owli-ai.com/partners/` war im Abruf nicht verfügbar; Rollen folgen der ausdrücklichen Projektspezifikation. Der öffentliche OpenRouter-Modellkatalog lieferte keinen Eintrag zum vorgegebenen TTS-Modell; die bestehende Konfiguration mit Charon wurde erfolgreich verwendet. Eine aktuelle Katalogbestätigung der Stimme bleibt offen.
+
+## Fördernachweis und Veröffentlichung
+
+Keine automatische Veröffentlichung. `beschreibung.de.md` enthält den unveränderten deutschen Pflichttext sowie blista; EN/FR-Dateien sind redaktionelle Vorlagen.
+
+| Nachweis | Ablage / Status |
+| --- | --- |
+| Vollständiger MP4-Export | `out/timer-pwm-01-branded-de.mp4` |
+| Förder-Screenshot | `out/branding-review/outro.de.png` |
+| Medien-/Synchronprüfung | `review.md`, lokale Diagnose-JSONs |
+| Veröffentlichungslink | offen – erst nach Freigabe ergänzen |
+| Screenshot Veröffentlichungsseite mit Förderhinweis | offen – nach Veröffentlichung archivieren |
+| Veröffentlichungsdatum | offen – tatsächliches Datum dokumentieren |
+| Zuwendungsbescheid / spezielle Kommunikationsfreigabe | offen – manuelle Prüfung |
+| Hörabnahme Förderton und Übergänge | offen – keine agentenseitige Abhörfunktion |

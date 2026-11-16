@@ -1,0 +1,19 @@
+1
+00:04:48,387 --> 00:04:55,453
+This educational video was produced within InkluLearn.AI at Technische Hochschule Mittelhessen.
+
+2
+00:04:55,493 --> 00:05:03,519
+The project is implemented by the Institute of Technology and Computer Science and the Centre for Blind and Visually Impaired Students, BliZ.
+
+3
+00:05:03,539 --> 00:05:06,841
+The associated practice partner is blista.
+
+4
+00:05:06,861 --> 00:05:12,505
+The project is supported by the European Regional Development Fund and the State of Hesse.
+
+5
+00:05:12,525 --> 00:05:14,547
+Co-funded by the European Union.

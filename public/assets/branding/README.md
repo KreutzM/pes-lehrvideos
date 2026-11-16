@@ -2,7 +2,7 @@
 
 ## Status
 
-Dieser Branch enthält die verbindliche **Asset-Spezifikation und den geprüften Importer**. Die vier vom Projekt bereitgestellten Originalbilddateien werden **nicht** durch KI nachgezeichnet oder aus anderen Logos rekonstruiert. Ihr Binärimport erfolgt aus dem vorbereiteten Original-Asset-Paket in `public/assets/branding/` (siehe `scripts/import-branding-assets.sh`). **Solange die Dateien nicht tatsächlich im Branch liegen, ist der Asset-Import noch offen.**
+Die vier bereitgestellten Originale wurden in Commit `e257abe` importiert und SHA-256-geprüft. Dieser Branch enthält die verbindliche **Asset-Spezifikation und den geprüften Importer**. Die vier vom Projekt bereitgestellten Originalbilddateien werden **nicht** durch KI nachgezeichnet oder aus anderen Logos rekonstruiert. Ihr Binärimport erfolgt aus dem vorbereiteten Original-Asset-Paket in `public/assets/branding/` (siehe `scripts/import-branding-assets.sh`). **Solange die Dateien nicht tatsächlich im Branch liegen, ist der Asset-Import noch offen.**
 
 ## Bereitgestellte Originale
 
@@ -48,3 +48,10 @@ Bis zur Sichtprüfung und Auswahl des offiziellen EN-/FR-Assets gilt die Produkt
 4. Für englische und französische Fassungen die offiziellen Sprachvarianten aus dem EU-Downloadcenter herunterladen, Bilddateien auswählen, Prüfinformationen ergänzen und zusätzlich versionieren.
 
 **Wichtig:** Dieser README ist die Asset-Provenienz, **kein Ersatz für die Binärdateien**.
+
+## EN/FR-Import vom 16.11.2026
+
+Unveränderte positive RGB-PNGs aus dem offiziellen Downloadcenter. Verwendung zur Kennzeichnung der EU-Kofinanzierung gemäß den dort verlinkten Sichtbarkeitsregeln; keine allgemeine Marken- oder Weiterverwendungslizenz behauptet.
+
+- `en`: [offizielles ZIP](https://ec.europa.eu/regional_policy/sources/information-sources/logo-download-center/co-funded_en.zip), ZIP-Pfad `co-funded_EN/horizontal/RGB/PNG/EN_Co-fundedbytheEU_RGB_POS.png`, Ziel `eu-cofunded-en-horizontal.png`, SHA-256 `669c3da5060c1bea2e07e3d9c461954ac25ba7f5471a41967145a39e5d99004d`. Original-PNG, RGBA; 4119×919 Pixel. Keine Konvertierung.
+- `fr`: [offizielles ZIP](https://ec.europa.eu/regional_policy/sources/information-sources/logo-download-center/co-funded_fr.zip), ZIP-Pfad `co-funded_FR/horizontal/RGB/PNG/FR_Co-fundedbytheEU_RGB_POS.png`, Ziel `eu-cofunded-fr-horizontal.png`, SHA-256 `b68b1ae2cfb5833c29c794f26f597f8531a43697fd3edc89bb5909019c211e52`. Original-PNG, RGBA; 4087×919 Pixel. Keine Konvertierung.

@@ -1,0 +1,17 @@
+{
+  "passages": [
+    {
+      "id": "foerderhinweis",
+      "text": "Dieses Lehrvideo entstand im Projekt InkluLearn.AI an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist blista. Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union.",
+      "pauseSeconds": 1,
+      "instructions": "Sprich ruhig und klar auf Deutsch. InkluLearn.AI ist der Projektname. Keine Musik."
+    }
+  ],
+  "sections": [
+    {
+      "id": "foerderhinweis",
+      "passageId": "foerderhinweis",
+      "text": "Dieses Lehrvideo entstand im Projekt InkluLearn.AI an der Technischen Hochschule Mittelhessen. Durchgeführt wird es vom Institut für Technik und Informatik und dem Zentrum für blinde und sehbehinderte Studierende, BliZ. Assoziierter Praxispartner ist blista. Das Projekt wird aus Mitteln des Europäischen Fonds für regionale Entwicklung und des Landes Hessen gefördert. Kofinanziert von der Europäischen Union."
+    }
+  ]
+}
