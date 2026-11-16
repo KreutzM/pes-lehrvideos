@@ -1,0 +1,20 @@
+{
+  "model": "google/gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "takes": [
+    {
+      "id": "pwm-einfuehrung",
+      "durationSeconds": 52.96,
+      "oldAudioHash": "ac380eadd9eb593113f3ed63ddd3cda1181840c771604fc4b07d73eb39cf447d",
+      "audioHash": "03e72602aff81f52a1bdbc48eba6910a83fdfd163e3f3a224c4ecf7703d5e055",
+      "freshAudio": true
+    },
+    {
+      "id": "foerderhinweis",
+      "durationSeconds": 23.04,
+      "oldAudioHash": "ca1fa9c9f91d681d0e7907a2def7bf590fb270d35c6ee0389a48d896e3366d6d",
+      "audioHash": "3e827b2ed532c13244915b603959840dd81217b22a09ffd095042e633072c72a",
+      "freshAudio": true
+    }
+  ]
+}

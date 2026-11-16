@@ -3,7 +3,8 @@
     {
       "id": "pwm-einfuehrung",
       "text": "Pulsweitenmodulation, kurz PWM, schaltet zwischen HIGH und LOW. Die Periode bleibt hier gleich. Der Duty Cycle, auch Tastgrad, ist der HIGH-Anteil: zum Beispiel zwanzig, fünfzig oder achtzig Prozent. So ändert sich die mittlere Ansteuerung ohne analogen Zwischenpegel. Anwendungen sind LED-Dimmen, Gleichstrommotoren und Heizungen. Bei einer idealen Widerstandslast und festem Einschaltpegel ist die mittlere Leistung proportional zum Tastgrad. Das Auge integriert Licht zeitlich, erzeugt aber keine elektrische Leistung. Mechanik glättet Motordrehzahl, Wärme die Heizung. Reale Wirkungen sind nicht allgemein linear. Zu niedrige Frequenzen können Flimmern oder Drehmomentschwankungen verursachen. Wie erzeugt ein Mikrocontroller dieses Signal ohne fortlaufende Schaltarbeit der CPU?",
-      "pauseSeconds": 1
+      "pauseSeconds": 1,
+      "instructions": "Sprich auf Deutsch ruhig, natürlich und zusammenhängend wie in einer sachlichen Vorlesung. Setze dezente Satzakzente statt auffälliger Betonung einzelner Fachbegriffe, Abkürzungen oder Zahlen. HIGH, LOW und Duty Cycle englisch aussprechen. Kurze natürliche Pausen zwischen den Sätzen. Keine Musik."
     },
     {
       "id": "motivation",

@@ -75,3 +75,8 @@ Regelgrundlage: [Europäische Kommission, Use of the EU emblem, 2021–2027](htt
 `inklulearn-ai_dark.svg` wurde vom Nutzer am 16.11.2026 in den Asset-Ordner kopiert und wird unverändert in Vor- und Abspann verwendet. Eigenständiges SVG mit transparentem Hintergrund, viewBox `0 0 1448 1086`; keine externen Bild-/Schriftressourcen oder Skripte. SHA-256: `bfcf3b5ac88315224d1ef936835a6f8bc619acdf4d6bca4e3e442303933f76fb`. Das zuvor bereitgestellte PNG bleibt erhalten.
 
 Auch `thm-logo.png` besitzt bereits Transparenz und bleibt bytegleich. Die bisherigen weißen HTML-Karten entfallen. Die graue kleine Originalunterzeile wird nicht umgefärbt; der Hochschulname steht zusätzlich in gut lesbarer heller Schrift im Vorspann und im Abspann. Logogrößen und EU-Größenverhältnis bleiben unverändert.
+
+
+### Aktualisierte Nutzerversion mit Hellgrau
+
+Für den aktuellen Export wird die vom Nutzer überarbeitete SVG-Version unverändert übernommen: ehemalige weiße Flächen jetzt `#D7E1E8`, Metadatum `data-neutral="cool-gray-v5"`. Aktueller SHA-256: `22a5249e245484eced0a203dc610572ecc79f0da5d81f0b72796dc39fb50c237`. Dateiname, viewBox und Größen bleiben gleich. Der zuvor dokumentierte Hash gehört zur vorherigen Revision; sie bleibt in Git erhalten.

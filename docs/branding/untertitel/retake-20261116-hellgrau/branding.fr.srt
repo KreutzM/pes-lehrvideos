@@ -1,0 +1,19 @@
+1
+00:04:48,287 --> 00:04:53,852
+Cette vidéo pédagogique a été réalisée dans le cadre du projet InkluLearn.AI à la Technische Hochschule Mittelhessen.
+
+2
+00:04:53,892 --> 00:05:00,858
+Le projet est mis en œuvre par l’Institut de technologie et d’informatique et le Centre pour les étudiants aveugles et malvoyants, BliZ.
+
+3
+00:05:00,878 --> 00:05:03,300
+Le partenaire de terrain associé est blista.
+
+4
+00:05:03,320 --> 00:05:08,825
+Le projet est soutenu par le Fonds européen de développement régional et le Land de Hesse.
+
+5
+00:05:08,845 --> 00:05:10,687
+Cofinancé par l’Union européenne.

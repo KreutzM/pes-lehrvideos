@@ -18,7 +18,7 @@ test('EU-Flagge selbst ist in jeder Sprache höher als jedes andere vollständig
 });
 test('Original-Logos behalten geprüfte Bytes und pro Sprache korrekte Datei',()=>{
  const hashes = {
- 'inklulearn-ai_dark.svg':'bfcf3b5ac88315224d1ef936835a6f8bc619acdf4d6bca4e3e442303933f76fb',
+ 'inklulearn-ai_dark.svg':'22a5249e245484eced0a203dc610572ecc79f0da5d81f0b72796dc39fb50c237',
  'inklulearn-ai.png':'6d52bf51605bd3502b18081a26a69246dc36bc18dd682ed8e0838b75c16c0eb1',
  'thm-logo.png':'73123af53f41c0eb3f1d2e599e6c41bf0181e8b440a90aab557b45c631aab7e1',
  'eu-cofunded-de-horizontal-negative.png':'3709384db5244b9a9749f1d23ea49424fdf318e61a3955ba229bf5d5d561c7f4',
@@ -60,4 +60,15 @@ test('Editoriale Überblendungen folgen denselben Kapitelstarts wie die Fachfolg
  assert.deepEqual(timerPwmChapterStarts([...clips].reverse(),30),[0,1200,2400,3600,4800,6000,7200]);
  // Anker für CNT/Compare usw. sind keine redaktionellen Schnitte.
  assert.deepEqual(timerPwmSceneCuts(clips,30,[{id:'pwm-wrap',frame:450}]),[101,202,303,404,505,606]);
+});
+test('Neue Untertitel passen zur gemessenen Retake-Timeline; alte Spuren bleiben separat',()=>{
+ const root='docs/branding/untertitel/retake-20261116-hellgrau';
+ const timeline=JSON.parse(readFileSync(`${root}/timeline.json`,'utf8')) as {fps:number;durationInFrames:number;outroStart:number;narrationSeconds:number};
+ assert.ok(timeline.narrationSeconds>0);
+ for(const name of ['timer-pwm-01.de','branding.de','branding.en','branding.fr']) {
+  const captions=JSON.parse(readFileSync(`${root}/${name}.json`,'utf8')) as {text:string;startMs:number;endMs:number}[];
+  assert.ok(captions.length>0);
+  captions.forEach((c,i)=>{assert.ok(c.text.trim());assert.ok(c.startMs>=5000 && c.endMs>c.startMs && c.endMs<=timeline.durationInFrames/timeline.fps*1000);if(i)assert.ok(c.startMs>=captions[i-1].endMs);});
+  if(name.startsWith('branding'))assert.ok(captions[0].startMs>=timeline.outroStart/timeline.fps*1000);
+ }
 });

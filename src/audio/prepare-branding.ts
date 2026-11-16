@@ -39,6 +39,7 @@ async function main() {
  const episode = JSON.parse(await readFile(episodePath,'utf8')) as IntroProps;
  const audio = await prepareEpisode(resolve(manifestPath),'branding-de',resolve('public'));
  const duration = audio.durationInFrames/audio.fps;
+ const narrationManifest = JSON.parse(await readFile(manifestPath,'utf8')) as {passages: {duration: number}[]};
  const outroSeconds = Math.max(38, Math.ceil(duration+8));
  const timing = brandingTiming(episode.durationInFrames,episode.fps,5,outroSeconds);
  const output = 'out/branding-review'; await mkdir(output,{recursive:true});
@@ -75,7 +76,7 @@ async function main() {
   await writeCaptions(`${output}/branding.${locale}`,translated);
   await writeFile(`${output}/transkript.${locale}.md`, `# InkluLearn.AI – ${locale}\n\nBranding only; translation of German outro audio. The technical episode remains German.\n\n`+translations[locale].join(' ')+'\n\n'+branding[locale].delivery+'\n'+branding[locale].partner+'\n'+branding[locale].funding+'\nhttps://inclulearn.owli-ai.com/\n');
  }
- await writeFile(`${output}/timeline.json`,JSON.stringify({...timing,contentFrames:episode.durationInFrames,fps:episode.fps,narrationSeconds:duration},null,2)+'\n');
+ await writeFile(`${output}/timeline.json`,JSON.stringify({...timing,contentFrames:episode.durationInFrames,fps:episode.fps,narrationSeconds:narrationManifest.passages[0].duration,narrationSlotSeconds:duration},null,2)+'\n');
  console.log(`Branding-Props, gemessene DE-Untertitel und Transkript: ${output}`);
 }
 main().catch((e: unknown)=>{console.error(e instanceof Error?e.message:'Branding-Vorbereitung fehlgeschlagen');process.exitCode=1;});
