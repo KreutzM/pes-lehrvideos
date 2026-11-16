@@ -10,7 +10,7 @@ export const euLogos = {
   en: {src: 'eu-cofunded-en-horizontal.png', width: 4119, height: 919, flagHeight: 788},
   fr: {src: 'eu-cofunded-fr-horizontal.png', width: 4087, height: 919, flagHeight: 788},
 };
-export const logoSizes = {projectWidth: 240, projectHeight: 180, thmWidth: 360, thmHeight: 360*608/1828, euWidth: 1280};
+export const logoSizes = {projectWidth: 184, projectHeight: 138, thmWidth: 280, thmHeight: 280*608/1828, euWidth: 800};
 export function brandingTiming(contentFrames: number, fps: number, introSeconds = 5, outroSeconds = 38) {
   if (![contentFrames, fps].every(n => Number.isInteger(n) && n > 0) || !Number.isFinite(introSeconds) || introSeconds < 5 || !Number.isFinite(outroSeconds) || outroSeconds < 10) throw new Error('Ungültige Branding-Dauer');
   const introFrames = Math.ceil(introSeconds * fps);
