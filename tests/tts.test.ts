@@ -41,7 +41,8 @@ test('Cache wiederverwenden, Änderungen erkennen und beschädigte Dateien erset
     execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono', '-t', '0.2', '-codec:a', 'pcm_s16le', sample]);
     const bytes = await readFile(sample);
     let calls = 0;
-    const backend = {cacheKey: 'mock:model-a', synthesize: async () => { calls++; return {audio: bytes, mimeType: 'audio/pcm'}; }};
+    const languages: string[] = [];
+    const backend = {cacheKey: 'mock:model-a', synthesize: async (request: {language: string}) => { languages.push(request.language); calls++; return {audio: bytes, mimeType: 'audio/pcm'}; }};
     const segment = {id: 'one', displayText: 'Hallo', pauseSeconds: 0};
     const config = {voice: 'v', cacheDir: dir};
     const first = await generateSegment(segment, config, backend);
@@ -58,9 +59,14 @@ test('Cache wiederverwenden, Änderungen erkennen und beschädigte Dateien erset
     await generateSegment(segment, {...config, voice: 'w'}, backend);
     await generateSegment(segment, config, {...backend, cacheKey: 'mock:model-b'});
     assert.equal(calls, 4);
+    const french = await generateSegment(segment, {...config, language: 'fr'}, backend);
+    assert.notEqual(french.hash, first.hash);
+    assert.equal(languages[languages.length - 1], 'fr');
+    await generateSegment(segment, {...config, language: 'fr'}, backend);
+    assert.equal(calls, 5);
     await writeFile(first.file, 'beschädigt');
     await generateSegment(segment, config, backend);
-    assert.equal(calls, 5);
+    assert.equal(calls, 6);
     assert.notEqual((await readFile(first.file)).toString(), 'beschädigt');
     await assert.rejects(generateSegment({...segment, id: 'bad', displayText: 'new'}, config, {cacheKey: 'invalid', synthesize: async () => ({audio: new Uint8Array([1]), mimeType: 'audio/pcm'})}));
   } finally {

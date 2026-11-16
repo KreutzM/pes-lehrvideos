@@ -11,11 +11,13 @@ async function main() {
   let input = 'fixtures/tts-passage.json';
   let output = resolve('out/tts-sample');
   let generate = false;
+  let language = 'de';
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--generate') generate = true;
+    else if (args[i] === '--language' && args[i + 1] && /^[a-z]{2}$/.test(args[i + 1])) language = args[++i];
     else if (args[i] === '--input' && args[i + 1] && !args[i + 1].startsWith('--')) input = args[++i];
     else if (args[i] === '--output' && args[i + 1] && !args[i + 1].startsWith('--')) output = resolve(args[++i]);
-    else throw new Error('Verwendung: npm run tts:sample -- [--input Datei] [--output Ordner] [--generate]');
+    else throw new Error('Verwendung: npm run tts:sample -- [--input Datei] [--output Ordner] [--language de|en|fr] [--generate]');
   }
   const inputData: unknown = JSON.parse(await readFile(input, 'utf8'));
   // Ältere Segmentlisten bleiben ausdrücklich nutzbar; sie erzeugen weiterhin je Segment Audio.
@@ -37,10 +39,10 @@ async function main() {
     const actualModel = passage.model || model;
     const actualVoice = passage.voice || voice;
     const backend = new OpenRouterTts(key, actualModel);
-    const segment = await generateSegment({id: passage.id, displayText: passage.text, instructions: passage.instructions, pauseSeconds: passage.pauseSeconds}, {voice: actualVoice, cacheDir: output}, backend);
+    const segment = await generateSegment({id: passage.id, displayText: passage.text, instructions: passage.instructions, pauseSeconds: passage.pauseSeconds}, {voice: actualVoice, cacheDir: output, language}, backend);
     audio.push({...segment, model: actualModel, text: passage.text, file: basename(segment.file)});
   }
-  const manifest = {fps: 30, passages: audio, sections: script.sections, timeline: timeline(audio, 30)};
+  const manifest = {language, fps: 30, passages: audio, sections: script.sections, timeline: timeline(audio, 30)};
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`Manifest: ${resolve(output, 'manifest.json')}`);
 }

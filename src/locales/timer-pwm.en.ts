@@ -1,4 +1,5 @@
 export const timerPwmEnglish: Record<string, string> = {
+  "Upcounting · edge-aligned · PWM Mode 1; CNT < CCR1 → HIGH": "Upcounting · edge-aligned · PWM Mode 1; CNT < CCR1 → HIGH",
   "Eingangstakte seit letztem CNT-Schritt": "Input clocks since last CNT step",
   "PSC und ARR": "PSC and ARR",
   "DC-Motor": "DC motor",

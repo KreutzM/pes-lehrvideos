@@ -1,0 +1,184 @@
+{
+  "cues": [
+    {
+      "id": "intro-duty",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "Le rapport cyclique",
+      "edge": "start"
+    },
+    {
+      "id": "intro-apps",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "On utilise notamment",
+      "edge": "start"
+    },
+    {
+      "id": "intro-motor",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "L’inertie mécanique",
+      "edge": "start"
+    },
+    {
+      "id": "intro-heat",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "l’inertie thermique",
+      "edge": "start"
+    },
+    {
+      "id": "clock-bus",
+      "passageId": "clock",
+      "phrase": "configuration de l’horloge du bus",
+      "edge": "start"
+    },
+    {
+      "id": "clock-tim",
+      "passageId": "clock",
+      "phrase": "TIM1 est relié à APB2",
+      "edge": "start"
+    },
+    {
+      "id": "clock-model",
+      "passageId": "clock",
+      "phrase": "Pour notre modèle de calcul distinct",
+      "edge": "start"
+    },
+    {
+      "id": "psc-nine",
+      "passageId": "counter",
+      "phrase": "dix états, de zéro à neuf",
+      "edge": "start"
+    },
+    {
+      "id": "psc-step",
+      "passageId": "counter",
+      "phrase": "Ce n’est qu’après dix fronts",
+      "edge": "start"
+    },
+    {
+      "id": "psc-rate",
+      "passageId": "counter",
+      "phrase": "Un mégahertz devient ainsi",
+      "edge": "start"
+    },
+    {
+      "id": "cnt-cycle",
+      "passageId": "counter",
+      "phrase": "CNT parcourt donc dix valeurs",
+      "edge": "start"
+    },
+    {
+      "id": "cnt-wrap",
+      "passageId": "counter",
+      "phrase": "puis revient",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-compare",
+      "passageId": "pwm",
+      "phrase": "contient la valeur quatre",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-zero",
+      "passageId": "pwm",
+      "phrase": "compteur zéro",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-one",
+      "passageId": "pwm",
+      "phrase": "un, deux et trois",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-two",
+      "passageId": "pwm",
+      "phrase": "deux et trois",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-three",
+      "passageId": "pwm",
+      "phrase": "trois. À partir",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-low",
+      "passageId": "pwm",
+      "phrase": "À partir de la valeur quatre",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-wrap",
+      "passageId": "pwm",
+      "phrase": "Après le retour à zéro",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-duty",
+      "passageId": "pwm",
+      "phrase": "Quatre pas sur dix",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-change",
+      "passageId": "pwm",
+      "phrase": "Modifier CCR",
+      "edge": "start"
+    },
+    {
+      "id": "board-enable",
+      "passageId": "board",
+      "phrase": "le canal du timer concerné doit être activé",
+      "edge": "start"
+    },
+    {
+      "id": "board-moe",
+      "passageId": "board",
+      "phrase": "la sortie principale doit également être activée",
+      "edge": "start"
+    },
+    {
+      "id": "board-pin",
+      "passageId": "board",
+      "phrase": "Dans le TP PES",
+      "edge": "start"
+    },
+    {
+      "id": "board-low",
+      "passageId": "board",
+      "phrase": "Le segment est actif à l’état bas",
+      "edge": "start"
+    },
+    {
+      "id": "board-conflict",
+      "passageId": "board",
+      "phrase": "Sur le kit Discovery, PE11",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-arr",
+      "passageId": "transfer",
+      "phrase": "Modifier ARR",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-questions",
+      "passageId": "transfer",
+      "phrase": "Pour finir, deux questions",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-pause",
+      "passageId": "transfer",
+      "phrase": "quels registres modifieriez-vous pour diviser par deux la fréquence PWM ?",
+      "edge": "end"
+    },
+    {
+      "id": "transfer-end",
+      "passageId": "transfer",
+      "phrase": "Et pourquoi un signal interne actif à l’état haut ne signifie-t-il pas automatiquement que le segment DOT s’allume ?",
+      "edge": "end"
+    }
+  ]
+}

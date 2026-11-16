@@ -32,11 +32,13 @@ async function inspect(file: string) {
   return {duration, sampleRate, channels};
 }
 
-export async function generateSegment(segment: Segment, config: {voice: string; cacheDir: string}, backend: TtsBackend): Promise<AudioSegment> {
+export async function generateSegment(segment: Segment, config: {voice: string; cacheDir: string; language?: string}, backend: TtsBackend): Promise<AudioSegment> {
   validateSegments([segment]);
   if (!config.voice.trim() || !backend.cacheKey) throw new Error('Stimme und Backend-Konfiguration sind erforderlich');
+  const language = config.language ?? 'de';
+  if (!/^[a-z]{2}$/.test(language)) throw new Error('Ungültige Sprache');
   const text = segment.spokenText ?? segment.displayText;
-  const hash = sha256(JSON.stringify({version: 2, text, backend: backend.cacheKey, voice: config.voice, language: 'de', ...(segment.instructions ? {instructions: segment.instructions} : {})}));
+  const hash = sha256(JSON.stringify({version: 2, text, backend: backend.cacheKey, voice: config.voice, language, ...(segment.instructions ? {instructions: segment.instructions} : {})}));
   await mkdir(config.cacheDir, {recursive: true});
   const file = join(config.cacheDir, `${hash}.wav`);
   let metadata: Awaited<ReturnType<typeof inspect>>;
@@ -51,7 +53,7 @@ export async function generateSegment(segment: Segment, config: {voice: string; 
     // Check the local dependency before a potentially billable request.
     try { await exec('ffprobe', ['-version']); } catch { throw new Error('ffprobe ist nicht verfügbar'); }
     // Invalid cache entries are never reused. A failed regeneration leaves no partial cache file.
-    const result = await backend.synthesize({text, language: 'de', voice: config.voice, ...(segment.instructions ? {instructions: segment.instructions} : {})});
+    const result = await backend.synthesize({text, language, voice: config.voice, ...(segment.instructions ? {instructions: segment.instructions} : {})});
     if (!['audio/pcm', 'audio/wav', 'audio/x-wav'].includes(result.mimeType) || !result.audio.length || result.audio.length % 2 !== 0) throw new Error('Ungültiges Audio');
     const temporary = join(config.cacheDir, `.${hash}.${randomUUID()}.tmp`);
     try {

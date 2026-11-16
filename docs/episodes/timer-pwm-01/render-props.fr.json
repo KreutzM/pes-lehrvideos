@@ -1,0 +1,327 @@
+{
+  "clips": [
+    {
+      "id": "pwm-einfuehrung",
+      "text": "La modulation de largeur d’impulsion, ou MLI, aussi appelée PWM, alterne entre un état haut et un état bas. Ici, la période reste constante. Le rapport cyclique est la proportion du temps passée à l’état haut : par exemple vingt, cinquante ou quatre-vingts pour cent. On modifie ainsi la commande moyenne sans niveau analogique intermédiaire. On utilise notamment cette technique pour faire varier une LED, commander un moteur à courant continu ou un chauffage. Pour une charge résistive idéale à niveau de marche constant, la puissance moyenne est proportionnelle au rapport cyclique. L’œil intègre la lumière dans le temps, mais ne crée pas de puissance électrique. L’inertie mécanique lisse la vitesse du moteur et l’inertie thermique ralentit la réponse du chauffage. En réalité, ces effets ne sont pas nécessairement linéaires. Une fréquence trop basse peut provoquer un scintillement ou des variations de couple. Comment un microcontrôleur peut-il produire ce signal sans que le processeur commute en permanence ?",
+      "src": "assets/audio/timer-pwm-01-fr/pwm-einfuehrung.wav",
+      "startFrame": 0,
+      "endFrame": 1906,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1906
+        }
+      ]
+    },
+    {
+      "id": "motivation",
+      "text": "Un timer matériel peut fournir une base de temps régulière et provoquer des changements de niveau répétés pendant que le processeur accomplit d’autres tâches. Dans le STM32F429, les timers sont des périphériques du microcontrôleur. Le Cortex-M4 est le cœur du processeur : ce sont deux choses distinctes. Suivons le chemin de l’horloge d’entrée du timer jusqu’à la référence PWM interne.",
+      "src": "assets/audio/timer-pwm-01-fr/motivation.wav",
+      "startFrame": 1936,
+      "endFrame": 2926,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 990
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "text": "Le point de départ est l’horloge d’entrée du timer. Dans le STM32, l’arbre d’horloge la distribue ; elle dépend notamment de la configuration de l’horloge du bus. TIM1 est relié à APB2. Dans l’exemple de configuration du manuel de travaux pratiques, SystemCoreClock vaut cent soixante-huit mégahertz. Ce n’est pas automatiquement l’horloge d’entrée du timer. Pour la déterminer, il faut vérifier la configuration réelle de RCC, le prédiviseur APB2 et TIMPRE. Pour notre modèle de calcul distinct, nous supposons explicitement une horloge de timer à un mégahertz ; ce n’est pas l’horloge réelle du cours.",
+      "src": "assets/audio/timer-pwm-01-fr/clock.wav",
+      "startFrame": 2956,
+      "endFrame": 4429,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1474
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "text": "Le prédiviseur produit l’horloge du compteur à partir de l’horloge d’entrée. Lorsque le registre PSC contient neuf, le diviseur interne parcourt dix états, de zéro à neuf. Ce n’est qu’après dix fronts de l’horloge d’entrée du timer que CNT avance d’un pas. La valeur finale enregistrée est neuf : le diviseur vaut donc PSC plus un, soit dix. Un mégahertz devient ainsi cent kilohertz. Le compteur CNT s’incrémente à chaque cycle de son horloge. Le registre d’auto-rechargement ARR contient lui aussi neuf. CNT parcourt donc dix valeurs de zéro à neuf, puis revient à zéro. Dix pas à cent kilohertz constituent une période complète de cent microsecondes, ce qui correspond à dix kilohertz.",
+      "src": "assets/audio/timer-pwm-01-fr/counter.wav",
+      "startFrame": 4459,
+      "endFrame": 6136,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1676
+        }
+      ]
+    },
+    {
+      "id": "pwm",
+      "text": "Ajoutons maintenant la comparaison de sortie. Dans notre exemple, le registre de capture et comparaison CCR1 contient la valeur quatre. En mode PWM un idéalisé, la référence interne est à l’état haut pour les valeurs de compteur zéro, un, deux et trois. À partir de la valeur quatre, elle est à l’état bas. Après le retour à zéro, la séquence recommence. Quatre pas sur dix sont à l’état haut : le rapport cyclique est de quarante pour cent. Modifier CCR déplace la frontière entre les états haut et bas. Modifier le prédiviseur ou ARR agit respectivement sur la base de temps ou sur la période.",
+      "src": "assets/audio/timer-pwm-01-fr/pwm.wav",
+      "startFrame": 6166,
+      "endFrame": 7732,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1566
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "text": "Jusqu’ici, nous avons considéré un signal interne idéalisé du timer. Pour qu’il apparaisse sur une broche réelle, une configuration supplémentaire est nécessaire : le canal du timer concerné doit être activé, le GPIO doit utiliser la bonne fonction alternative et, sur TIM1, la sortie principale doit également être activée. Dans le TP PES, le segment DOT de l’afficheur est commandé par le canal deux de TIM1 sur la broche PE11 ; on utilise ici CCR2 et non CCR1. Le segment est actif à l’état bas et la sélection du chiffre doit également être correcte. Sur le kit Discovery, PE11 est aussi reliée à une ligne de données SDRAM : les deux fonctions ne peuvent pas être actives simultanément.",
+      "src": "assets/audio/timer-pwm-01-fr/board.wav",
+      "startFrame": 7762,
+      "endFrame": 9336,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1574
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "text": "L’arbre d’horloge fournit l’horloge du timer, le prédiviseur la ralentit, ARR détermine la durée d’un cycle du compteur et la valeur de comparaison détermine la proportion à l’état haut interne dans le mode PWM choisi. Modifier ARR ne change pas automatiquement la valeur enregistrée dans CCR ; le rapport cyclique peut donc aussi changer. Le signal visible sur la carte dépend également des autorisations, des polarités et du câblage. Pour finir, deux questions : quels registres modifieriez-vous pour diviser par deux la fréquence PWM ? Et pourquoi un signal interne actif à l’état haut ne signifie-t-il pas automatiquement que le segment DOT s’allume ?",
+      "src": "assets/audio/timer-pwm-01-fr/transfer.wav",
+      "startFrame": 9366,
+      "endFrame": 10970,
+      "parts": [
+        {
+          "from": 0,
+          "trimBefore": 0,
+          "durationInFrames": 1604
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "pwm-einfuehrung-scene",
+      "passageId": "pwm-einfuehrung",
+      "text": "La modulation de largeur d’impulsion, ou MLI, aussi appelée PWM, alterne entre un état haut et un état bas. Ici, la période reste constante. Le rapport cyclique est la proportion du temps passée à l’état haut : par exemple vingt, cinquante ou quatre-vingts pour cent. On modifie ainsi la commande moyenne sans niveau analogique intermédiaire. On utilise notamment cette technique pour faire varier une LED, commander un moteur à courant continu ou un chauffage. Pour une charge résistive idéale à niveau de marche constant, la puissance moyenne est proportionnelle au rapport cyclique. L’œil intègre la lumière dans le temps, mais ne crée pas de puissance électrique. L’inertie mécanique lisse la vitesse du moteur et l’inertie thermique ralentit la réponse du chauffage. En réalité, ces effets ne sont pas nécessairement linéaires. Une fréquence trop basse peut provoquer un scintillement ou des variations de couple. Comment un microcontrôleur peut-il produire ce signal sans que le processeur commute en permanence ?"
+    },
+    {
+      "id": "motivation-scene",
+      "passageId": "motivation",
+      "text": "Un timer matériel peut fournir une base de temps régulière et provoquer des changements de niveau répétés pendant que le processeur accomplit d’autres tâches. Dans le STM32F429, les timers sont des périphériques du microcontrôleur. Le Cortex-M4 est le cœur du processeur : ce sont deux choses distinctes. Suivons le chemin de l’horloge d’entrée du timer jusqu’à la référence PWM interne."
+    },
+    {
+      "id": "clock-scene",
+      "passageId": "clock",
+      "text": "Le point de départ est l’horloge d’entrée du timer. Dans le STM32, l’arbre d’horloge la distribue ; elle dépend notamment de la configuration de l’horloge du bus. TIM1 est relié à APB2. Dans l’exemple de configuration du manuel de travaux pratiques, SystemCoreClock vaut cent soixante-huit mégahertz. Ce n’est pas automatiquement l’horloge d’entrée du timer. Pour la déterminer, il faut vérifier la configuration réelle de RCC, le prédiviseur APB2 et TIMPRE. Pour notre modèle de calcul distinct, nous supposons explicitement une horloge de timer à un mégahertz ; ce n’est pas l’horloge réelle du cours."
+    },
+    {
+      "id": "counter-scene",
+      "passageId": "counter",
+      "text": "Le prédiviseur produit l’horloge du compteur à partir de l’horloge d’entrée. Lorsque le registre PSC contient neuf, le diviseur interne parcourt dix états, de zéro à neuf. Ce n’est qu’après dix fronts de l’horloge d’entrée du timer que CNT avance d’un pas. La valeur finale enregistrée est neuf : le diviseur vaut donc PSC plus un, soit dix. Un mégahertz devient ainsi cent kilohertz. Le compteur CNT s’incrémente à chaque cycle de son horloge. Le registre d’auto-rechargement ARR contient lui aussi neuf. CNT parcourt donc dix valeurs de zéro à neuf, puis revient à zéro. Dix pas à cent kilohertz constituent une période complète de cent microsecondes, ce qui correspond à dix kilohertz."
+    },
+    {
+      "id": "pwm-scene",
+      "passageId": "pwm",
+      "text": "Ajoutons maintenant la comparaison de sortie. Dans notre exemple, le registre de capture et comparaison CCR1 contient la valeur quatre. En mode PWM un idéalisé, la référence interne est à l’état haut pour les valeurs de compteur zéro, un, deux et trois. À partir de la valeur quatre, elle est à l’état bas. Après le retour à zéro, la séquence recommence. Quatre pas sur dix sont à l’état haut : le rapport cyclique est de quarante pour cent. Modifier CCR déplace la frontière entre les états haut et bas. Modifier le prédiviseur ou ARR agit respectivement sur la base de temps ou sur la période."
+    },
+    {
+      "id": "board-scene",
+      "passageId": "board",
+      "text": "Jusqu’ici, nous avons considéré un signal interne idéalisé du timer. Pour qu’il apparaisse sur une broche réelle, une configuration supplémentaire est nécessaire : le canal du timer concerné doit être activé, le GPIO doit utiliser la bonne fonction alternative et, sur TIM1, la sortie principale doit également être activée. Dans le TP PES, le segment DOT de l’afficheur est commandé par le canal deux de TIM1 sur la broche PE11 ; on utilise ici CCR2 et non CCR1. Le segment est actif à l’état bas et la sélection du chiffre doit également être correcte. Sur le kit Discovery, PE11 est aussi reliée à une ligne de données SDRAM : les deux fonctions ne peuvent pas être actives simultanément."
+    },
+    {
+      "id": "transfer-scene",
+      "passageId": "transfer",
+      "text": "L’arbre d’horloge fournit l’horloge du timer, le prédiviseur la ralentit, ARR détermine la durée d’un cycle du compteur et la valeur de comparaison détermine la proportion à l’état haut interne dans le mode PWM choisi. Modifier ARR ne change pas automatiquement la valeur enregistrée dans CCR ; le rapport cyclique peut donc aussi changer. Le signal visible sur la carte dépend également des autorisations, des polarités et du câblage. Pour finir, deux questions : quels registres modifieriez-vous pour diviser par deux la fréquence PWM ? Et pourquoi un signal interne actif à l’état haut ne signifie-t-il pas automatiquement que le segment DOT s’allume ?"
+    }
+  ],
+  "fps": 30,
+  "durationInFrames": 11001,
+  "cues": [
+    {
+      "id": "intro-duty",
+      "frame": 386,
+      "endFrame": 412,
+      "score": 0.9426666666666668
+    },
+    {
+      "id": "intro-apps",
+      "frame": 739,
+      "endFrame": 768,
+      "score": 0.7873333333333333
+    },
+    {
+      "id": "intro-motor",
+      "frame": 1298,
+      "endFrame": 1333,
+      "score": 0.837
+    },
+    {
+      "id": "intro-heat",
+      "frame": 1389,
+      "endFrame": 1425,
+      "score": 0.7729999999999999
+    },
+    {
+      "id": "clock-bus",
+      "frame": 3280,
+      "endFrame": 3373,
+      "score": 0.8459999999999999
+    },
+    {
+      "id": "clock-tim",
+      "frame": 3374,
+      "endFrame": 3503,
+      "score": 0.8737999999999999
+    },
+    {
+      "id": "clock-model",
+      "frame": 4167,
+      "endFrame": 4240,
+      "score": 0.8446666666666668
+    },
+    {
+      "id": "psc-nine",
+      "frame": 4787,
+      "endFrame": 4882,
+      "score": 0.911
+    },
+    {
+      "id": "psc-step",
+      "frame": 4882,
+      "endFrame": 4920,
+      "score": 0.8533999999999999
+    },
+    {
+      "id": "psc-rate",
+      "frame": 5284,
+      "endFrame": 5341,
+      "score": 0.82325
+    },
+    {
+      "id": "cnt-cycle",
+      "frame": 5719,
+      "endFrame": 5779,
+      "score": 0.9044000000000001
+    },
+    {
+      "id": "cnt-wrap",
+      "frame": 5825,
+      "endFrame": 5843,
+      "score": 0.87
+    },
+    {
+      "id": "pwm-compare",
+      "frame": 6438,
+      "endFrame": 6518,
+      "score": 0.8800000000000001
+    },
+    {
+      "id": "pwm-zero",
+      "frame": 6700,
+      "endFrame": 6755,
+      "score": 0.907
+    },
+    {
+      "id": "pwm-one",
+      "frame": 6757,
+      "endFrame": 6859,
+      "score": 0.7310000000000001
+    },
+    {
+      "id": "pwm-two",
+      "frame": 6784,
+      "endFrame": 6859,
+      "score": 0.7416666666666666
+    },
+    {
+      "id": "pwm-three",
+      "frame": 6808,
+      "endFrame": 6877,
+      "score": 0.9146666666666667
+    },
+    {
+      "id": "pwm-low",
+      "frame": 6860,
+      "endFrame": 6916,
+      "score": 0.9021666666666667
+    },
+    {
+      "id": "pwm-wrap",
+      "frame": 6991,
+      "endFrame": 7041,
+      "score": 0.9298
+    },
+    {
+      "id": "pwm-duty",
+      "frame": 7122,
+      "endFrame": 7161,
+      "score": 0.8607500000000001
+    },
+    {
+      "id": "pwm-change",
+      "frame": 7336,
+      "endFrame": 7390,
+      "score": 0.9615
+    },
+    {
+      "id": "board-enable",
+      "frame": 8108,
+      "endFrame": 8210,
+      "score": 0.892125
+    },
+    {
+      "id": "board-moe",
+      "frame": 8393,
+      "endFrame": 8486,
+      "score": 0.9354285714285714
+    },
+    {
+      "id": "board-pin",
+      "frame": 8487,
+      "endFrame": 8538,
+      "score": 0.8714999999999999
+    },
+    {
+      "id": "board-low",
+      "frame": 8895,
+      "endFrame": 8963,
+      "score": 0.7928571428571429
+    },
+    {
+      "id": "board-conflict",
+      "frame": 9072,
+      "endFrame": 9143,
+      "score": 0.8244
+    },
+    {
+      "id": "transfer-arr",
+      "frame": 9982,
+      "endFrame": 10034,
+      "score": 0.9185
+    },
+    {
+      "id": "transfer-questions",
+      "frame": 10492,
+      "endFrame": 10542,
+      "score": 0.8855
+    },
+    {
+      "id": "transfer-pause",
+      "frame": 10705,
+      "endFrame": 10706,
+      "score": 0.8431000000000001
+    },
+    {
+      "id": "transfer-end",
+      "frame": 10958,
+      "endFrame": 10959,
+      "score": 0.8320555555555555
+    }
+  ],
+  "locale": "fr",
+  "introSeconds": 5,
+  "outroSeconds": 41,
+  "narrationSrc": "assets/audio/timer-pwm-01-fr/foerderhinweis.wav"
+}
