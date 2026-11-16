@@ -24,7 +24,7 @@ import whisperx
 torch.set_num_threads(4)
 manifest_path, output_path = map(Path, sys.argv[1:3])
 language = sys.argv[3] if len(sys.argv) > 3 else 'de'
-models = {'de': 'VOXPOPULI_ASR_BASE_10K_DE', 'en': 'WAV2VEC2_ASR_BASE_960H', 'fr': 'VOXPOPULI_ASR_BASE_10K_FR'}
+models = {'de': 'VOXPOPULI_ASR_BASE_10K_DE', 'en': 'WAV2VEC2_ASR_BASE_960H', 'fr': 'VOXPOPULI_ASR_BASE_10K_FR', 'es': 'VOXPOPULI_ASR_BASE_10K_ES'}
 if language not in models:
     raise ValueError('Unsupported alignment language: ' + language)
 model_name = models[language]

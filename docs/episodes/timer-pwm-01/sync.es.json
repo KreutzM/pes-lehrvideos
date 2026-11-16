@@ -1,0 +1,184 @@
+{
+  "cues": [
+    {
+      "id": "intro-duty",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "El ciclo de trabajo",
+      "edge": "start"
+    },
+    {
+      "id": "intro-apps",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "Esta técnica se utiliza",
+      "edge": "start"
+    },
+    {
+      "id": "intro-motor",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "La inercia mecánica",
+      "edge": "start"
+    },
+    {
+      "id": "intro-heat",
+      "passageId": "pwm-einfuehrung",
+      "phrase": "la inercia térmica",
+      "edge": "start"
+    },
+    {
+      "id": "clock-bus",
+      "passageId": "clock",
+      "phrase": "reloj del bus",
+      "edge": "start"
+    },
+    {
+      "id": "clock-tim",
+      "passageId": "clock",
+      "phrase": "TIM1 está conectado",
+      "edge": "start"
+    },
+    {
+      "id": "clock-model",
+      "passageId": "clock",
+      "phrase": "Para nuestro modelo de cálculo independiente",
+      "edge": "start"
+    },
+    {
+      "id": "psc-nine",
+      "passageId": "counter",
+      "phrase": "diez estados, de cero a nueve",
+      "edge": "start"
+    },
+    {
+      "id": "psc-step",
+      "passageId": "counter",
+      "phrase": "Solo después de diez flancos",
+      "edge": "start"
+    },
+    {
+      "id": "psc-rate",
+      "passageId": "counter",
+      "phrase": "Un megahercio se convierte",
+      "edge": "start"
+    },
+    {
+      "id": "cnt-cycle",
+      "passageId": "counter",
+      "phrase": "CNT recorre, por tanto, diez valores",
+      "edge": "start"
+    },
+    {
+      "id": "cnt-wrap",
+      "passageId": "counter",
+      "phrase": "y luego vuelve a cero",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-compare",
+      "passageId": "pwm",
+      "phrase": "contiene el valor cuatro",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-zero",
+      "passageId": "pwm",
+      "phrase": "contador cero",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-one",
+      "passageId": "pwm",
+      "phrase": "uno, dos y tres",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-two",
+      "passageId": "pwm",
+      "phrase": "dos y tres",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-three",
+      "passageId": "pwm",
+      "phrase": "tres. A partir",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-low",
+      "passageId": "pwm",
+      "phrase": "A partir del valor cuatro",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-wrap",
+      "passageId": "pwm",
+      "phrase": "Después de volver a cero",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-duty",
+      "passageId": "pwm",
+      "phrase": "Cuatro de diez pasos",
+      "edge": "start"
+    },
+    {
+      "id": "pwm-change",
+      "passageId": "pwm",
+      "phrase": "Cambiar CCR",
+      "edge": "start"
+    },
+    {
+      "id": "board-enable",
+      "passageId": "board",
+      "phrase": "debe habilitarse el canal correspondiente",
+      "edge": "start"
+    },
+    {
+      "id": "board-moe",
+      "passageId": "board",
+      "phrase": "también debe habilitarse la salida principal",
+      "edge": "start"
+    },
+    {
+      "id": "board-pin",
+      "passageId": "board",
+      "phrase": "En la práctica PES",
+      "edge": "start"
+    },
+    {
+      "id": "board-low",
+      "passageId": "board",
+      "phrase": "El segmento es activo en nivel bajo",
+      "edge": "start"
+    },
+    {
+      "id": "board-conflict",
+      "passageId": "board",
+      "phrase": "En la placa Discovery, PE11",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-arr",
+      "passageId": "transfer",
+      "phrase": "Cambiar ARR",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-questions",
+      "passageId": "transfer",
+      "phrase": "Para terminar, dos preguntas",
+      "edge": "start"
+    },
+    {
+      "id": "transfer-pause",
+      "passageId": "transfer",
+      "phrase": "¿qué registros modificarías para reducir a la mitad la frecuencia PWM?",
+      "edge": "end"
+    },
+    {
+      "id": "transfer-end",
+      "passageId": "transfer",
+      "phrase": "se encienda?",
+      "edge": "end"
+    }
+  ]
+}

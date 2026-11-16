@@ -87,3 +87,7 @@ Für den aktuellen Export wird die vom Nutzer überarbeitete SVG-Version unverä
 Verbindliche Schreibweise seit Nutzerkorrektur: **IncluLearn.ai**. Aktives Logo: `inclulearn-ai_dark.svg`, unverändert vom Nutzer übernommen, SHA-256 `662d30d21d7235d806276f64fef2bae5934d08fa44a6a549c8ddda0d79392d73`. Die bisherige Dark-SVG-Datei wurde durch diese neue Datei ersetzt. Die Hellgrau-Gestaltung und Transparenz bleiben erhalten.
 
 Historische ZIP- und PNG-Dateinamen im Importer sowie der unbenutzte ursprüngliche PNG-Upload bleiben als technische Quellenkennungen erhalten; sie sind keine Vorgabe für die Schreibweise und werden im Video nicht verwendet. Sichtbare Texte, Alt-Texte, Sprechertextvorlagen, Untertitel und Transkripte verwenden die korrigierte Schreibweise. Vorhandene Audio-WAVs und ihre Alignment-Caches wurden nicht verändert und keine TTS-Anfrage ausgeführt.
+
+### Spanisches EU-Original
+
+Das unveränderte Negativ-PNG stammt aus dem [offiziellen spanischen ZIP](https://ec.europa.eu/regional_policy/sources/information-sources/logo-download-center/co-funded_es.zip), Eintrag `co-funded_ES/horizontal/RGB/PNG/ES_Co-fundedbytheEU_RGB_NEG.png`. `eu-cofunded-es-horizontal-negative.png`: 3799 × 919 px, RGBA, SHA-256 `7c7138b44954c7130a5e887261ff8e2da43f57901bf512b0f85dc7a2a0ade84c`. Das blaue Flaggenrechteck misst x=65–1247, y=65–852 (1183 × 788 px). Bei 800 px Logo-Breite ist die Flagge rund 165,94 px hoch und damit höher als das größte weitere Logo (138 px). Der weiße Rand beträgt wie bei den vorhandenen Sprachfassungen 1/25 der Flaggenhöhe.

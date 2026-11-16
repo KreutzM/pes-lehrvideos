@@ -1,0 +1,492 @@
+[
+  {
+    "text": "La modulación por ancho de pulso, o PWM,",
+    "startMs": 5460,
+    "endMs": 9621,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "alterna entre un nivel alto y un nivel\nbajo. Aquí el período permanece constante.",
+    "startMs": 10221,
+    "endMs": 16243,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "El ciclo de trabajo es la proporción\ndel tiempo en nivel alto: por ejemplo,",
+    "startMs": 17163,
+    "endMs": 21345,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "veinte, cincuenta u ochenta por ciento.\nAsí se modifica la acción media sin un",
+    "startMs": 21805,
+    "endMs": 27847,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "nivel analógico intermedio. Esta técnica\nse utiliza, entre otras aplicaciones,",
+    "startMs": 27887,
+    "endMs": 32868,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "para regular una LED, controlar un motor\nde corriente continua o una calefacción.",
+    "startMs": 33268,
+    "endMs": 38450,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Para una carga resistiva\nideal con nivel de encendido constante,",
+    "startMs": 39550,
+    "endMs": 43551,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "la potencia media es proporcional\nal ciclo de trabajo. El ojo integra la",
+    "startMs": 44071,
+    "endMs": 49113,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "luz en el tiempo, pero no genera potencia\neléctrica. La inercia mecánica suaviza la",
+    "startMs": 49153,
+    "endMs": 54674,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "velocidad del motor y la inercia térmica\nralentiza la respuesta de la calefacción.",
+    "startMs": 54734,
+    "endMs": 59375,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "En la práctica, estos efectos no son\nnecesariamente lineales. Una frecuencia",
+    "startMs": 60296,
+    "endMs": 64777,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "demasiado baja puede causar parpadeo\no variaciones del par. ¿Cómo puede",
+    "startMs": 64857,
+    "endMs": 69718,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "un microcontrolador generar esta señal sin\nque el procesador conmute continuamente?",
+    "startMs": 69918,
+    "endMs": 74780,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Un temporizador hardware puede",
+    "startMs": 76600,
+    "endMs": 78622,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "proporcionar una base de tiempo regular\ny generar cambios de nivel repetidos",
+    "startMs": 78682,
+    "endMs": 83465,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "mientras el procesador\nrealiza otras tareas. En el STM32F429,",
+    "startMs": 83925,
+    "endMs": 90329,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "los temporizadores son periféricos\ndel microcontrolador. El Cortex-M4",
+    "startMs": 91010,
+    "endMs": 96093,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "es el núcleo del procesador: son elementos\ndistintos. Sigamos el recorrido desde",
+    "startMs": 96333,
+    "endMs": 101557,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "el reloj de entrada del temporizador\nhasta la referencia PWM interna.",
+    "startMs": 101577,
+    "endMs": 105079,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "El punto de partida\nes el reloj de entrada del temporizador.",
+    "startMs": 107893.33333333334,
+    "endMs": 111695.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "En el STM32 lo distribuye el árbol",
+    "startMs": 112575.33333333334,
+    "endMs": 115896.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "de reloj; depende, entre otras cosas,\nde la configuración del reloj del bus.",
+    "startMs": 115956.33333333334,
+    "endMs": 120999.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TIM1 está conectado\na APB2. En el ejemplo de configuración",
+    "startMs": 122299.33333333334,
+    "endMs": 127621.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "del manual de prácticas, SystemCoreClock\nvale ciento sesenta y ocho megahercios.",
+    "startMs": 127701.33333333334,
+    "endMs": 132943.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ese valor no es automáticamente\nel reloj de entrada del temporizador.",
+    "startMs": 133844.33333333334,
+    "endMs": 137966.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Para determinarlo hay que comprobar la\nconfiguración real de RCC, el divisor APB2",
+    "startMs": 139086.33333333334,
+    "endMs": 144988.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "y TIMPRE. Para nuestro modelo de cálculo\nindependiente, suponemos explícitamente",
+    "startMs": 145509.33333333334,
+    "endMs": 151131.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "un reloj del temporizador de un\nmegahercio; no es el reloj real del curso.",
+    "startMs": 151411.33333333334,
+    "endMs": 155933.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "El preescalador genera el reloj del\ncontador a partir del reloj de entrada.",
+    "startMs": 157540,
+    "endMs": 162002,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Cuando el registro PSC contiene nueve, el\ndivisor interno recorre diez estados, de",
+    "startMs": 162842,
+    "endMs": 168944,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "cero a nueve. Solo después de diez flancos\ndel reloj de entrada del temporizador,",
+    "startMs": 169044,
+    "endMs": 174406,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "CNT avanza un paso. El valor final\nalmacenado es nueve: por tanto, el divisor",
+    "startMs": 174766,
+    "endMs": 181049,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "es PSC más uno, es decir diez.\nUn megahercio se convierte así en cien",
+    "startMs": 181089,
+    "endMs": 187851,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "kilohercios. El contador CNT se incrementa\nen cada ciclo de su reloj. El registro",
+    "startMs": 187911,
+    "endMs": 194754,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "de autorrecarga ARR también contiene\nnueve. CNT recorre, por tanto, diez",
+    "startMs": 194814,
+    "endMs": 200856,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "valores de cero a nueve y luego vuelve a\ncero. Diez pasos a cien kilohercios forman",
+    "startMs": 200916,
+    "endMs": 207598,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "un período completo de cien microsegundos,\nequivalente a diez kilohercios.",
+    "startMs": 207638,
+    "endMs": 212240,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Añadamos ahora la comparación de salida.",
+    "startMs": 213893.33333333334,
+    "endMs": 216474.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "En nuestro ejemplo, el registro\nde captura y comparación CCR1 contiene",
+    "startMs": 217375.33333333334,
+    "endMs": 223637.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "el valor cuatro. En el modo\nPWM uno idealizado, la referencia interna",
+    "startMs": 223677.33333333334,
+    "endMs": 230340.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "está en nivel alto para los valores\ndel contador cero, uno, dos y tres.",
+    "startMs": 230360.33333333334,
+    "endMs": 236302.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "A partir\ndel valor cuatro está en nivel bajo.",
+    "startMs": 237262.33333333334,
+    "endMs": 240083.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Después de volver a cero, la secuencia\ncomienza de nuevo. Cuatro de diez pasos",
+    "startMs": 241024.33333333334,
+    "endMs": 246766.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "están en nivel alto: el ciclo de trabajo\nes del cuarenta por ciento. Cambiar",
+    "startMs": 246786.33333333334,
+    "endMs": 252888.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "CCR desplaza el límite entre los niveles\nalto y bajo. Cambiar el preescalador",
+    "startMs": 252908.33333333334,
+    "endMs": 258931.33333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "o ARR afecta, respectivamente,\na la base de tiempo o al período.",
+    "startMs": 258951.33333333334,
+    "endMs": 264333.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Hasta ahora hemos considerado una\nseñal interna idealizada del temporizador.",
+    "startMs": 266153.3333333334,
+    "endMs": 271855.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Para que aparezca en un pin real\nhace falta configuración adicional: debe",
+    "startMs": 272796.3333333334,
+    "endMs": 277997.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "habilitarse el canal correspondiente del\ntemporizador, el GPIO debe usar la función",
+    "startMs": 278058.3333333334,
+    "endMs": 284040.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "alternativa correcta y, en TIM1, también\ndebe habilitarse la salida principal.",
+    "startMs": 284100.3333333334,
+    "endMs": 289842.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "En la práctica PES, el segmento DOT de la\npantalla se controla mediante el canal dos",
+    "startMs": 290942.3333333334,
+    "endMs": 296464.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "de TIM1 en\nel pin PE11; aquí se usa CCR2 y no CCR1.",
+    "startMs": 296684.3333333334,
+    "endMs": 303447.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "El segmento es activo\nen nivel bajo y también debe ser correcta",
+    "startMs": 304667.3333333334,
+    "endMs": 308369.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "la selección del dígito. En la placa\nDiscovery, PE11 también está conectado a",
+    "startMs": 308409.3333333334,
+    "endMs": 314491.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "una línea de datos SDRAM: ambas funciones\nno pueden estar activas simultáneamente.",
+    "startMs": 314591.3333333334,
+    "endMs": 320033.3333333334,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "El árbol de reloj proporciona el reloj del\ntemporizador, el preescalador lo divide,",
+    "startMs": 321780,
+    "endMs": 327963,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ARR determina la duración de un ciclo\ndel contador y el valor de comparación",
+    "startMs": 328963,
+    "endMs": 334445,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "determina la proporción interna\nen nivel alto en el modo PWM elegido.",
+    "startMs": 334465,
+    "endMs": 339727,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Cambiar ARR no modifica automáticamente",
+    "startMs": 340748,
+    "endMs": 344209,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "el valor almacenado en CCR; por eso\ntambién puede cambiar el ciclo de trabajo.",
+    "startMs": 344269,
+    "endMs": 349251,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "La señal visible en la placa\ndepende además de las habilitaciones, las",
+    "startMs": 350172,
+    "endMs": 354073,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "polaridades y el cableado. Para terminar,\ndos preguntas: ¿qué registros modificarías",
+    "startMs": 354653,
+    "endMs": 360836,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "para reducir a la mitad la frecuencia\nPWM? ¿Y por qué una señal interna activa",
+    "startMs": 360916,
+    "endMs": 366398,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "en nivel alto no significa automáticamente\nque el segmento DOT se encienda?",
+    "startMs": 366418,
+    "endMs": 370880,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Este vídeo educativo\nse ha realizado en el marco del proyecto",
+    "startMs": 372533.3333333333,
+    "endMs": 375976.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "IncluLearn.ai de la Technische Hochschule\nMittelhessen. El proyecto lo llevan a cabo",
+    "startMs": 376296.3333333333,
+    "endMs": 382180.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ITI y BliZ, el centro para estudiantes\nciegos y con discapacidad visual.",
+    "startMs": 382200.3333333333,
+    "endMs": 386783.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "El socio práctico asociado\nes Carl-Strehl-Schule-Marburg, blista.",
+    "startMs": 387544.3333333333,
+    "endMs": 391727.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Cuenta con\nel apoyo del Fondo Europeo de Desarrollo",
+    "startMs": 392828.3333333333,
+    "endMs": 395389.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Regional y del estado federado de\nHesse. Cofinanciado por la Unión Europea.",
+    "startMs": 395469.3333333333,
+    "endMs": 400273.3333333333,
+    "timestampMs": null,
+    "confidence": null
+  }
+]
