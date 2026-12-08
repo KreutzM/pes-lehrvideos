@@ -94,7 +94,7 @@ export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{curso
   return <div style={{height,position:'relative',flexShrink:0}}>
     <FanRigSingle pose={pose} framing={framing} phaseMark={phaseMark}/>
     <div style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
-    <div data-fit style={{position:'absolute',left:16,top:10,width:245,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':'Rotationsunschärfe (schematisch)'}</div>
+    <div data-fit style={{position:'absolute',left:16,top:10,width:245,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':<>Rotorunschärfe<br/>(schematisch)</>}</div>
   </div>;
 }
 

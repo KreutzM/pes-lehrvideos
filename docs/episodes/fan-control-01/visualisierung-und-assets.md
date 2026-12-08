@@ -31,3 +31,14 @@ Prozedurale Geometrie bevorzugen: keine Fremdasset-Abhängigkeit, instanzierbare
 Reale Hardwarefotos nur nach Freigabe des konkreten Aufbaus, eigener Aufnahme oder geklärter Lizenz; Foto darf nicht durch generiertes Bild ersetzt werden, wenn Pin-/Pegel-Nachweis nötig. Asset-Register: ID, Herkunft/Urheber, Lizenz, Modifikationen, technische Freigabe, Status, Dateihash. Keine geschützten Medien aus Referenzproduktionen übernehmen.
 
 KI-Promptentwurf nur für optionales, ausdrücklich als Illustration markiertes Intro-/Thumbnail-Hintergrundbild: „Generic unbranded axial cooling fan resting on a dark engineering workbench, restrained technical studio lighting, realistic material cues, neutral perspective, empty upper-left space for editable title overlay, no readable text, no wires connected to electronics, no labels, no charts, no numerical readings.“ Negativ: no brand, no CFD, no oscilloscope, no sparks, no impossible blade overlap. Nicht als Gerätefoto oder Innenaufbau interpretieren. Zweiter optionaler Prompt: „Abstract dark blue electronics laboratory backdrop with restrained cyan edge lighting, defocused unidentifiable components, no text, no device pinout, no waveform.“ 3D/Signal/Formeln grundsätzlich prozedural, KI-Bilder nicht für Fachbelege. Keine Generierung in #21.
+
+## Phase C – implementierte Assets (Draft #34)
+
+| Asset-ID | Herkunft / Pfad | Rechte / Modifikation | Status |
+|---|---|---|---|
+| C-RIG | bestehende prozedurale Repo-Geometrie `src/components/three/fan-rig.tsx` | eigener Repo-Code; Einzelinstanz und optionale Phasenmarkierung ergänzt, Pair/S04 standardmäßig unverändert | diagnostisch; unabhängige Sichtprüfung offen |
+| C-PLOT | bestehende wissenschaftliche SVG- und Designkomponenten; `src/episodes/fan-control-01/visuals.tsx`, Szenenmodule | eigener Repo-Code; neue Scope-/Schema-/Formelboards, keine fremden Bilder | diagnostisch |
+| C-TEXT | freigegebene Episode-Dokumente/Sprechertext | eigener Lehrtext; keine vertraulichen Lösungen | redaktionell |
+| C-MODEL | unveränderte numerische API `src/models/fan-control/` | eigener illustrativer Modellcode; keine Messdaten | Modellvertrag A/B, neue Integration C offen |
+
+Keine externen Mediendateien oder neuen Lizenzen. Dateihashes der tatsächlichen Renderinputs sind in den unveränderten Provenienz-Sidecars erfasst; kein frei erfundener Asset-Hash. Quellenkarte referenziert P/N/RM und Åström/Murray aus `quellen-und-annahmen.md`. Kein Branding, keine neuen Sprachfassungen, keine Audio- oder KI-Bildassets.
