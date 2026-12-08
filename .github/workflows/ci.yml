@@ -15,7 +15,22 @@ jobs:
         with:
           node-version: '24'
       # Only the disposable GitHub runner; no production-host changes.
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Verify FFmpeg tools or install with bounded timeouts
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && \
+              timeout 10s ffmpeg -version && timeout 10s ffprobe -version; then
+            echo "Using working runner FFmpeg and ffprobe"
+          else
+            echo "Installing missing or unusable FFmpeg tools on disposable runner"
+            sudo timeout --kill-after=10s 90s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o APT::Update::Error-Mode=any update
+            sudo timeout --kill-after=10s 120s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          timeout 10s ffmpeg -version
+          timeout 10s ffprobe -version
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
@@ -24,7 +39,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       - name: Short 2D PWM render and verified reuse
@@ -35,3 +50,67 @@ jobs:
           npm run render:episode -- --composition Stm32TimerPwm01Branded --profile review --props docs/episodes/timer-pwm-01/render-props.de.json --out out/render-jobs/review/ci-pwm.mp4 --frames 145-174 | tee /tmp/pes-reuse.txt
           grep -F 'Verifiziert wiederverwendet:' /tmp/pes-reuse.txt
           ffprobe -v error -show_streams -show_format -of json out/render-jobs/review/ci-pwm.mp4
+      - name: Short 3D diagnostic render (software requested)
+        run: |
+          set -o pipefail
+          mkdir -p out/three-ci
+          npm run render:episode -- --composition PesThreeSmoke --profile review --props fixtures/three-smoke.json --out out/render-jobs/review/ci-three.mp4 --frames 0-14 --gl swangle --concurrency 2 2>&1 | tee out/three-ci/render.log
+          ffprobe -v error -show_streams -show_format -of json out/render-jobs/review/ci-three.mp4 > out/three-ci/ffprobe.json
+          ffmpeg -v error -xerror -i out/render-jobs/review/ci-three.mp4 -f null -
+          ffmpeg -v error -i out/render-jobs/review/ci-three.mp4 -vf "select='eq(n,0)+eq(n,7)+eq(n,14)'" -fps_mode vfr out/three-ci/frame-%02d.png
+          cp out/render-jobs/review/ci-three.mp4* out/three-ci/
+          node --experimental-strip-types --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {rendererReports,rendererStatus} from "./scripts/benchmark/contract.ts"; const reports=rendererReports(readFileSync("out/three-ci/render.log","utf8")); const status=rendererStatus(reports); writeFileSync("out/three-ci/renderer.json",JSON.stringify({reports,status},null,2)); console.log(status); if (!reports.length) process.exitCode=1;'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-smoke
+          path: out/three-ci/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Short design preview diagnostic renders (FHD normal and HD long)
+        run: |
+          set -o pipefail
+          mkdir -p out/design-ci
+          for pair in diagnostic-fhd:normal review:long; do
+            profile="${pair%:*}"
+            variant="${pair#*:}"
+            target="out/render-jobs/$profile/ci-design-$variant.mp4"
+            mkdir -p "out/design-ci/$variant"
+            npm run render:episode -- --composition DesignPreview --profile "$profile" --props "fixtures/design-preview-$variant.json" --out "$target" --frames 149-163 --concurrency 2 2>&1 | tee "out/design-ci/$variant/render.log"
+            ffprobe -v error -show_streams -show_format -of json "$target" > "out/design-ci/$variant/ffprobe.json"
+            ffmpeg -v error -xerror -i "$target" -f null -
+            ffmpeg -v error -i "$target" -vf "select='eq(n,0)+eq(n,7)+eq(n,14)'" -fps_mode vfr "out/design-ci/$variant/frame-%02d.png"
+            cp "$target" "$target.provenance.json" "out/design-ci/$variant/"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-preview
+          path: out/design-ci/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: H31-1 all seven scenes in FHD and HD (long text)
+        run: |
+          set -o pipefail
+          mkdir -p out/design-h31
+          for profile in diagnostic-fhd review; do
+            for item in comparison:177-181 proportional:299-301 equation:509-511 feedback:599-601 clocks:779-781 limits:929-932 check:1168-1172; do
+              scene="${item%:*}"
+              range="${item#*:}"
+              target="out/render-jobs/$profile/h31-$scene.mp4"
+              dest="out/design-h31/$profile/$scene"
+              mkdir -p "$dest"
+              npm run render:episode -- --composition DesignPreview --profile "$profile" --props fixtures/design-preview-long.json --out "$target" --frames "$range" --concurrency 2 2>&1 | tee "$dest/render.log"
+              ffprobe -v error -show_streams -show_format -of json "$target" > "$dest/ffprobe.json"
+              ffmpeg -v error -xerror -i "$target" -f null -
+              ffmpeg -v error -i "$target" -map 0:v:0 -start_number "${range%-*}" "$dest/frame-%04d.png"
+              cp "$target" "$target.provenance.json" "$dest/"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-h31
+          path: out/design-h31/
+          if-no-files-found: warn
+          retention-days: 7

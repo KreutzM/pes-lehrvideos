@@ -241,3 +241,37 @@ test('R2: ffprobe validates stream timing and tolerates measured AAC rounding', 
     {...video, duration_ts: undefined},
   ]) assert.throws(() => verifyStreams(job, [invalid, audio]));
 });
+
+const diagnosticArgs = ['--composition', 'PesThreeSmoke', '--profile', 'benchmark',
+  '--props', 'fixtures/three-smoke.json', '--out', 'out/render-jobs/benchmark/run.mp4',
+  '--frames', '0-59', '--gl', 'swangle', '--concurrency', '2'];
+
+test('diagnostic job is full HD but never master or publishable', async () => {
+  const options = parseArgs(diagnosticArgs);
+  const {job, files} = await collectInputs(process.cwd(), options);
+  assert.equal(job.artifactRole, 'diagnostic');
+  assert.equal(job.publicationAuthorized, false);
+  assert.equal(job.isProduction, false);
+  assert.deepEqual([job.width, job.height, job.fps, job.frameCount, job.durationInFrames], [1920, 1080, 30, 60, 120]);
+  assert.deepEqual(job.requiredAssets, []);
+  assert.ok(files.some(file => file.path === 'src/episodes/three-smoke/pose.ts'));
+  assert.ok(renderArgs(job, '/tmp/out.mp4', browser).includes('--gl=swangle'));
+  assert.ok(renderArgs(job, '/tmp/out.mp4', browser).includes('--frames=0-59'));
+  assert.notDeepEqual(job, makeJob({...options, gl: 'angle-egl'}, {}));
+  assert.notDeepEqual(job, makeJob({...options, concurrency: 6}, {}));
+  for (const props of [{fps: 30}, {durationInFrames: 120}, {clips: []}, {url: 'https://example.test'}]) {
+    assert.throws(() => makeJob(options, props));
+  }
+  for (const invalid of [
+    diagnosticArgs.map(x => x === 'PesThreeSmoke' ? 'Stm32TimerGrundlagen' : x),
+    diagnosticArgs.map(x => x === '0-59' ? '1-60' : x),
+    diagnosticArgs.map(x => x === '0-59' ? '0-120' : x),
+    diagnosticArgs.map(x => x === 'out/render-jobs/benchmark/run.mp4' ? 'out/render-jobs/benchmark/../x.mp4' : x),
+    diagnosticArgs.filter(x => x !== '--gl' && x !== 'swangle'),
+    [...diagnosticArgs, '--srt', 'fixtures/test.srt'],
+    diagnosticArgs.filter(x => x !== '--frames' && x !== '0-59').map(x => x.replace('benchmark', 'master')),
+  ]) assert.throws(() => parseArgs(invalid));
+  const review = parseArgs(diagnosticArgs.map(x => x.replace('benchmark', 'review').replace('0-59', '0-14')));
+  assert.equal(makeJob(review, {}).width, 1280);
+  assert.equal(makeJob(review, {}).artifactRole, 'diagnostic');
+});
