@@ -44,37 +44,33 @@ Der linke Lüfter bleibt bei ungefähr eintausendzweihundert Umdrehungen pro Min
 
 ## S05 · P-Anteil
 
-Beginnen wir mit der einfachsten Reaktion auf einen Fehler. Wir nehmen einen festen Grundtastgrad und addieren einen Anteil, der proportional zur Regelabweichung ist. Die Proportionalkonstante heißt K P. Sie übersetzt einen Drehzahlfehler in einen zusätzlichen Tastgrad.
+Beginnen wir mit einem festen Grundtastgrad und addieren einen Anteil proportional zur Regelabweichung. Die Konstante K P übersetzt den Drehzahlfehler in einen zusätzlichen Tastgrad.
 
-Bei der gleichen Laständerung bleibt unser Modell mit diesem P-Regler bei ungefähr eintausendfünfhundert Umdrehungen pro Minute stehen. Warum nicht bei eintausendachthundert? Der zusätzliche Tastgrad muss im belasteten Zustand erhalten bleiben. Er entsteht hier aber nur, solange eine Regelabweichung vorhanden ist.
+Bei gleicher Laständerung bleibt unser Modell mit P-Regler bei ungefähr eintausendfünfhundert Umdrehungen pro Minute. Warum? Die zusätzliche Stellgröße entsteht hier nur, solange ein Fehler besteht. Setzen wir im Gleichgewicht die Stellgröße in die Streckengleichung ein. Der Grundtastgrad passt zum unbelasteten Sollwert. Die Abweichung ist daher die äquivalente Laststörung geteilt durch eins plus Streckenverstärkung mal K P.
 
-Setzen wir für den stationären Zustand die Stellgröße in die vereinfachte Streckengleichung ein. Unser Grundtastgrad passte genau zum unbelasteten Sollwert. Die verbleibende Abweichung ist daher die äquivalente Laststörung geteilt durch eins plus Streckenverstärkung mal K P. In diesem Beispiel bleiben dreihundert Umdrehungen pro Minute.
+Verdoppeln wir die kleine Proportionalverstärkung zweimal, bei unveränderter Last und ohne Integralanteil. Die Fehler betragen vierhundert, dreihundert und zweihundert Umdrehungen pro Minute. Mehr Verstärkung hilft hier.
 
-Verdoppeln wir die kleine Proportionalverstärkung zweimal, bei unveränderter Last und ohne Integralanteil. Die verbleibenden Fehler sind vierhundert, dreihundert und zweihundert Umdrehungen pro Minute. Mehr Verstärkung hilft hier. Das kontinuierliche Modell erster Ordnung bleibt dabei stabil.
-
-Jetzt verkleinern wir die Störung und wählen zwei wesentlich größere P-Verstärkungen. Unser digitaler Regler rechnet weiterhin alle fünfzig Millisekunden. Welche Antwort klingt ab?
+Jetzt verkleinern wir die Störung und wählen zwei viel größere P-Verstärkungen. Unser digitaler Regler rechnet alle fünfzig Millisekunden. Welche Antwort klingt ab?
 
 [Denkpause]
 
-Die Abweichung vom jeweiligen Gleichgewicht wechselt bei beiden von Schritt zu Schritt das Vorzeichen. Mit dem Faktor minus null Komma fünf eins fünf wird sie kleiner. Mit minus eins Komma zwei vier zwei wächst sie zunächst. Bei der größeren Verstärkung erreicht die Stellgröße schon nach etwa null Komma sechs fünf Sekunden ihre Grenze. Die tatsächliche Stellgröße bleibt begrenzt; das lineare Wachstum gilt nicht mehr. Das ist eine Folge dieses abgetasteten Lehrmodells, keine allgemeine Instabilität des kontinuierlichen P-Reglers. Wie behalten wir eine zusätzliche Stellgröße, wenn der Fehler null wird?
+Die Abweichung vom jeweiligen Gleichgewicht wechselt in jedem Schritt das Vorzeichen. Mit dem Faktor minus null Komma fünf eins fünf wird sie kleiner; mit minus eins Komma zwei vier zwei wächst sie zunächst. Bei der größeren Verstärkung erreicht der Tastgrad nach null Komma sechs fünf Sekunden seine Grenze. Das lineare Wachstum gilt nicht mehr. Dieses abgetastete Modell zeigt, warum zu viel Verstärkung schaden kann; das kontinuierliche P-Modell erster Ordnung bleibt dagegen stabil. Wie behalten wir eine zusätzliche Stellgröße, wenn der Fehler null wird?
 
 ## S06 · I-Anteil und PI
 
-Dazu betrachten wir nicht nur die Höhe des Fehlers, sondern auch die Fläche zwischen seiner Kurve und der Nullachse. Solange die Ist-Drehzahl unter dem Sollwert liegt, wächst die positive Fehlerfläche. Liegt sie darüber, wird Fläche wieder abgezogen.
+Dazu betrachten wir die Fläche zwischen Fehlerkurve und Nullachse. Unterhalb des Sollwerts wächst die positive Fehlerfläche; oberhalb wird Fläche abgezogen.
 
-Das Integral dieser vorzeichenbehafteten Abweichung, multipliziert mit der Integralkonstante K I, liefert einen weiteren Stellgrößenbeitrag. Die Fläche hat die Einheit Umdrehungen pro Minute mal Sekunden. Die Integralkonstante rechnet sie in einen dimensionslosen Tastgradbeitrag um.
+Das Integral der vorzeichenbehafteten Abweichung, multipliziert mit K I, liefert einen weiteren Stellgrößenbeitrag. Die Fläche hat die Einheit Umdrehungen pro Minute mal Sekunden. K I rechnet sie in einen dimensionslosen Tastgradbeitrag um.
 
-Wir addieren den P-Anteil und diesen I-Anteil zum Grundtastgrad. Jetzt beobachten wir erneut dieselbe Laständerung. Der P-Anteil reagiert auf die aktuelle Abweichung. Der I-Anteil wächst über die Zeit und bleibt auch dann erhalten, wenn der Fehler wieder null ist. In unserem Beispiel sind am Ende rund zwanzig zusätzliche Prozentpunkte notwendig.
+Wir addieren P- und I-Anteil zum Grundtastgrad. Der P-Anteil reagiert auf die aktuelle Abweichung. Der I-Anteil wächst über die Zeit und bleibt auch bei Fehler null erhalten. Hier sind am Ende rund zwanzig zusätzliche Prozentpunkte notwendig. Liegt die Drehzahl kurz über dem Sollwert, verringert der negative Fehler den I-Anteil.
 
-Die Drehzahl kann dabei kurz über dem Sollwert liegen. Eine negative Abweichung verringert dann den I-Anteil.
-
-Halten wir nun K P fest und wiederholen genau die gleiche Laständerung mit drei verschiedenen Integralkonstanten. Welche Kurve reagiert schnell, welche überschwingt?
+Halten wir nun K P fest und wiederholen die gleiche Laständerung mit drei Integralkonstanten. Welche Kurve reagiert schnell, welche überschwingt?
 
 [Denkpause]
 
-Wir markieren ein Band von plus oder minus zwei Prozent um den Sollwert. Das sind sechsunddreißig Umdrehungen pro Minute. Bei der kleinen Integralkonstante bleibt die Drehzahl erst ab dem Tick bei sechzehn Komma neun Sekunden bis zum Ende unseres zwanzig Sekunden langen Versuchs im Band. Beim mittleren Wert sind es eins Komma neun, beim großen eins Komma sechs Sekunden. Das sind Abtastzeitpunkte, keine exakt gemessenen kontinuierlichen Einschwingzeiten.
+Das Band von plus oder minus zwei Prozent entspricht sechsunddreißig Umdrehungen pro Minute. Beim kleinen I-Wert bleiben alle Abtastwerte erst ab sechzehn Komma neun Sekunden bis zum Versuchsende im Band. Beim mittleren sind es eins Komma neun, beim großen eins Komma sechs Sekunden. Das gilt für die Abtastwerte bis zwanzig Sekunden, nicht als exakte kontinuierliche Einschwingzeit.
 
-Dafür überschwingt der große Wert um rund dreiundsechzig Umdrehungen pro Minute, der mittlere nur um rund zwölf. Der kleine überschwingt hier nicht. Keine der drei Stellgrößen erreicht die Sättigung. Der mittlere Wert ist in diesem Beispiel ein Kompromiss aus Geschwindigkeit und Überschwingen, kein allgemeines Optimum. Wie setzen wir das Integral digital um?
+Dafür überschwingt der große Wert um rund dreiundsechzig Umdrehungen pro Minute, der mittlere um rund zwölf. Der kleine überschwingt hier nicht. Keine Stellgröße erreicht die Sättigung. Der mittlere Wert ist ein Beispiel für einen Kompromiss, kein allgemeines Optimum. Wie setzen wir das Integral digital um?
 
 ## S07 · Digitaler Regler
 
@@ -96,12 +92,12 @@ Eine einfache Anti-Windup-Idee ist, das weitere Aufladen an der Grenze zu verhin
 
 ## S09 · Transfer
 
-Zum Schluss drei kurze Prüfungen. Zwischen zwei steigenden Tachoflanken messen Sie fünfzehn Millisekunden. Wie groß ist die Drehzahl bei zwei Perioden pro Umdrehung?
+Zwischen zwei steigenden Tachoflanken messen Sie fünfzehn Millisekunden. Welche Drehzahl ergibt sich bei zwei Perioden pro Umdrehung?
 
 [Denkpause]
 
-Zweitausend Umdrehungen pro Minute. Zweite Frage: Die Ist-Drehzahl ist größer als der Sollwert, und die Stellgröße liegt an der oberen Grenze. Darf der I-Anteil kleiner werden?
+Zweitausend Umdrehungen pro Minute. Die Ist-Drehzahl liegt oberhalb des Sollwerts, die Stellgröße an der oberen Grenze. Darf der I-Anteil sinken?
 
 [Denkpause]
 
-Ja. Der Fehler ist negativ; der Speicher darf sich entladen. Zwei Sollwertsprünge im selben Lehrmodell: von achtzehnhundert auf neunzehnhundert und auf zweitausend. Teilen wir die Drehzahländerung jeweils durch die Sollwertänderung, liegen die Kurven im linearen, ungesättigten Fall übereinander. Bei Sättigung gilt das nicht, wie eben gesehen. Ein realer Lüfter kann sich an verschiedenen Arbeitspunkten zusätzlich anders verhalten. Und warum haben wir drei verschiedene Zeitbasen? Der PWM-Timer erzeugt das Steuersignal. Die Tachoperiode folgt der Bewegung. Die Regler-Abtastzeit bestimmt, wann wir rechnen. Zusammen bilden diese Funktionen einen geschlossenen Wirkungsablauf. Die Werte unseres Prüfstands waren illustrative Modellwerte. Für einen realen Aufbau müssen wir die Kennlinie, die elektrischen Signale und das dynamische Verhalten getrennt überprüfen.
+Ja, der Fehler ist negativ. Zwei Sollwertsprünge: von achtzehnhundert auf neunzehnhundert und auf zweitausend. Teilen wir die Drehzahländerung durch die Sollwertänderung, liegen die Kurven im linearen, ungesättigten Modell übereinander. Bei Sättigung gilt das nicht. Reale Lüfter können sich je nach Arbeitspunkt anders verhalten. Warum drei Zeitbasen? PWM erzeugt das Steuersignal. Die Tachoperiode folgt der Bewegung. Die Regler-Abtastzeit bestimmt, wann wir rechnen. Unser Prüfstand zeigt Lehrmodellwerte, keine Messung. Prüfen Sie beim realen Aufbau Kennlinie, Signale und Dynamik getrennt.
