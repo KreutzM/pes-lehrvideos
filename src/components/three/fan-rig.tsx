@@ -1,11 +1,12 @@
-import {useEffect,useLayoutEffect,useMemo} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef} from 'react';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {readRenderer,rendererMarker} from './renderer-info';
 
 const bladeCount=7;
-const width=1760,height=236,zoom=52;
+import {rigWidth,rigCenters,rigMargin} from '../../episodes/fan-control-demo/layout';
+import type {Framing} from '../../episodes/fan-control-demo/layout';
 type Pose={theta:number;resolved:boolean};
 
 /** Generic, dimensionless visualization; not a measured CAD profile.
@@ -55,13 +56,13 @@ function resources(){
     blur:Array.from({length:6},(_,i)=>new THREE.RingGeometry(.46+i*.18,.46+(i+1)*.18,96)),
   };
   const mat={
-    housing:new THREE.MeshStandardMaterial({color:'#344756',roughness:.48,metalness:.18}),
-    rim:new THREE.MeshStandardMaterial({color:'#708797',roughness:.38,metalness:.32}),
-    hub:new THREE.MeshStandardMaterial({color:'#435e70',roughness:.38,metalness:.20}),
-    blade:new THREE.MeshStandardMaterial({color:'#91b5c5',roughness:.42,metalness:.22,side:THREE.DoubleSide}),
+    housing:new THREE.MeshStandardMaterial({color:'#526775',roughness:.43,metalness:.15}),
+    rim:new THREE.MeshStandardMaterial({color:'#93a9b5',roughness:.35,metalness:.23}),
+    hub:new THREE.MeshStandardMaterial({color:'#627d8b',roughness:.36,metalness:.18}),
+    blade:new THREE.MeshStandardMaterial({color:'#a7c7d5',roughness:.39,metalness:.18,side:THREE.DoubleSide}),
     screw:new THREE.MeshStandardMaterial({color:'#c6d3db',roughness:.27,metalness:.65}),
     dark:new THREE.MeshStandardMaterial({color:'#142532',roughness:.7}),
-    blur:Array.from({length:6},(_,i)=>new THREE.MeshBasicMaterial({color:'#8eafbe',transparent:true,opacity:[.22,.31,.38,.34,.28,.14][i],depthWrite:false,side:THREE.DoubleSide})),
+    blur:Array.from({length:6},(_,i)=>new THREE.MeshStandardMaterial({color:'#91b3c5',roughness:.5,metalness:.1,transparent:true,opacity:[.17,.23,.27,.25,.19,.09][i],depthWrite:false,side:THREE.DoubleSide})),
   };
   const triangles=(g:THREE.BufferGeometry)=>(g.index?.count??g.getAttribute('position').count)/3;
   const fixed=triangles(geom.housing)+triangles(geom.rim)+4*triangles(geom.strut)+4*triangles(geom.screw)+4*triangles(geom.slot)+triangles(geom.hub)+triangles(geom.cap);
@@ -79,9 +80,23 @@ function resources(){
   }};
 }
 type Resources=ReturnType<typeof resources>;
-const Fan=({x,pose,res}:{x:number;pose:Pose;res:Resources})=>{
+const Fan=({center,pose,res,framing}:{center:number;pose:Pose;res:Resources;framing:Framing})=>{
   const {geom:g,mat:m}=res;
-  return <group position={[x,0,0]} dispose={null}>
+  const group=useRef<THREE.Group>(null);
+  const x=(center-rigWidth/2)/framing.zoom;
+  useLayoutEffect(()=>{
+    // Actual geometry vertices, after all mesh/rotor/local-pose transforms.
+    // Includes hidden representation as conservative guard. Fixed camera
+    // maps world x/y directly to native design pixels.
+    if(!group.current)return;
+    group.current.updateWorldMatrix(true,true);
+    const b=new THREE.Box3().setFromObject(group.current,true);
+    const left=rigWidth/2+b.min.x*framing.zoom,right=rigWidth/2+b.max.x*framing.zoom;
+    const top=framing.height/2-b.max.y*framing.zoom,bottom=framing.height/2-b.min.y*framing.zoom;
+    if(left<center-440+rigMargin||right>center+440-rigMargin||top<rigMargin||bottom>framing.height-rigMargin)
+      throw new RangeError('S04 actual rig framing: '+JSON.stringify({left,right,top,bottom,center,framing}));
+  },[center,framing,pose]);
+  return <group ref={group} position={[x,0,0]} rotation={[framing.pitch,framing.yaw,0]} dispose={null}>
     <group name="stator">
       <mesh position={[0,0,-.40]} geometry={g.housing} material={m.housing}/>
       <mesh position={[0,0,.03]} geometry={g.rim} material={m.rim}/>
@@ -103,14 +118,15 @@ const Fan=({x,pose,res}:{x:number;pose:Pose;res:Resources})=>{
     <mesh position={[0,0,.13]} scale={[1,1,.21]} geometry={g.cap} material={m.hub}/>
   </group>;
 };
-function Camera({progress}:{progress:number}){
+function Camera({framing}:{framing:Framing}){
   const camera=useThree(s=>s.camera);
   useLayoutEffect(()=>{
-    // Orthographic equal scale; pitch is common to both rigs.
-    const pitch=.29*(1-progress),yaw=.25*(1-progress);
-    camera.position.set(10*Math.sin(yaw)*Math.cos(pitch),10*Math.sin(pitch),10*Math.cos(yaw)*Math.cos(pitch));
-    camera.lookAt(0,0,0);camera.updateMatrixWorld();
-  },[camera,progress]);
+    if(!(camera instanceof THREE.OrthographicCamera))throw new Error('S04 needs orthographic camera');
+    camera.position.set(0,0,20);camera.lookAt(0,0,0);
+    camera.left=-rigWidth/2;camera.right=rigWidth/2;
+    camera.top=framing.height/2;camera.bottom=-framing.height/2;
+    camera.zoom=framing.zoom;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  },[camera,framing]);
   return null;
 }
 function Report(){
@@ -120,20 +136,21 @@ function Report(){
   },[gl]);
   return null;
 }
-function Pair({open,pi,progress}:{open:Pose;pi:Pose;progress:number}){
+function Pair({open,pi,framing}:{open:Pose;pi:Pose;framing:Framing}){
   const res=useMemo(resources,[]);
   useEffect(()=>()=>res.dispose(),[res]);
   return <>
-    <Camera progress={progress}/><Report/>
-    <ambientLight intensity={.85}/>
-    <directionalLight position={[3,6,8]} intensity={2.2}/>
-    <directionalLight position={[-5,2,3]} intensity={1.1}/>
-    <Fan x={-440/zoom} pose={open} res={res}/><Fan x={440/zoom} pose={pi} res={res}/>
+    <Camera framing={framing}/><Report/>
+    <ambientLight intensity={1.05}/>
+    <directionalLight position={[3,6,8]} intensity={3.0}/>
+    <directionalLight position={[-5,2,3]} intensity={1.4}/>
+    <directionalLight position={[0,-4,-3]} intensity={1.1}/>
+    <Fan center={rigCenters[0]} pose={open} res={res} framing={framing}/><Fan center={rigCenters[1]} pose={pi} res={res} framing={framing}/>
   </>;
 }
 /** One context, one orthographic comparison scale, shared geometry/materials. */
-export const FanRigPair=({open,pi,progress}:{open:Pose;pi:Pose;progress:number})=>
-  <ThreeCanvas width={width} height={height} dpr={1} orthographic camera={{zoom,position:[0,0,10],near:.1,far:50}}>
+export const FanRigPair=({open,pi,framing}:{open:Pose;pi:Pose;framing:Framing})=>
+  <ThreeCanvas width={rigWidth} height={framing.height} dpr={1} orthographic camera={{zoom:framing.zoom,position:[0,0,20],near:.1,far:50}}> 
     <color attach="background" args={['#071728']}/>
-    <Pair open={open} pi={pi} progress={progress}/>
+    <Pair open={open} pi={pi} framing={framing}/>
   </ThreeCanvas>;

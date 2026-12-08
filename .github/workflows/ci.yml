@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -123,7 +123,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/fan-demo-ci
-          for item in start:fan-reference-fhd:normal:0-2 disturbance:review:long:625-634 feedback:fan-reference-fhd:normal:1017-1025 formula:review:long:1199-1201 overshoot:fan-reference-fhd:normal:1563-1565 end:fan-reference-fhd:normal:1887-1895; do
+          for item in start:fan-reference-fhd:normal:0-2 camera60:fan-reference-fhd:long:59-61 camera120:review:normal:119-121 camera180:review:long:179-181 camera240:fan-reference-fhd:normal:239-241 freeze300:fan-reference-fhd:long:300-302 freeze450:review:long:449-451 disturbance:review:long:625-634 firsttick:fan-reference-fhd:normal:648-652 feedback:fan-reference-fhd:normal:1017-1022 morph:fan-reference-fhd:long:1056-1058 block:review:normal:1094-1096 formula:review:long:1199-1201 overshoot:fan-reference-fhd:normal:1563-1565 end:fan-reference-fhd:long:1889-1892 final:review:normal:2247-2249; do
             IFS=: read -r name profile variant range <<< "$item"
             target="out/render-jobs/$profile/ci-fan-$name.mp4"
             dest="out/fan-demo-ci/$name"

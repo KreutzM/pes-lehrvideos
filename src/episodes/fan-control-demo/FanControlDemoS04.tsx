@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useLayoutEffect,useRef} from 'react';
 import {useCurrentFrame,useVideoConfig} from 'remotion';
 import {ScientificCanvas,ScientificTitle,ModelStatus,SignalPlot,EquationBlock,BlockDiagram,panelStyle} from '../../components/scientific';
 import type {DiagramNode,DiagramEdge,SignalSeries} from '../../components/scientific';
@@ -12,17 +12,40 @@ import {copy as c} from './strings';
 export type FanControlDemoProps={longText:boolean};
 const col=s.color;
 const fmt=(n:number,digits=0)=>formatValue(n,'de',digits);
-const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
+import {fanFraming,smooth,rigTop,cardTop,cardHeight,cardGap,cardWidth,footerTop} from './layout';
 const box=(top:number,height:number):React.CSSProperties=>({position:'absolute',top,left:0,width:1760,height});
 
 function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:string}){
-  return <div style={{...panelStyle,height:106,padding:'8px 20px',display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:'4px solid '+accent}}>
-    <div><div style={{fontWeight:700,fontSize:32,color:accent}}>{title}</div>
-      <div style={{fontSize:30,fontVariantNumeric:'tabular-nums'}}>{c.physical} ≈ <strong style={{fontSize:40}}>{fmt(state.n)} rpm</strong></div></div>
-    <div style={{width:305,flexShrink:0,fontSize:30,fontVariantNumeric:'tabular-nums'}}>
-      <div>{c.duty} ≈ {fmt(state.u*100,1)} %</div>
-      <div style={{background:col.grid,height:10,borderRadius:5,marginTop:5}}><div style={{width:(state.u*100)+'%',height:10,background:accent,borderRadius:5}}/></div>
-      <div style={{display:'flex',justifyContent:'space-between',fontSize:30,color:col.muted}}><span>0</span><span>100 %</span></div>
+  const card=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const el=card.current;
+    if(!el)return;
+    // Real font fallback/HD scale: check every text ink rectangle against
+    // its allocated cell AND card interior. No truncation or hidden overflow.
+    const outer=el.getBoundingClientRect();
+    const scale=outer.width/cardWidth;
+    for(const cell of Array.from(el.querySelectorAll<HTMLElement>('[data-readout-cell]'))){
+      const bounds=cell.getBoundingClientRect();
+      const range=document.createRange();range.selectNodeContents(cell);
+      for(const rect of Array.from(range.getClientRects())){
+        if(rect.left<bounds.left-1||rect.right>bounds.right+1||rect.top<outer.top+4*scale||rect.bottom>outer.bottom-4*scale)
+          throw new RangeError('S04 readout overflow: '+cell.textContent);
+      }
+    }
+  });
+  const nowrap:React.CSSProperties={whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'};
+  return <div ref={card} style={{...panelStyle,height:cardHeight,padding:'8px 20px',borderTop:'4px solid '+accent,display:'grid',gridTemplateRows:'38px 70px',rowGap:4}}>
+    <div data-readout-cell style={{fontWeight:700,fontSize:32,color:accent,...nowrap}}>{title}</div>
+    <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 390px',gap:24,alignItems:'center'}}>
+      <div data-readout-cell style={{fontSize:30,...nowrap}}>{c.physical} ≈ <strong style={{fontSize:40}}>{fmt(state.n)} rpm</strong></div>
+      <div style={{display:'grid',gap:4}}>
+        <div style={{display:'flex',justifyContent:'space-between',fontSize:30,...nowrap}}>
+          <span data-readout-cell>{c.duty}</span><strong data-readout-cell>≈ {fmt(state.u*100,1)}&nbsp;%</strong>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'20px 1fr 94px',gap:12,alignItems:'center',color:col.muted,fontSize:30,...nowrap}}>
+          <span data-readout-cell>0</span><div style={{background:col.grid,height:10,borderRadius:5}}><div style={{width:(state.u*100)+'%',height:10,background:accent,borderRadius:5}}/></div><span data-readout-cell style={{textAlign:'right'}}>100&nbsp;%</span>
+        </div>
+      </div>
     </div>
   </div>;
 }
@@ -97,6 +120,7 @@ export const FanControlDemoS04:React.FC<FanControlDemoProps>=({longText})=>{
   const snap=demoSnapshot(frame),{cursor,open,pi,disturbed}=snap;
   const feedback=cursor.beat==='feedback',recovery=cursor.beat==='recovery',end=cursor.beat==='end';
   const predict=cursor.beat==='predict',intro=cursor.beat==='intro';
+  const framing=fanFraming(frame);
   const diagram=smooth((frame-1020)/75);
   const poseA=rotorMode(frame,open.state),poseB=rotorMode(frame,pi.state);
   const plotTime=open.state.relativeSeconds;
@@ -107,52 +131,56 @@ export const FanControlDemoS04:React.FC<FanControlDemoProps>=({longText})=>{
   ];
   const delta=pi.state.n-pi.state.r;
   const detail=recovery&&plotTime>=2&&plotTime<=5;
-  const message=intro?c.intro:predict?c.noDisturbance:feedback?c.feedback:end?(frame<2070?c.ending:c.next):
-    recovery&&delta>.5?'PI kurz über Soll: n − r ≈ '+fmt(delta)+' rpm':recovery?c.recovery:c.reaction;
+  const message=intro?c.intro:predict?c.noDisturbance:feedback?c.feedback:end?c.source:
+    recovery&&delta>.5?'PI kurz über Soll: n − r ≈ '+fmt(delta)+' rpm':recovery?c.recovery:
+    pi.state.u>open.state.u?c.reaction:open.state.relativeSeconds===0?c.reactionStart:c.reactionBeforeTick;
+  const tLabel=cursor.side==='left'?'0⁻':fmt(plotTime,3);
+  const early=frame<600;
+  const infoHeight=framing.infoHeight;
+  const endSummary=end&&frame>=2070;
   return <ScientificCanvas width={width} height={height}>
     <div style={{position:'relative',width:1760,height:863,fontVariantNumeric:'tabular-nums'}}>
       <div style={box(0,100)}><ScientificTitle eyebrow={c.eyebrow} title={longText?c.longTitle:c.title}
         aside={<ModelStatus label={c.simulation} detail={c.ideal}/>}/></div>
-      <div style={{...box(114,106),display:'grid',gridTemplateColumns:'1fr 1fr',gap:40}}>
+      <div style={{...box(cardTop,cardHeight),display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:cardGap}}>
         <RigReadout state={open.state} title={longText?c.longOpen:c.open} accent={col.amber}/>
         <RigReadout state={pi.state} title={longText?c.longPi:c.pi} accent={col.accent}/>
       </div>
-      <div style={box(230,236)}>
+      <div style={box(rigTop,framing.height)}>
         {diagram<1&&<div style={{position:'absolute',inset:0,opacity:1-diagram}}>
-          <FanRigPair open={poseA} pi={poseB} progress={smooth(frame/240)}/>
+          <FanRigPair open={poseA} pi={poseB} framing={framing}/>
         </div>}
         {diagram>0&&<div style={{position:'absolute',inset:0,opacity:diagram}}><FeedbackDiagram/></div>}
-        {diagram===0&&(disturbed||predict)&&<svg width={1760} height={236} aria-label={disturbed?'Gleiche Laststörung beider Systeme':'Vorschau der Laststörung'} style={{position:'absolute',inset:0,fontFamily:s.font.family}}>
+        {diagram===0&&(disturbed||predict)&&<svg width={1760} height={framing.height} viewBox={`0 0 1760 ${framing.height}`} aria-label={disturbed?'Gleiche Laststörung beider Systeme':'Vorschau der Laststörung'} style={{position:'absolute',inset:0,fontFamily:s.font.family}}>
           <g stroke={col.muted} fill="none" strokeWidth="3" strokeDasharray={disturbed?undefined:'9 7'}>
-            <path d="M 680 116 H 565 l 12 -9 M 565 116 l 12 9 M 1080 116 H 1195 l -12 -9 M 1195 116 l -12 9"/>
+            <path d="M 705 116 H 645 l 12 -9 M 645 116 l 12 9 M 1055 116 H 1115 l -12 -9 M 1115 116 l -12 9" transform={`translate(0 ${framing.height/2-116})`}/>
           </g>
-          <g fontSize={30} fill={col.muted} textAnchor="middle">
+          <g fontSize={30} fill={col.muted} textAnchor="middle" transform={`translate(0 ${framing.height/2-116})`}>
             <text x="880" y="106">{disturbed?'Äquivalente Last':'Gleiche Zusatzlast?'}</text>
             <text x="880" y="146">{disturbed?'d = '+fmt(open.state.d)+' rpm':'Noch d = '+fmt(open.state.d)+' rpm'}</text>
           </g>
         </svg>}
       </div>
-      <div style={{...box(474,40),display:'flex',justifyContent:'space-between',fontSize:30,color:col.muted}}>
-        <span>T = {fmt(open.state.globalSeconds,3)} s · {cursor.frozen?(cursor.side==='left'?'Freeze · linksseitig':'Freeze'):'Zeitlupe '+fmt(cursor.rate*100,1)+' %'}</span>
-        <span>{diagram<1?(poseA.resolved?c.still:c.blur):'Idealisierte Rückführung · yₖ gehalten'}</span>
+      <div style={{...box(framing.clockTop,40),display:'flex',justifyContent:'space-between',fontSize:30,color:col.muted}}>
+        <span style={{whiteSpace:'nowrap'}}>T = {fmt(open.state.globalSeconds,3)} s · t = T − 1 s = {tLabel} s · {cursor.frozen?'Freeze':'Tempo '+fmt(cursor.rate*100,1)+' %'}</span>
+        <span style={{whiteSpace:'nowrap'}}>{end?'r = '+fmt(pi.state.r)+' rpm · yₖ ≈ '+fmt(pi.state.y!)+' rpm · eₖ ≈ '+fmt(pi.state.e!)+' rpm':diagram<1?(poseA.resolved?c.still:c.blur):'Idealisierte Rückführung · yₖ gehalten'}</span>
       </div>
-      <div style={box(520,305)}>
-        {intro?<div style={{...panelStyle,height:305,display:'flex',flexDirection:'column',justifyContent:'center',gap:24}}>
-          <div style={{fontSize:50,fontWeight:700}}>Zwei identische Modelllüfter</div><div>Sollwert r = {fmt(open.state.r)} rpm · gleicher Ausgangszustand</div>
-          <div style={{display:'flex',gap:40}}><span style={{flex:1,color:col.amber}}>○ Links bleibt der Befehl fest.</span><span style={{flex:1,color:col.accent}}>□ Rechts wird der Istwert zurückgeführt.</span></div>
-        </div>:predict&&frame<480?<div style={{...panelStyle,height:305,display:'flex',flexDirection:'column',justifyContent:'center',gap:24}}>
-          <div style={{fontWeight:700,fontSize:30,color:col.accent}}>Denkpause · Modellzeit steht</div>
-          <div style={{fontSize:48,fontWeight:700}}>{longText?c.longQuestion:c.question}</div>
-          <div style={{fontSize:36,color:col.muted}}>{c.pending}</div>
-        </div>
-        :feedback?<ErrorBoard state={pi.state}/>:<div style={{display:'flex',gap:16}}>
+      <div style={box(framing.infoTop,early?infoHeight:305)}>
+        {early?<div style={{...panelStyle,height:infoHeight,padding:'12px 24px',display:'flex',flexDirection:'column',justifyContent:'center',gap:8}}>
+          <div style={{fontSize:36,fontWeight:700}}>{intro?'Zwei identische Modelllüfter':longText?c.longQuestion:c.question}</div>
+          <div style={{fontSize:30,color:col.muted}}>{intro?'Sollwert r = '+fmt(open.state.r)+' rpm · links festes u, rechts Rückführung':c.pending}</div>
+        </div>:endSummary?<div style={{...panelStyle,height:305,display:'flex',flexDirection:'column',justifyContent:'center',gap:22}}>
+          <div style={{fontSize:44,fontWeight:700}}>Rückmeldung allein genügt nicht.</div>
+          <div style={{fontSize:36}}>Das Regelgesetz entscheidet. PI kompensiert hier die konstante Modellstörung annähernd.</div>
+          <div style={{fontSize:36,color:col.accent}}>{c.next}</div>
+        </div>        :feedback?<ErrorBoard state={pi.state}/>:<div style={{display:'flex',gap:16}}>
           <SignalPlot id="s04-response" width={detail?1100:1760} legendWidth={detail?400:660} height={305} title={c.plotTitle} description={c.plotDescription}
             xLabel={detail?'t [s]':c.x} yLabel={c.y} unit="rpm" xDomain={[0,10]} yDomain={[0,2400]} cursor={plotTime}
             locale="de" series={lines} missingLabel={c.missing} events={disturbed?[{time:0,label:detail?'Last d':c.disturbance}]:[]}/>
           {detail&&<OvershootDetail lines={lines} time={plotTime}/>}
         </div>}
       </div>
-      <div style={{...box(830,33),fontSize:30,color:end?col.text:col.muted,display:'flex',justifyContent:'space-between',gap:16}}>
+      <div style={{...box(footerTop,33),fontSize:30,color:end?col.text:col.muted,display:'flex',justifyContent:'space-between',gap:16}}>
         <span>{message}</span>
       </div>
     </div>
