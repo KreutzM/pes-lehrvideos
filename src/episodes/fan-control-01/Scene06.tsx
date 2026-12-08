@@ -13,7 +13,7 @@ export function Scene06(props:SceneProps){
   return <Shell {...props} title="I-Anteil: die vorzeichenbehaftete Fehlerfläche" foot={comparison?'M4 · Kp = 1/3000 · d = 600 rpm · Bandnachweis nur an Ticks bis t = 20 s':'M2-PI · yₖ und eₖ am Reglertick gehalten · I ist ein Tastgradbeitrag'}>
     {!comparison?<>
       <Plot id="s06-area" title="Fehlerfläche · positive und negative Rechtecke" unit="rpm" xDomain={[0,c.beat==='area'||c.beat==='integral'?3:10]} yDomain={[-100,400]}
-        cursor={t} xDivisions={c.beat==='area'||c.beat==='integral'?3:5} yDivisions={5} height={300}
+        cursor={t} xDivisions={c.beat==='area'||c.beat==='integral'?3:5} yDivisions={5} height={248}
         series={[Line(snap.history.e,'e','Fehler eₖ','closed')]} signedIntervals={errorRectangles(snap)}/>
       <Cards items={[{label:'Aktuelle Abweichung eₖ',value:fmt(s.e)+' rpm'},{label:'I-Speicher',value:fmt(s.I,3),note:'dimensionslos'},{label:'Tastgrad u',value:percent(s.u)}]}/>
       <Formula note={c.beat==='integral'?'Fläche in rpm·s; Ki in Duty/(rpm·s).':c.beat==='pi-end'?'Bei e ≈ 0 bleibt der zusätzliche I-Beitrag erhalten.':'Positive Fehlerfläche lädt den Speicher; negative Fläche baut ihn ab.'}>
@@ -24,7 +24,7 @@ export function Scene06(props:SceneProps){
       <Question detail="Kp, Last und Startzustand bleiben gleich.">Welche Kurve reagiert schnell, welche überschwingt?</Question>
     </>:<>
       <Plot id={zoom?'s06-zoom':'s06-m4'} title={zoom?'M4 · gemeinsamer Detailmaßstab':'M4 · drei Integralkonstanten'} unit="rpm" xDomain={[0,zoom?3:20]} yDomain={[1500,1900]} cursor={t}
-        height={405} xDivisions={zoom?3:4} yDivisions={4}
+        height={385} xDivisions={zoom?3:4} yDivisions={4}
         band={{low:1764,high:1836,label:'Band: 1764–1836 rpm'}}
         series={[...ss.map((item,i)=>Line(item.history.n,'n'+i,gains[i],roles[i])),Line(snap.history.r,'r','Soll r','target')]}/>
       {metrics?<Cards items={metrics.map((m,i)=>({label:gains[i],

@@ -32,7 +32,7 @@ const edges:readonly DiagramEdge[]=[
 ];
 function MCU(){
   return <BlockDiagram id="s07-mcu" title="Abstrakte Mikrocontroller-Architektur" description="Sollwertpfad, Zeitstempel, periodische Regelung, autonomer PWM-Timer und Anzeige"
-    width={1760} height={535} time={0} nodes={nodes} edges={edges} signalLegend="Information / Ereignis" energyLegend="Versorgung separat"/>;
+    width={1760} height={525} time={0} nodes={nodes} edges={edges} signalLegend="Information / Ereignis" energyLegend="Versorgung separat"/>;
 }
 export function Scene07(props:SceneProps){
   const c=props.cursor,snap=episodeSnapshots(c)[0],s=snap.state,t=s.relativeSeconds;
@@ -58,7 +58,7 @@ export function Scene07(props:SceneProps){
         series={[Line(snap.history.u,'u','uₖ','duty',v=>100*v)]}/>
     </>:<>
       <Cards items={[{label:'r',value:fmt(s.r)+' rpm'},{label:'yₖ',value:fmt(s.y)+' rpm'},{label:'eₖ',value:fmt(s.e)+' rpm'},{label:'Pₖ',value:fmt(s.P,4)}]}/>
-      <Formula note="Für den aktuellen Tastgrad gilt der alte Speicher Iₖ, nicht der neue Kandidat.">uₖ = clip(u₀ + Pₖ + Iₖ, 0, 1) = {percent(s.u)}</Formula>
+      <Formula>uₖ = clip(u₀ + Pₖ + Iₖ, 0, 1) = {percent(s.u)}</Formula>
       <Cards items={[{label:'Alter I-Speicher',value:fmt(s.I,4)},{label:'ΔI = Ki·Tₐ·eₖ',value:fmt(next-s.I,4)},{label:'Kandidat Iₖ₊₁',value:fmt(next,4),note:'Erst am nächsten Tick wirksam'}]}/>
       <Formula>Iₖ₊₁ = Iₖ + Ki·Tₐ·eₖ</Formula>
     </>}

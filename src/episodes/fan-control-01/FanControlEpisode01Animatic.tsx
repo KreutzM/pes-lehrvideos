@@ -18,7 +18,7 @@ export type AnimaticProps={longText:boolean};
 function Title(props:SceneProps){
   return <Shell {...props} title="Lüfterregelung verstehen" foot="Stumme diagnostische Animatic · keine Publikationsfreigabe">
     <Panel height={470} style={{padding:64,display:'flex',flexDirection:'column',justifyContent:'center',borderLeft:'6px solid '+col.accent}}>
-      <div data-fit style={{fontSize:76,fontWeight:700,lineHeight:1.15}}>Vom PWM-Signal<br/>zum digitalen PI-Regler</div>
+      <div data-fit style={{fontSize:76,fontWeight:700,lineHeight:1.3}}>Vom PWM-Signal<br/>zum digitalen PI-Regler</div>
       <div data-fit style={{fontSize:38,color:col.muted,marginTop:36}}>Virtueller Prüfstand · Signal, Messung und Regelung</div>
     </Panel>
   </Shell>;

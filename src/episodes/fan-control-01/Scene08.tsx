@@ -23,7 +23,7 @@ export function Scene08(props:SceneProps){
     </>:c.beat==='return'?<>
       <Cards items={[{label:'Sollwert r nach Sprung',value:fmt(s.r)+' rpm'},{label:'Modellzeit t',value:fmt(t)+' s'},{label:'Richtung des Fehlers',value:'negativ'}]}/>
       {current}
-      <Formula note="Ohne AW bleibt der überladene I-Speicher zunächst bestehen. Mit AW kann u sofort sinken.">Gleiche Störung? Nein: gleicher Sollwertrücksprung, unterschiedliche Reglerzustände.</Formula>
+      <Formula note="Ohne AW bleibt der überladene I-Speicher zunächst bestehen. Mit AW kann u sofort sinken.">Gleicher Sollwertrücksprung, unterschiedliche Reglerzustände.</Formula>
     </>:c.beat==='discharge'||c.beat==='undershoot'?<>
       <Plot id="s08-n" title="Rückkehr zur kleineren Soll-Drehzahl" unit="rpm" xDomain={[0,6]} yDomain={[1500,3700]} cursor={t} height={310} yDivisions={4}
         series={[Line(ss[0].history.n,'n0','Ohne AW','open'),Line(ss[1].history.n,'n1','Mit AW','closed'),Line(ss[0].history.r,'r','Soll r','target')]}/>

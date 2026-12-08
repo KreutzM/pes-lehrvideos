@@ -28,6 +28,16 @@ export function Shell({cursor,title,children,foot,longText}:SceneProps&{title:st
     if(!root)return;
     const rect=root.getBoundingClientRect();
     const scale=rect.width/1760;
+    const stage=root.querySelector<HTMLElement>('[data-stage]');
+    const footer=root.querySelector<HTMLElement>('[data-foot]');
+    if(stage&&footer){
+      const s=stage.getBoundingClientRect(),f=footer.getBoundingClientRect();
+      for(const child of Array.from(stage.children)){
+        const b=child.getBoundingClientRect();
+        if(b.top<s.top-1||b.left<s.left-1||b.right>s.right+1||b.bottom>f.top-4*scale)
+          throw new RangeError('Episode stage bounds: '+cursor.segment.id+'/'+cursor.beat+' child='+b.bottom+' footer='+f.top);
+      }
+    }
     for(const node of Array.from(root.querySelectorAll<HTMLElement>('[data-fit]'))){
       const bounds=node.getBoundingClientRect();
       const range=document.createRange();range.selectNodeContents(node);
@@ -35,15 +45,15 @@ export function Shell({cursor,title,children,foot,longText}:SceneProps&{title:st
         if(ink.width===0||ink.height===0)continue;
         if(ink.left<bounds.left-1||ink.right>bounds.right+1||ink.top<bounds.top-1||ink.bottom>bounds.bottom+1||
           ink.left<rect.left-1||ink.right>rect.right+1||ink.top<rect.top-1||ink.bottom>rect.bottom+1)
-          throw new RangeError('Episode text bounds: '+node.textContent+' scale='+scale);
+          throw new RangeError('Episode text bounds: '+node.textContent+' scale='+scale+' ink='+JSON.stringify(ink.toJSON())+' box='+JSON.stringify(bounds.toJSON()));
       }
     }
   });
   return <ScientificCanvas width={width} height={height}>
     <div ref={content} style={{width:1760,height:790,position:'relative',flexShrink:0}}>
       <ScientificTitle eyebrow={cursor.segment.id==='TITLE'||cursor.segment.id==='SOURCES'?'Lüfterregelung verstehen':cursor.segment.id+' · '+(longText?'Illustratives, nicht kalibriertes Lehrmodell':'Illustratives Lehrmodell')} title={title}/>
-      <div style={{position:'absolute',top:118,left:0,width:1760,height:610,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
-      <div data-fit style={{position:'absolute',top:744,left:0,right:0,height:46,fontSize:30,color:col.muted,borderTop:'2px solid '+col.grid,paddingTop:6,boxSizing:'border-box'}}>{foot??'Simulation · keine Messung an einem realen Lüfter'}</div>
+      <div data-stage style={{position:'absolute',top:118,left:0,width:1760,height:610,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
+      <div data-fit data-foot style={{position:'absolute',top:744,left:0,right:0,height:46,fontSize:30,color:col.muted,borderTop:'2px solid '+col.grid,paddingTop:6,boxSizing:'border-box'}}>{foot??'Simulation · keine Messung an einem realen Lüfter'}</div>
     </div>
   </ScientificCanvas>;
 }
@@ -51,8 +61,8 @@ export function Panel({children,height,style}:{children:ReactNode;height?:number
   return <div style={{...panelStyle,height,flexShrink:0,...style}}>{children}</div>;
 }
 export function Formula({children,note}:{children:ReactNode;note?:ReactNode}){
-  return <Panel><div data-fit style={{fontSize:50,fontFamily:s.font.math,lineHeight:1.3,color:col.text}}>{children}</div>
-    {note&&<div data-fit style={{fontSize:32,color:col.muted,marginTop:16,lineHeight:1.25}}>{note}</div>}</Panel>;
+  return <Panel style={{padding:18}}><div data-fit style={{fontSize:50,fontFamily:s.font.math,lineHeight:1.3,color:col.text}}>{children}</div>
+    {note&&<div data-fit style={{fontSize:32,color:col.muted,marginTop:12,lineHeight:1.3}}>{note}</div>}</Panel>;
 }
 export function Question({children,detail}:{children:ReactNode;detail?:ReactNode}){
   return <Panel style={{borderLeft:'6px solid '+col.accent,padding:40}}>
@@ -63,10 +73,10 @@ export function Question({children,detail}:{children:ReactNode;detail?:ReactNode
 }
 export function Cards({items}:{items:readonly {label:string;value:ReactNode;note?:ReactNode}[]}){
   return <div style={{display:'grid',gridTemplateColumns:'repeat('+items.length+', minmax(0, 1fr))',gap:16}}>
-    {items.map(item=><Panel key={item.label} style={{padding:18,borderTop:'4px solid '+col.accent}}>
+    {items.map(item=><Panel key={item.label} style={{padding:14,borderTop:'4px solid '+col.accent}}>
       <div data-fit style={{fontSize:30,color:col.muted}}>{item.label}</div>
-      <div data-fit style={{fontSize:42,lineHeight:1.15,fontWeight:700,fontVariantNumeric:'tabular-nums',marginTop:8}}>{item.value}</div>
-      {item.note&&<div data-fit style={{fontSize:30,lineHeight:1.2,marginTop:6,color:col.muted}}>{item.note}</div>}
+      <div data-fit style={{fontSize:42,lineHeight:1.3,fontWeight:700,fontVariantNumeric:'tabular-nums',marginTop:6}}>{item.value}</div>
+      {item.note&&<div data-fit style={{fontSize:30,lineHeight:1.2,marginTop:4,color:col.muted}}>{item.note}</div>}
     </Panel>)}
   </div>;
 }

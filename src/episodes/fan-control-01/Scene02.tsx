@@ -5,7 +5,7 @@ import type {SceneProps} from './visuals';
 export function Scene02(props:SceneProps){
   const c=props.cursor,snap=episodeSnapshots(c)[0],s=snap.state;
   const clock=s.relativeSeconds;
-  const stepPlot=<Plot id="s02-step" title="M1 · Antwort auf einen Tastgradsprung" unit="rpm" xDomain={[0,4]} yDomain={[1000,1900]} xDivisions={4} yDivisions={3} cursor={clock} height={320}
+  const stepPlot=<Plot id="s02-step" title="M1 · Antwort auf einen Tastgradsprung" unit="rpm" xDomain={[0,4]} yDomain={[1000,1900]} xDivisions={4} yDivisions={3} cursor={clock} height={278}
     series={[Line(snap.history.n,'n','Drehzahl n','closed')]}/>;
   return <Shell {...props} title="Vom PWM-Signal zur mechanischen Bewegung">
     {c.beat==='wiring'?<>
