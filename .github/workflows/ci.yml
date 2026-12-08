@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in FanControlDemoS04 DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       - name: Short 2D PWM render and verified reuse
@@ -112,5 +112,29 @@ jobs:
         with:
           name: design-h31
           path: out/design-h31/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: S04 short diagnostic clips and still evidence (software requested)
+        run: |
+          set -euo pipefail
+          mkdir -p out/fan-demo-ci
+          for item in start:fan-reference-fhd:normal:0-2 disturbance:review:long:625-634 feedback:fan-reference-fhd:normal:1017-1025 formula:review:long:1199-1201 overshoot:fan-reference-fhd:normal:1563-1565 end:fan-reference-fhd:normal:1887-1895; do
+            IFS=: read -r name profile variant range <<< "$item"
+            target="out/render-jobs/$profile/ci-fan-$name.mp4"
+            dest="out/fan-demo-ci/$name"
+            mkdir -p "$dest"
+            npm run render:episode -- --composition FanControlDemoS04 --profile "$profile" --props "fixtures/fan-demo-$variant.json" --out "$target" --frames "$range" --gl swangle --concurrency 2 2>&1 | tee "$dest/render.log"
+            ffprobe -v error -show_streams -show_format -of json "$target" > "$dest/ffprobe.json"
+            ffmpeg -v error -xerror -i "$target" -f null -
+            ffmpeg -v error -i "$target" -map 0:v:0 -start_number "${range%-*}" "$dest/frame-%04d.png"
+            cp "$target" "$target.provenance.json" "$dest/"
+          done
+          node --experimental-strip-types --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {rendererReports,rendererStatus} from "./scripts/benchmark/contract.ts"; const reports=rendererReports(readFileSync("out/fan-demo-ci/disturbance/render.log","utf8")); const status=rendererStatus(reports); writeFileSync("out/fan-demo-ci/renderer.json",JSON.stringify({reports,status},null,2)); console.log(status); if (!reports.length) process.exitCode=1;'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fan-demo-s04
+          path: out/fan-demo-ci/
           if-no-files-found: warn
           retention-days: 7

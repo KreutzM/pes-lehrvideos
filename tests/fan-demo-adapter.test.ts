@@ -53,6 +53,11 @@ test('I23-1 every frame: causal strictly increasing series and exact cursor',()=
       assert.equal(valueAtCursor(history.e,state.relativeSeconds),state.e);
       const rotor=rotorMode(f,state);
       assert.equal(rotor.theta,state.theta);
+      if(f>0&&!cursor.frozen&&frameCursor(f-1).T<cursor.T) {
+        const previous=frameCursor(f-1);
+        const prev=previous.side==='left'?leftLimit(id,previous.T):modelState(id,previous.T);
+        assert.ok(state.theta-prev.theta>Math.PI/12);
+      }
       if(!cursor.frozen) assert.equal(rotor.resolved,false);
       if(f>0 && rotor.resolved) {
         const previous=frameCursor(f-1);
