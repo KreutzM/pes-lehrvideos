@@ -142,3 +142,69 @@ jobs:
           path: out/fan-demo-ci/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: R33-1 compare unchanged legacy clips against exact main base
+        run: |
+          set -euo pipefail
+          base=0bade2fe4e0c9c0765eca499a6d78d9c3ea23ba9
+          old="$RUNNER_TEMP/pes-r33-base"
+          git fetch --depth=1 origin "$base"
+          git worktree add --detach "$old" "$base"
+          trap 'git worktree remove --force "$old"' EXIT
+          test "$(git -C "$old" rev-parse HEAD)" = "$base"
+          (
+            cd "$old"
+            npm ci --no-audit --no-fund
+            npm run render:episode -- --composition Stm32TimerPwm01Branded --profile review --props docs/episodes/timer-pwm-01/render-props.de.json --out out/render-jobs/review/r33-pwm.mp4 --frames 145-174
+            npm run render:episode -- --composition PesThreeSmoke --profile review --props fixtures/three-smoke.json --out out/render-jobs/review/r33-three.mp4 --frames 0-14 --gl swangle --concurrency 2
+          )
+          mkdir -p out/r33-ci
+          for kind in pwm three; do
+            mkdir -p "out/r33-ci/$kind/base" "out/r33-ci/$kind/current"
+            cp "$old/out/render-jobs/review/r33-$kind.mp4" "$old/out/render-jobs/review/r33-$kind.mp4.provenance.json" "out/r33-ci/$kind/base/"
+            cp "out/render-jobs/review/ci-$kind.mp4" "out/render-jobs/review/ci-$kind.mp4.provenance.json" "out/r33-ci/$kind/current/"
+            for side in base current; do
+              dir="out/r33-ci/$kind/$side"
+              media=$(find "$dir" -maxdepth 1 -name '*.mp4')
+              ffprobe -v error -show_streams -show_format -of json "$media" > "$dir/ffprobe.json"
+              ffmpeg -v error -xerror -i "$media" -f null -
+              if [ "$kind" = pwm ]; then selection="eq(n,0)+eq(n,14)+eq(n,29)"; else selection="eq(n,0)+eq(n,7)+eq(n,14)"; fi
+              ffmpeg -v error -i "$media" -vf "select='$selection'" -fps_mode vfr "$dir/frame-%02d.png"
+            done
+          done
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path('out/r33-ci')
+          report = {}
+          for kind, samples in [('pwm', [0,14,29]), ('three',[0,7,14])]:
+              def read(side):
+                  directory = root / kind / side
+                  path = next(directory.glob('*.mp4'))
+                  probe = json.loads((directory / 'ffprobe.json').read_text())
+                  fields = ('codec_type','codec_name','width','height','r_frame_rate','avg_frame_rate','nb_frames','sample_rate')
+                  streams = [{k: s.get(k) for k in fields} for s in probe['streams']]
+                  pixels = subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-map','0:v:0','-vf','select='+'+'.join(f'eq(n\\,{n})' for n in samples),'-fps_mode','vfr','-pix_fmt','rgb24','-f','rawvideo','-'])
+                  video = next(s for s in streams if s['codec_type']=='video')
+                  size = video['width'] * video['height'] * 3
+                  assert len(pixels) == size * len(samples)
+                  return hashlib.sha256(path.read_bytes()).hexdigest(), streams, pixels, size
+              a,sa,pa,size = read('base')
+              b,sb,pb,sizeb = read('current')
+              assert sa == sb and size == sizeb, (kind,sa,sb)
+              stats = []
+              for i,n in enumerate(samples):
+                  x,y = pa[i*size:(i+1)*size],pb[i*size:(i+1)*size]
+                  differences = [abs(u-v) for u,v in zip(x,y)]
+                  stats.append(dict(frame=n,pixelIdentical=x==y,meanAbsoluteRGB=sum(differences)/size,
+                      pixelsAbove10Percent=100*sum(max(differences[j:j+3])>10 for j in range(0,size,3))/(size//3)))
+              report[kind] = dict(baseSHA256=a,currentSHA256=b,containerIdentical=a==b,streams=sa,decodedFrameComparison=stats)
+          (root/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r33-legacy-comparison
+          path: out/r33-ci/
+          if-no-files-found: warn
+          retention-days: 7

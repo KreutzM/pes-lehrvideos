@@ -28,7 +28,7 @@ function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:s
       const bounds=cell.getBoundingClientRect();
       const range=document.createRange();range.selectNodeContents(cell);
       for(const rect of Array.from(range.getClientRects())){
-        if(rect.left<bounds.left-1||rect.right>bounds.right+1||rect.top<outer.top+4*scale||rect.bottom>outer.bottom-4*scale)
+        if(rect.left<bounds.left-1||rect.right>bounds.right+1||rect.left<outer.left+16*scale||rect.right>outer.right-16*scale||rect.top<outer.top+4*scale||rect.bottom>outer.bottom-4*scale)
           throw new RangeError('S04 readout overflow: '+cell.textContent);
       }
     }

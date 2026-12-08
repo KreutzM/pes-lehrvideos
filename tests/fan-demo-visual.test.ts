@@ -16,7 +16,7 @@ test('V33-1 projected envelope throughout local perspective and size transfer',(
     assert.ok(Math.abs(a.top-b.top)<1e-10);
     if(f>0){const prev=fanFraming(f-1);assert.ok(Math.abs(prev.zoom-p.zoom)<.5);assert.ok(Math.abs(prev.pitch-p.pitch)<.003);}
   }
-  assert.equal(fanFraming(240).pitch,0);assert.equal(fanFraming(300).zoom,84);
+  assert.equal(fanFraming(240).pitch,0);assert.equal(fanFraming(300).zoom,84);assert.equal(fanFraming(300).height,406);
   assert.equal(fanFraming(600).height,236);assert.equal(fanFraming(600).zoom,47);
 });
 test('V33-2/3 fixed card cells, native safe-area and staged content at both resolutions',()=>{
@@ -31,7 +31,9 @@ test('V33-2/3 fixed card cells, native safe-area and staged content at both reso
   assert.equal(cardWidth,860);
   // Stress strings retain full content; in-browser Range bounds in readout
   // are the actual font metric guard, exercised by four CI variants.
-  for(const title of [copy.open,copy.pi,copy.longOpen,copy.longPi])assert.ok(title.length*32<=cardWidth-40 || title.length<32);
+  assert.ok(copy.longOpen.length>copy.open.length&&copy.longPi.length>copy.pi.length);
+  assert.equal(copy.longOpen,'Steuerung · ohne Rückführung');
+  assert.equal(copy.longPi,'Regelung · mit PI-Rückführung');
   for(const u of [0,.6,.781,.786,.804,1]){
     const label='≈ '+formatValue(u*100,'de',1)+'\u00a0%';
     assert.ok(label.length<=10);assert.ok(label.endsWith('\u00a0%'));

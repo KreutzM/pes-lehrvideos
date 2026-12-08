@@ -9,7 +9,7 @@ export const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3
 export function fanFraming(frame:number){
   const perspective=1-smooth(frame/240);
   const compact=smooth((frame-480)/120);
-  const height=Math.round(390-154*compact);
+  const height=Math.round(406-170*compact);
   const zoom=84-37*compact;
   const pitch=.29*perspective,yaw=-.38*perspective;
   const clockTop=rigTop+height+4,infoTop=clockTop+44;
