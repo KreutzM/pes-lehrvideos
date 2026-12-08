@@ -5,7 +5,10 @@ import {dirname, join} from 'node:path';
 import {brandingTiming, euLogos} from '../../src/components/branding/branding.config.ts';
 import {checkedPath, fingerprintFiles, safeRelative} from './provenance.ts';
 
+import {smokeFrames, benchmarkFrames} from '../../src/episodes/three-smoke/pose.ts';
+
 export const profiles = {
+  benchmark: {width: 1920, height: 1080, scale: 1, fps: 30},
   animatic: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
   review: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
   master: {width: 1920, height: 1080, scale: 1, fps: 30},
@@ -16,6 +19,7 @@ export const chromeMode = 'headless-shell' as const;
 // Explicit dependency/metadata contract for current compositions. Extend and
 // test this list when adding a composition; never silently guess its timebase.
 export const compositions = {
+  PesThreeSmoke: smokeFrames,
   Stm32TimerGrundlagen: 300,
   Stm32TimerIntro: 150,
   Stm32TimerPwm01: 8400,
@@ -28,6 +32,23 @@ export type Options = {
   composition: Composition; profile: Profile; props: string; out: string;
   srt: string | null; frames: [number, number] | null; gl: Gl | null; concurrency: number;
 };
+
+// Apply the diagnostic contract both at CLI parsing and at job construction.
+function diagnosticContract(options: Options) {
+  const smoke = options.composition === 'PesThreeSmoke';
+  if (!smoke && options.profile === 'benchmark') throw new Error('Benchmark nur für PesThreeSmoke.');
+  if (!smoke) return;
+  if (!['benchmark', 'review'].includes(options.profile) || options.srt !== null ||
+      !options.gl || !options.frames ||
+      !Number.isSafeInteger(options.frames[0]) || !Number.isSafeInteger(options.frames[1]) ||
+      options.frames[0] < 0 || options.frames[1] >= smokeFrames || options.frames[0] > options.frames[1]) {
+    throw new Error('Diagnostische Szene nur als review/benchmark mit GL und expliziten Frames, ohne SRT.');
+  }
+  if (options.profile === 'benchmark' &&
+      (options.frames[0] !== benchmarkFrames[0] || options.frames[1] !== benchmarkFrames[1])) {
+    throw new Error('Benchmark benötigt den festen Framebereich 0-59.');
+  }
+}
 
 function member<T extends string>(value: string, allowed: readonly T[], label: string): T {
   if (!allowed.includes(value as T)) throw new Error('Ungültiger Wert für ' + label);
@@ -83,7 +104,9 @@ export function parseArgs(args: string[]): Options {
   }
   const gl = map.has('--gl') ? member(required('--gl'), ['angle-egl', 'swangle'] as const, '--gl') : null;
   const srt = map.has('--srt') ? inputPath(required('--srt'), '.srt') : null;
-  return {composition, profile, props, out, srt, frames, gl, concurrency};
+  const options = {composition, profile, props, out, srt, frames, gl, concurrency};
+  diagnosticContract(options);
+  return options;
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -218,9 +241,10 @@ function validateTimeline(props: Record<string, unknown>, duration: number, narr
 }
 
 export function makeJob(options: Options, raw: unknown) {
+  diagnosticContract(options);
   const props = object(raw);
   const branded = options.composition === 'Stm32TimerPwm01Branded';
-  const basic = options.composition === 'Stm32TimerGrundlagen';
+  const basic = options.composition === 'Stm32TimerGrundlagen' || options.composition === 'PesThreeSmoke';
   const pwm = branded || options.composition === 'Stm32TimerPwm01';
   const narratedMaster = options.profile === 'master' && !basic;
   const allowed = basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
@@ -253,7 +277,7 @@ export function makeJob(options: Options, raw: unknown) {
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
     gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
-    chromeMode, isProduction: false as const, artifactRole: options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
+    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
     fundingNarration: narration && timing ? {path: narration, maxFrames: timing.outroFrames} : null,
     requiredAssets: [...new Set(requiredAssets)].sort(),
@@ -306,6 +330,7 @@ export function renderArgs(job: RenderJob, output: string, browserPath: string) 
     '--env-file=' + join(dirname(output), 'environment.txt'),
     ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
     ...(job.gl ? ['--gl=' + job.gl] : []),
+    ...(job.composition === 'PesThreeSmoke' ? ['--log=verbose'] : []),
   ];
 }
 
