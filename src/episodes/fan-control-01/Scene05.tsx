@@ -36,15 +36,15 @@ export function Scene05(props:SceneProps){
   const lines=ss.map((snap,i)=>Line(snap.history.n,'n'+i,high?highLabels[i]:compare?gains[i]:i===0?'Offen':'P-Regler',high||compare?roles[i]:i===0?'open':'proportional'));
   return <Shell {...props} title="P-Regler: Fehlerhöhe wird Stellgröße" foot={high?'M3-H · eigener Versuch · d = 100 rpm · Tₐ = 50 ms · Ki = 0':'M2 / M3 · ideale, am Reglertick gehaltene Istwerte · Ki = 0'}>
     {c.beat==='p-formula'?<>
-      <Formula note="Kp hat die Einheit Duty/rpm. Grundtastgrad u₀ = 0,6 passt zum unbelasteten Sollwert.">eₖ = r − yₖ  Pₖ = Kp · eₖ</Formula>
-      <Formula note="Der P-Anteil ist sofort von der gehaltenen Regelabweichung abhängig.">vₖ = u₀ + Pₖ  uₖ = clip(vₖ, 0, 1)</Formula>
+      <Formula note="Kp hat die Einheit Duty/rpm. Grundtastgrad u₀ = 0,6 passt zum unbelasteten Sollwert.">eₖ = r − yₖ  Pₖ = Kp · eₖ</Formula>
+      <Formula note="Der P-Anteil ist sofort von der gehaltenen Regelabweichung abhängig.">vₖ = u₀ + Pₖ  uₖ = clip(vₖ, 0, 1)</Formula>
       <Cards items={[{label:'Soll r',value:fmt(ss[1].state.r)+' rpm'},{label:'Ist yₖ',value:fmt(ss[1].state.y)+' rpm'},{label:'Tastgrad u',value:percent(ss[1].state.u)}]}/>
     </>:c.beat==='p-response'||c.beat==='equilibrium'?<>
       <Plot id="s05-p" title="Gleiche Störung · offene Steuerung und P-Regler" unit="rpm" xDomain={[0,10]} yDomain={[1100,1900]} cursor={t} height={300}
         series={[...lines,Line(ss[1].history.r,'r','Soll r','target')]}/>
       {c.beat==='equilibrium'?<Formula note="Im ungesättigten Gleichgewicht mit r = K·u₀. Hier verbleibt ein Fehler.">e∞ = d / (1 + K·Kp) = {fmt(ss[1].state.e)} rpm</Formula>:
         <Cards items={[{label:'P-Regler · Drehzahl',value:fmt(ss[1].state.n)+' rpm'},{label:'Fehler eₖ',value:fmt(ss[1].state.e)+' rpm'},{label:'u',value:percent(ss[1].state.u)}]}/>}
-      {c.beat==='equilibrium'&&<Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>n∞ = K·(u₀ + Kp·e∞) − d · u ≈ {percent(ss[1].state.u)} · n ≈ {fmt(ss[1].state.n)} rpm</div></Panel>}
+      {c.beat==='equilibrium'&&<Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>n∞ = K·(u₀ + Kp·e∞) − d · u ≈ {percent(ss[1].state.u)} · n ≈ {fmt(ss[1].state.n)} rpm</div></Panel>}
     </>:compare?<>
       <Plot id="s05-m3" title="M3 · nur Kp wird verändert" unit="rpm" xDomain={[0,10]} yDomain={[1100,1900]} cursor={t} height={370} series={[...lines,Line(ss[0].history.r,'r','Soll r','target')]}/>
       <Cards items={ss.map((snap,i)=>({label:gains[i],value:fmt(snap.state.e)+' rpm',note:c.beat==='m3-end'?'Verbleibender Fehler':'Aktueller Fehler eₖ'}))}/>

@@ -12,7 +12,7 @@ export function Scene08(props:SceneProps){
   return <Shell {...props} title="Sättigung und das Gedächtnis des Integrators" foot="M5 · identische Sollwertfolge · v ist mathematische Forderung, u ist begrenztes PWM-Signal">
     {c.beat==='unreachable'?<>
       <Cards items={[{label:'Absichtlich unerreichbares Modellziel',value:fmt(s.r)+' rpm'},{label:'Modellgrenze (d = 0)',value:'3000 rpm'},{label:'Rechnerische Forderung v',value:fmt(s.v,2)}]}/>
-      <Formula note="Die Stellgröße kann nicht über 100 % steigen. Das ist keine reale Maximaldrehzahl eines Lüftertyps.">v = u₀ + P + I  u = clip(v, 0, 1)</Formula>
+      <Formula note="Die Stellgröße kann nicht über 100 % steigen. Das ist keine reale Maximaldrehzahl eines Lüftertyps.">v = u₀ + P + I  u = clip(v, 0, 1)</Formula>
       <Panel><div data-fit style={{fontSize:40}}>Tatsächlicher Tastgrad: {percent(s.u)}</div></Panel>
     </>:c.beat==='windup'||c.beat==='before-return'?<>
       <Plot id="s08-demand" title="Forderung v und Ausgabe u · gemeinsame Skala" unit="Duty" xDomain={[0,6]} yDomain={[0,4]} cursor={t} height={340} yDivisions={4} valueDigits={3}

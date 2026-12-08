@@ -18,7 +18,7 @@ export function Scene09(props:SceneProps){
           series={ss.map((x,i)=>({...normalizedResponse(x),id:'dn'+i,label:names[i],role:i===0?'closed':'gainLow'}))}/>:
           <Cards items={ss.map((x,i)=>({label:names[i],value:fmt(x.state.n)+' rpm',note:'t = '+fmt(x.state.relativeSeconds,2)+' s'}))}/>}
       </>:c.beat==='nonlinear'?<>
-        <Formula note="Gegenbeispiel M5: absichtlich unerreichbares Ziel im Lehrmodell; die lineare Skalierung gilt nicht bei Sättigung.">v = {fmt(snap.state.v,2)} → u = {fmt(snap.state.u,2)}</Formula>
+        <Formula note="Gegenbeispiel M5: absichtlich unerreichbares Ziel im Lehrmodell; die lineare Skalierung gilt nicht bei Sättigung.">v = {fmt(snap.state.v,2)} → u = {fmt(snap.state.u,2)}</Formula>
         <Cards items={[{label:'Sollwert r',value:fmt(snap.state.r)+' rpm'},{label:'Physikalische Stellgröße',value:percent(snap.state.u)}]}/>
       </>:<>
         <Rig cursor={c} snapshot={snap} height={300}>
