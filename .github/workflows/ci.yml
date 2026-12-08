@@ -17,7 +17,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
       - name: Composition discovery
         run: |
           set -o pipefail
@@ -27,7 +26,8 @@ jobs:
           done
       # Only the disposable GitHub runner; no production-host changes.
       - name: Verify FFmpeg tools or install with bounded timeouts
-        timeout-minutes: 5
+        id: ffmpeg
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && \
@@ -36,12 +36,16 @@ jobs:
           else
             echo "Installing missing or unusable FFmpeg tools on disposable runner"
             sudo timeout --kill-after=10s 90s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o APT::Update::Error-Mode=any update
-            sudo timeout --kill-after=10s 120s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y ffmpeg
+            sudo timeout --kill-after=10s 300s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends ffmpeg
           fi
           command -v ffmpeg
           command -v ffprobe
           timeout 10s ffmpeg -version
           timeout 10s ffprobe -version
+      # Even if the runner's media tools cannot be provisioned, retain actual test evidence.
+      # A failed FFmpeg step remains fatal to the job and render checks are not bypassed.
+      - run: npm test
+        if: ${{ !cancelled() && (success() || steps.ffmpeg.conclusion == 'failure') }}
       - name: Short 2D PWM render and verified reuse
         run: |
           set -o pipefail
