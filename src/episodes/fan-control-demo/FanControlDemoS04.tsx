@@ -29,7 +29,7 @@ function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:s
       const range=document.createRange();range.selectNodeContents(cell);
       for(const rect of Array.from(range.getClientRects())){
         if(rect.left<bounds.left-1||rect.right>bounds.right+1||rect.left<outer.left+16*scale||rect.right>outer.right-16*scale||rect.top<outer.top+4*scale||rect.bottom>outer.bottom-4*scale)
-          throw new RangeError('S04 readout overflow: '+cell.textContent);
+          throw new RangeError('S04 readout overflow: '+JSON.stringify({text:cell.textContent,rect:rect.toJSON(),cell:bounds.toJSON(),card:outer.toJSON(),scale}));
       }
     }
   });
@@ -37,7 +37,10 @@ function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:s
   return <div ref={card} style={{...panelStyle,height:cardHeight,padding:'8px 20px',borderTop:'4px solid '+accent,display:'grid',gridTemplateRows:'38px 70px',rowGap:4}}>
     <div data-readout-cell style={{fontWeight:700,fontSize:32,color:accent,...nowrap}}>{title}</div>
     <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 390px',gap:24,alignItems:'center'}}>
-      <div data-readout-cell style={{fontSize:30,...nowrap}}>{c.physical} ≈ <strong style={{fontSize:40}}>{fmt(state.n)} rpm</strong></div>
+      <div style={{display:'grid',gridTemplateRows:'30px 40px',alignContent:'center',lineHeight:1,...nowrap}}>
+        <div data-readout-cell style={{fontSize:30}}>{c.physical}</div>
+        <strong data-readout-cell style={{fontSize:40,lineHeight:1}}>≈ {fmt(state.n)}&nbsp;rpm</strong>
+      </div>
       <div style={{display:'grid',gap:4}}>
         <div style={{display:'flex',justifyContent:'space-between',fontSize:30,...nowrap}}>
           <span data-readout-cell>{c.duty}</span><strong data-readout-cell>≈ {fmt(state.u*100,1)}&nbsp;%</strong>
