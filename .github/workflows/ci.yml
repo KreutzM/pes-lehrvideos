@@ -27,7 +27,7 @@ jobs:
       # Only the disposable GitHub runner; no production-host changes.
       - name: Verify FFmpeg tools or install with bounded timeouts
         id: ffmpeg
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && \
@@ -35,8 +35,25 @@ jobs:
             echo "Using working runner FFmpeg and ffprobe"
           else
             echo "Installing missing or unusable FFmpeg tools on disposable runner"
-            sudo timeout --kill-after=10s 90s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o APT::Update::Error-Mode=any update
-            sudo timeout --kill-after=10s 300s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends ffmpeg
+            # Scope the signed official Ubuntu sources to these two commands.
+            # The runner's regional EC2 mirrors repeatedly timed out in R33.
+            sources="$RUNNER_TEMP/pes-ubuntu.sources"
+            cat > "$sources" <<'SOURCES'
+          Types: deb
+          URIs: https://archive.ubuntu.com/ubuntu/
+          Suites: noble noble-updates
+          Components: main universe
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: https://security.ubuntu.com/ubuntu/
+          Suites: noble-security
+          Components: main universe
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          SOURCES
+            opts=(-o "Dir::Etc::sourcelist=$sources" -o 'Dir::Etc::sourceparts=-' -o Acquire::Languages=none -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
+            sudo timeout --kill-after=10s 180s apt-get "${opts[@]}" -o APT::Update::Error-Mode=any update
+            sudo timeout --kill-after=10s 300s apt-get "${opts[@]}" install -y --no-install-recommends ffmpeg
           fi
           command -v ffmpeg
           command -v ffprobe
