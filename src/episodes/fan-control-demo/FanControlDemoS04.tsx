@@ -34,7 +34,7 @@ function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:s
     }
   });
   const nowrap:React.CSSProperties={whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'};
-  return <div ref={card} style={{...panelStyle,height:cardHeight,padding:'8px 20px',borderTop:'4px solid '+accent,display:'grid',gridTemplateRows:'38px 70px',rowGap:4}}>
+  return <div ref={card} style={{...panelStyle,height:cardHeight,padding:'8px 20px',borderTop:'4px solid '+accent,display:'grid',gridTemplateRows:'38px 74px',rowGap:4}}>
     <div data-readout-cell style={{fontWeight:700,fontSize:32,color:accent,...nowrap}}>{title}</div>
     <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 390px',gap:24,alignItems:'center'}}>
       <div style={{display:'grid',gridTemplateRows:'30px 40px',alignContent:'center',lineHeight:1,...nowrap}}>
@@ -45,7 +45,7 @@ function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:s
         <div style={{display:'flex',justifyContent:'space-between',fontSize:30,...nowrap}}>
           <span data-readout-cell>{c.duty}</span><strong data-readout-cell>≈ {fmt(state.u*100,1)}&nbsp;%</strong>
         </div>
-        <div style={{display:'grid',gridTemplateColumns:'20px 1fr 94px',gap:12,alignItems:'center',color:col.muted,fontSize:30,...nowrap}}>
+        <div style={{display:'grid',gridTemplateColumns:'28px 1fr 112px',gap:12,alignItems:'center',color:col.muted,fontSize:30,...nowrap}}>
           <span data-readout-cell>0</span><div style={{background:col.grid,height:10,borderRadius:5}}><div style={{width:(state.u*100)+'%',height:10,background:accent,borderRadius:5}}/></div><span data-readout-cell style={{textAlign:'right'}}>100&nbsp;%</span>
         </div>
       </div>

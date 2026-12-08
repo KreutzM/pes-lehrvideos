@@ -3,7 +3,7 @@ export const rigWidth=1760;
 export const rigTop=236;
 export const rigCenters=[440,1320] as const;
 export const rigMargin=18;
-export const cardTop=100,cardHeight=132,cardGap=40,cardWidth=(rigWidth-cardGap)/2;
+export const cardTop=100,cardHeight=136,cardGap=40,cardWidth=(rigWidth-cardGap)/2;
 export const footerTop=830;
 export const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
 export function fanFraming(frame:number){
