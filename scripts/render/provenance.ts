@@ -27,6 +27,7 @@ export function safeRelative(path: string): string {
   if (!path || path.split('/').some(part =>
     !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(part) ||
     /(?:^|[._-])(secret[s]?|credential[s]?|password[s]?|token[s]?)(?:[._-]|$)/i.test(part) ||
+    /(?:api|private)[._-]?key|id_rsa|id_ed25519/i.test(part) ||
     /\.(pem|key|p12|pfx|env)$/i.test(part))) {
     throw new Error('Unzulässiger relativer Pfad');
   }
@@ -60,6 +61,9 @@ export async function fingerprintFiles(root: string, directories: string[], expl
   async function walk(path: string) {
     const directory = await checkedPath(root, path, 'directory');
     for (const name of await readdir(directory)) {
+      if (['node_modules', 'out', 'build', 'coverage'].includes(name)) {
+        throw new Error('Nicht erlaubtes Cache-/Ausgabeverzeichnis im Eingabebaum');
+      }
       const child = safeRelative(path + '/' + name);
       const info = await lstat(join(root, child));
       if (info.isDirectory()) await walk(child);

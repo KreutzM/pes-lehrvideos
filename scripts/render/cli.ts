@@ -1,6 +1,6 @@
 import {execFileSync, spawnSync} from 'node:child_process';
-import {readFile, realpath} from 'node:fs/promises';
-import {join} from 'node:path';
+import {readFile, realpath, writeFile} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
 import {ensureBrowser} from '@remotion/renderer';
 import {collectInputs, makeJob, parseArgs, renderArgs, verifyStreams} from './job.ts';
 import {renderArtifact, sha256} from './provenance.ts';
@@ -43,7 +43,11 @@ async function main() {
   }
   const job: ReturnType<typeof makeJob> = inputs.job;
   const result = await renderArtifact(root, options.out, inputs, async output => {
-    const child = spawnSync(remotion, renderArgs(job, output), {cwd: root, stdio: 'inherit', shell: false});
+    // Remotion otherwise loads .env/.env.local and forwards REMOTION_* to the page.
+    // The audited compositions need neither. Do not copy or hash these secrets.
+    await writeFile(join(dirname(output), 'environment.txt'), '', {flag: 'wx'});
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('REMOTION_')));
+    const child = spawnSync(remotion, renderArgs(job, output), {cwd: root, stdio: 'inherit', shell: false, env});
     if (child.error) throw child.error;
     if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
     const probe = JSON.parse(command('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output]));

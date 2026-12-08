@@ -34,6 +34,8 @@ test('native 30 fps and original timeline in all four languages', async () => {
     const actual = renderArgs(job, '/tmp/safe candidate.mp4');
     assert.ok(actual.includes('--frames=145-174'));
     assert.ok(actual.includes('--overwrite=false'));
+    assert.ok(actual.includes('--env-file=/tmp/environment.txt'));
+    assert.equal(job.environment, 'empty-dotenv/no-REMOTION-vars');
     assert.ok(!actual.some(arg => arg.startsWith('--fps')));
     assert.equal(actual[3], '/tmp/safe candidate.mp4');
     assert.throws(() => makeJob(options, {...props, fps: 15}));

@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {dirname, join} from 'node:path';
 import {brandingTiming, euLogos} from '../../src/components/branding/branding.config.ts';
 import {checkedPath, fingerprintFiles, safeRelative} from './provenance.ts';
 
@@ -123,7 +124,7 @@ export function makeJob(options: Options, raw: unknown) {
     composition: options.composition, profile: options.profile, props: options.props, srt: options.srt,
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
-    gl: options.gl, concurrency: options.concurrency, locale: branded ? locale : null,
+    gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: branded ? locale : null,
     requiredAssets: [...new Set(requiredAssets)].sort(),
   };
 }
@@ -149,6 +150,7 @@ export function renderArgs(job: RenderJob, output: string) {
     '--props=' + job.props, '--codec=h264', '--audio-codec=aac', '--enforce-audio-track=true',
     '--scale=' + job.scale, '--concurrency=' + job.concurrency,
     '--overwrite=false', '--bundle-cache=false', '--is-production=false',
+    '--env-file=' + join(dirname(output), 'environment.txt'),
     ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
     ...(job.gl ? ['--gl=' + job.gl] : []),
   ];

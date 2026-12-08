@@ -110,6 +110,12 @@ test('missing explicit asset and secret-like file names fail closed', async t =>
   await rm(join(f.root, 'props.json'));
   await assert.rejects(f.snapshot());
   await writeFile(join(f.root, 'props.json'), '{}');
-  await writeFile(join(f.root, 'public/secret.json'), 'do not hash');
-  await assert.rejects(f.snapshot(), /Unzulässiger/);
+  for (const name of ['secret.json', '.env', 'api_key.json', 'id_rsa']) {
+    const path = join(f.root, 'public', name);
+    await writeFile(path, 'do not hash');
+    await assert.rejects(f.snapshot(), /Unzulässiger/);
+    await rm(path);
+  }
+  await mkdir(join(f.root, 'public', 'node_modules'));
+  await assert.rejects(f.snapshot(), /Cache-/);
 });

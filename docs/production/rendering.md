@@ -94,7 +94,11 @@ keine unbekannten Props, keine Symlinks. Keine Traversierung von node_modules,
 .git oder out/ (außer ausdrücklich gewählten Props/SRT). Versteckte und
 secret-typische Pfade werden abgelehnt, nicht gehasht; keine Secrets in die
 Eingabeverzeichnisse legen. Keine Roh-Props oder Umgebungsvariablen im
-Sidecar. Die Abdeckung gilt für den geprüften lokalen Composition-Vertrag;
+Sidecar. Der Wrapper übergibt eine deterministisch leere temporäre Env-Datei
+und entfernt REMOTION_*-Variablen aus dem Render-Kindprozess. Remotion lädt
+dadurch nicht implizit .env/.env.local und reicht keine REMOTION_*-Secrets
+an die Composition weiter. Diese Regel ist Teil des Jobs; andere lokale
+Systemumgebung bleibt eine dokumentierte Reproduzierbarkeitsgrenze. Die Abdeckung gilt für den geprüften lokalen Composition-Vertrag;
 neue externe/dynamische Abhängigkeiten müssen vor Verwendung registriert
 werden. Änderungen anderer Sprachassets invalidieren bewusst auch den
 Cache des aktuellen Jobs.
