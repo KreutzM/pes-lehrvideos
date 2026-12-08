@@ -1,6 +1,6 @@
 import React from 'react';
 import {episodeSnapshots} from './adapter';
-import {Shell,Rig,Scope,Formula,Question,Panel,Cards,fmt,col} from './visuals';
+import {Shell,Rig,Scope,Formula,Panel,Cards,fmt,col} from './visuals';
 import type {SceneProps} from './visuals';
 import {timerDelta,median,measurementTimeline,measurementAt} from '../../models/fan-control/index';
 
@@ -15,7 +15,10 @@ export function Scene03(props:SceneProps){
   return <Shell {...props} title="Tacho: von zwei Flanken zur Drehzahl" foot="Idealisierter Winkel-Tacho · kein realer Sensorinnenaufbau">
     {rig?<>
       <Rig cursor={c} snapshot={snap} phaseMark height={280}>
-        {c.beat==='predict-rpm'?<Question detail="Zwei Perioden je Umdrehung.">25 ms zwischen gleichen Flanken: welche Drehzahl?</Question>:
+        {c.beat==='predict-rpm'?<Panel style={{borderLeft:'6px solid '+col.accent}}>
+          <div data-fit style={{fontSize:30,color:col.accent}}>Denkpause · zwei Perioden pro Umdrehung</div>
+          <div data-fit style={{fontSize:40,marginTop:16}}>25 ms zwischen gleichen Flanken: welche Drehzahl?</div>
+        </Panel>:
           <Panel><div data-fit style={{fontSize:34}}>Modellzeit T = {ms} ms</div><div data-fit style={{fontSize:34,marginTop:14}}>{c.beat==='rotation'?'Zeitlupe ≈ 1:120':'Zeitlupe ≈ 1:600'}</div>
             <div data-fit style={{fontSize:32,color:col.muted,marginTop:14}}>{c.beat==='first-reference'?'Erste steigende Flanke: nur Referenz.':'Jede halbe Umdrehung: eine steigende Flanke.'}</div>
           </Panel>}
