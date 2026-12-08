@@ -153,3 +153,38 @@ test('H31-1: wrapped labels, changing values, difference, band and events reserv
   assert.throws(()=>plotLegendLayout(736,3,{...options,eventLines:[1]}));
   assert.throws(()=>plotLegendLayout(736,3,{...options,bandLines:0}));
 });
+
+test('H31-1: translated labels and simultaneous annotations determine the needed height before reveal', () => {
+  const g = plotLegendGeometry(1760);
+  // Fixed, intentionally pessimistic metric: no dependency on installed fonts
+  // for the pure test. Render-time bounds are additionally checked in SVG.
+  const measure = (str: string) => Array.from(str).length * 25;
+  const label = (text: string) => wrapLegendText(text, g.labelWidth, measure);
+  const annotation = (text: string) => wrapLegendText(text, g.annotationWidth, measure);
+  const series = [
+    {label:'r · vitesse de rotation de consigne', values:['–','1000 tr/min','123456,123456 tr/min']},
+    {label:'n · geschlossener Kreis', values:['–','1005 rpm']},
+    {label:'n · velocidad de giro en lazo abierto', values:['–','690 rpm','−123456789,12345678 rpm']},
+  ];
+  const difference = annotation('Regelabweichung des geschlossenen Kreises = −123456,123456 rpm');
+  const band = annotation('Zulässiger Toleranzbereich der geregelten Drehzahl');
+  const events = ['Lastsprung nach dem Einschwingvorgang @ 1','Freigabe der zweiten Störung @ 3'].map(annotation);
+  const seriesLines = series.map(s => ({label:label(s.label).length,value:legendValueLines(s.values,label)}));
+  const options = {seriesLines,difference:true,differenceLines:difference.length,
+    band:true,bandLines:band.length,eventCount:events.length,eventLines:events.map(e=>e.length)};
+  const needed = 16 + 40 * (seriesLines.reduce((sum,s)=>sum+s.label+s.value,0)
+    + difference.length + band.length + events.reduce((sum,e)=>sum+e.length,0));
+  const layout = plotLegendLayout(needed, series.length, options);
+  assert.equal(layout.minimumHeight,needed);
+  assert.ok(seriesLines.some(s=>s.label>1) && seriesLines.some(s=>s.value>1));
+  assert.ok(difference.length>1 && band.length>1 && events.every(e=>e.length>1));
+  assert.throws(()=>plotLegendLayout(needed-1,series.length,options));
+  // The slot for each event is the same when hidden or visible, and the
+  // numerical value does not change the reserved slot at any snapshot.
+  for (const [i,s] of series.entries()) {
+    for (const value of s.values) assert.ok(label(value).length<=layout.series[i].value.baselines.length);
+  }
+  assert.ok(layout.difference!.bottom<=layout.band!.top);
+  assert.ok(layout.band!.bottom<=layout.events[0].top);
+  assert.ok(layout.events[0].bottom<=layout.events[1].top);
+});

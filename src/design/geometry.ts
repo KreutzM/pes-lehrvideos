@@ -1,3 +1,4 @@
+/// <reference lib="es2022.intl" />
 import type {ScientificLocale} from './scientific-style.ts';
 import {scientific} from './scientific-style.ts';
 
