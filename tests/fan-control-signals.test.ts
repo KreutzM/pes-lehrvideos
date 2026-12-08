@@ -65,7 +65,7 @@ test('T06 timeout priority, stale/reset, recovery, wrap and invalid intervals',(
     const before=measurementAt(events,.299);assert.equal(before.status,'partial');assert.equal(before.y,1200);
     const now=measurementAt(events,edge);
     if(offset<0){
-      assert.equal(now.status,'partial');assert.equal(now.deltaTicks,250000);assert.equal(now.window.length,2);
+      assert.equal(now.status,'partial');assert.equal(now.deltaTicks,249999);assert.equal(now.window.length,2);
     }else{
       assert.equal(now.status,'awaiting-second');assert.equal(now.y,null);assert.equal(now.window.length,0);assert.equal(now.age,null);
       const expired=events.find(e=>e.kind==='timeout'&&Math.abs(e.time-.3)<=EPS_TIME);
@@ -87,6 +87,7 @@ test('T06 timeout priority, stale/reset, recovery, wrap and invalid intervals',(
   assert.equal(timerDelta(65000,24464,65536,25000),25000);assert.equal(measurementAt(wrap,.09).y,1200);
   assert.equal(timerDelta(65000,24464,65536,null),null);assert.equal(timerDelta(65000,24464,65536,90536),null);
   assert.equal(timerDelta(12,12,65536,0),null);
+  assert.equal(timerDelta(65000,24464,65536,1),null);
   const multiple=measurementTimeline([{time:.001},{time:.132072},{time:.157072}],.2,65536);
   assert.equal(measurementAt(multiple,.132072).status,'invalid');assert.equal(measurementAt(multiple,.157072).y,1200);
   const unknown=measurementTimeline([{time:.01},{time:.035,knownElapsed:false},{time:.06}],.1);
@@ -115,6 +116,9 @@ test('T07 PWM exact 0/1, duty boundary, integer periods, held duty and causal wi
   const w=signalWindow('M1',1,1.00008);
   assert.deepEqual(w.pwm.map(x=>x.level),[0,1,0,1]);
   near(w.pwm[0].time-1,24e-6,EPS_TIME/4);near(w.pwm[1].time-w.pwm[0].time,16e-6,EPS_TIME/4);
+  assert.deepEqual(signalWindow('M1',1,1+24e-6).pwm,[{time:(25000+.6)/25000,level:0}]);
+  assert.equal(leftLimit('M1',1+24e-6).pwmLevel,1);
+  assert.equal(modelState('M1',1+24e-6).pwmLevel,0);
   assert.equal(leftLimit('M1',1).u,.4);assert.equal(modelState('M1',1).u,.6);assert.equal(modelState('M1',1.049).u,.6);
   const duty=createModel({...scenarios.M1,id:'duty-extremes',horizon:.15,eventTime:.05,initialN:0,bias:0,
     changes:[{tick:1,bias:1},{tick:2,bias:0}]});

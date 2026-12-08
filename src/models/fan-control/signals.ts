@@ -25,7 +25,8 @@ export function pwmAt(T: number, u: number, side: Side = 'right') {
   const level: Level = u === 0 ? 0 : u === 1 ? 1 :
     periodBoundary ? (side === 'left' ? 0 : 1) :
       falling ? (side === 'left' ? 1 : 0) : T < (k+u)/PWM_HZ ? 1 : 0;
-  return {phase, level, boundary: periodBoundary || falling};
+  return {phase, level, boundary: periodBoundary || falling,
+    boundaryTime:periodBoundary ? nearest/PWM_HZ : falling ? (k+u)/PWM_HZ : null};
 }
 
 export interface Timestamp { readonly unwrapped: number; readonly counter: number }
@@ -51,7 +52,7 @@ export function timerDelta(c1: number, c2: number, M: number, elapsedTicks: numb
   if (![c1,c2].every(c => Number.isSafeInteger(c) && c >= 0 && c < M) ||
       elapsedTicks === null || !Number.isFinite(elapsedTicks) || elapsedTicks < 0 || elapsedTicks >= M) return null;
   const delta = c2 >= c1 ? c2-c1 : M-c1+c2;
-  return delta === 0 ? null : delta;
+  return delta === 0 || Math.abs(delta-elapsedTicks)>1+2*EPS_TICK ? null : delta;
 }
 
 export interface TachoEdge {

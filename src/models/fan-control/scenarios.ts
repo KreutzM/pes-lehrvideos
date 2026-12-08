@@ -30,7 +30,7 @@ const smallLoad = [{tick:20,d:100}];
 const windup = [{tick:20,r:3600},{tick:100,r:1800}];
 
 function scenario(id:string, mode:ControlMode, duration:number, changes:readonly Change[], overrides:Partial<ScenarioConfig>={}): ScenarioConfig {
-  return Object.freeze({...standard,id,mode,horizon:1+duration,...overrides,changes:Object.freeze(changes.map(c=>Object.freeze({...c})))});
+  return Object.freeze({...standard,id,mode,kp:mode==='open'?0:standard.kp,ki:mode==='PI'?standard.ki:0,horizon:1+duration,...overrides,changes:Object.freeze(changes.map(c=>Object.freeze({...c})))});
 }
 export const scenarios = Object.freeze({
   'M1':scenario('M1','open',4,[{tick:20,bias:.6}],{initialN:1200,bias:.4}),

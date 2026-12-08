@@ -1,7 +1,7 @@
 import {advancePlant, controllerStep, EPS_TIME, finite, plantTarget, PWM_HZ} from './physics.ts';
 import type {ControlStep, PlantPoint} from './physics.ts';
 import {HALF_TACHO, intervalEdges, lastIndex, measurementAt, measurementTimeline, pwmAt, roundoffEqual} from './signals.ts';
-import type {Level, MeasurementAt, MeasurementEvent, Side, TachoEdge} from './signals.ts';
+import type {Level, MeasurementAt, MeasurementEvent, MeasurementStatus, Side, TachoEdge} from './signals.ts';
 import {scenarios} from './scenarios.ts';
 import type {ScenarioConfig, ScenarioId} from './scenarios.ts';
 
@@ -13,6 +13,7 @@ interface Sample extends PlantPoint {
   readonly r:number;
   readonly d:number;
   readonly N:number;
+  readonly bias:number;
   readonly control:ControlStep;
 }
 export interface ModelState extends PlantPoint {
@@ -24,7 +25,10 @@ export interface ModelState extends PlantPoint {
   readonly r:number;
   readonly d:number;
   readonly targetN:number;
+  readonly bias:number;
   readonly y:number|null;
+  readonly yStatus:MeasurementStatus|'ideal-held';
+  readonly yAge:number|null;
   readonly e:number|null;
   readonly heldN:number;
   readonly heldMeasurement:MeasurementAt|null;
@@ -44,7 +48,7 @@ export interface ModelState extends PlantPoint {
   readonly recentEdges:readonly TachoEdge[];
   readonly edgeTimes:readonly number[];
   readonly quantizedTicks:readonly (number|null)[];
-  readonly flags:{readonly saturation:ControlStep['saturation']; readonly integrationHeld:boolean};
+  readonly flags:{readonly saturation:ControlStep['saturation']; readonly integrationHeld:boolean; readonly atLimit:'low'|'high'|'none'};
 }
 export interface PwmEdge { readonly time:number; readonly level:Level }
 export interface SignalWindow {
@@ -116,7 +120,7 @@ export function createModel(input:ScenarioConfig):FanModel {
     r=change?.r??r; d=change?.d??d; bias=change?.bias??bias;
     // M6 is open loop; actual Tacho observation is attached below, not fed back.
     const control=controllerStep(c.mode,bias,c.kp,c.ki,c.Ta,c.feedback==='ideal'?r-p.n:null,I,c.antiWindup);
-    samples.push({...p,time,r,d,N:plantTarget(c.K,control.u,d),control});
+    samples.push({...p,time,r,d,bias,N:plantTarget(c.K,control.u,d),control});
   }
   const measurementEvents=measurementTimeline(edges.filter(e=>e.kind==='rising'),end);
 
@@ -132,7 +136,8 @@ export function createModel(input:ScenarioConfig):FanModel {
       if(i<times.length && roundoffEqual(T,times[i].time)) return times[i].time;
       if(i>0 && roundoffEqual(T,times[i-1].time)) return times[i-1].time;
     }
-    return T;
+    const duty=samples[lastIndex(samples,T,s=>s.time)].control.u;
+    return pwmAt(T,duty).boundaryTime??T;
   }
 
   function at(T:number,side:Side,requireEvent=false):ModelState {
@@ -164,20 +169,22 @@ export function createModel(input:ScenarioConfig):FanModel {
     const recentEdges=edges.slice(Math.max(0,eIndex-7),eIndex+1).map(copyEdge);
     return {
       version:MODEL_VERSION,scenarioId:c.id,globalSeconds:T,relativeSeconds:T-c.eventTime,side,
-      n:physical.n,theta:physical.theta,r:s.r,d:s.d,targetN:s.N,y,e:y===null?null:s.r-y,
+      n:physical.n,theta:physical.theta,r:s.r,d:s.d,targetN:s.N,bias:s.bias,y,e:y===null?null:s.r-y,
+      yStatus:c.feedback==='ideal'?'ideal-held':heldMeasurement?.status??'awaiting-first',
+      yAge:c.feedback==='ideal'?T-s.time:heldMeasurement?.valueTime==null?null:T-heldMeasurement.valueTime,
       heldN:s.n,heldMeasurement,P:s.control.P,I:s.control.I,v:s.control.v,u:s.control.u,
       sampleIndex:k,lastSampleTime:s.time,nextSampleTime:k<count?grid(k+1):null,
       feedback:c.feedback,currentMeasurement:measurement,pwmPhase:pwm.phase,pwmLevel:pwm.level,
       tachoPhase,tachoLevel,recentEdges,edgeTimes:recentEdges.map(e=>e.time),
       quantizedTicks:recentEdges.map(e=>e.timestamp?.counter??null),
-      flags:{saturation:s.control.saturation,integrationHeld:s.control.integrationHeld}
+      flags:{saturation:s.control.saturation,integrationHeld:s.control.integrationHeld,atLimit:s.control.u===0?'low':s.control.u===1?'high':'none'}
     };
   }
   const state=(T:number)=>at(T,'right');
   const leftLimit=(T:number)=>at(T,'left',true);
   function range(start:number,through:number,side:Side) {
     start=canonical(start); through=canonical(through);
-    if(start>through || (side==='left' && start===through)) throw new RangeError('Invalid causal window');
+    if(start>through) throw new RangeError('Invalid causal window');
     if(side==='left') leftLimit(through);
     return {start,through};
   }
@@ -190,6 +197,7 @@ export function createModel(input:ScenarioConfig):FanModel {
   }
   function plotData(start:number,through:number,side:Side='right') {
     ({start,through}=range(start,through,side));
+    if(start===through)return [side==='left'?leftLimit(through):state(through)];
     const result=[state(start)];
     // Include both sides of each interior sample so held channels are steps;
     // physical channels are continuous and can be evaluated at any extra T.
@@ -211,7 +219,7 @@ export function createModel(input:ScenarioConfig):FanModel {
     const visible=(t:number)=>t>start && (t<through || (side==='right' && t===through));
     for(let k=first;k<=last;k++) {
       const boundary=k/PWM_HZ;
-      if(boundary>end) break;
+      if(boundary>end || boundary>through) break;
       const s=state(boundary);
       if(visible(boundary) && boundary>0) {
         const old=at(boundary,'left').pwmLevel;
@@ -222,7 +230,7 @@ export function createModel(input:ScenarioConfig):FanModel {
         if(fall<=end && visible(fall)) pwm.push({time:fall,level:0});
       }
     }
-    return {start:state(start),end:side==='left'?leftLimit(through):state(through),pwm,...eventWindow(start,through,side)};
+    return {start:start===through && side==='left'?leftLimit(start):state(start),end:side==='left'?leftLimit(through):state(through),pwm,...eventWindow(start,through,side)};
   }
   return Object.freeze({config:c,state,leftLimit,plotData,signalWindow,eventWindow});
 }

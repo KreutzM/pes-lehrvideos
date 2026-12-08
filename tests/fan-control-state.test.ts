@@ -42,6 +42,7 @@ test('T08 causal plot and signal windows share snapshots and jump sides',()=>{
   assert.deepEqual(plot[plot.length-1],modelState('M2-PI',1.1));assert.ok(plot.every(s=>s.globalSeconds<=1.1));
   const pre=plotData('M2-PI',0,1,'left');
   assert.deepEqual(pre[pre.length-1],leftLimit('M2-PI',1));assert.ok(pre.every(s=>s.d===0));
+  assert.deepEqual(plotData('M2-PI',1,1,'left'),[leftLimit('M2-PI',1)]);
   const w=signalWindow('M6',.0249,.05,'left');
   assert.deepEqual(w.end,leftLimit('M6',.05));
   assert.ok(w.tacho.every(e=>e.time<.05));assert.ok(w.pwm.every(e=>e.time<.05));assert.ok(w.measurements.every(e=>e.time<.05));
