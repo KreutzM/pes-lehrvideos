@@ -13,6 +13,6 @@ export function smokePose(frame: number, fps = smokeFps) {
   const time = frame / fps;
   const angle = time * Math.PI / 3;
   const orbit = 0.18 + 0.12 * Math.sin(time * Math.PI / 2);
-  const camera: [number, number, number] = [8 * Math.sin(orbit), 1.4, 8 * Math.cos(orbit)];
+  const camera: [number, number, number] = [8.8 * Math.sin(orbit), 1.4, 8.8 * Math.cos(orbit)];
   return {frame, time, angle, camera, label: 'Frame ' + frame + ' / Winkel ' + (angle * 180 / Math.PI).toFixed(1) + '°'};
 }

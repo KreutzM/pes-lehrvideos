@@ -52,3 +52,27 @@ Die bestehende globale Renderkonfiguration wurde durch die Installation nicht ge
 Installationsprüfung: Paketbaum ohne Peer-Konflikte, Three.js-Geometrie und `ThreeCanvas` importierbar; Typecheck, Lint, bestehende 25 Tests und Composition-Erkennung erfolgreich. **Ein tatsächlicher WebGL-/3D-Render wurde noch nicht geprüft.** Das Beispiel oben wurde nicht als eigene Szene gerendert. Bei der ersten 3D-Szene passende Stills erzeugen, tatsächlich betrachten und die Renderbarkeit auf diesem Rechner bestätigen. Diese Installation ändert keine bestehenden Episoden.
 
 Quellen: [Remotion: Three.js-Integration](https://www.remotion.dev/docs/three), [lokale 3D-Anleitung](../.agents/skills/remotion-markup/3d.md).
+
+## Diagnostischer Smoke (#19)
+
+PesThreeSmoke ist eine synthetische, registrierte 120-Frame-Szene (1080p30)
+mit reinem Frame-/Posevertrag, 2D-Overlay und einer R3F-eigenen Kamera.
+Keine GLB-Datei, kein asynchroner Loader, keine externen Texturen, kein
+Postprocessing oder Schatten. Declarative R3F-Geometrien und Materialien
+werden beim Unmount vom R3F-Reconciler freigegeben, ThreeCanvas verwaltet
+den Kontext. Keine primitive-Objekte, globalen GPU-Ressourcen oder manuelle
+zweite WebGLRenderer-Instanz; tatsächliche Stabilität über Wiederholungen
+und Browserprozesse bleibt zu prüfen.
+
+Owli-Referenz: [model.tsx](https://github.com/KreutzM/owli-ai-videocast/blob/main/video/src/model.tsx)
+setzt AnimationMixer.setTime absolut, trennt Kamera/Viewport/Overlay und
+gibt Geometrien, Materialien und Renderer beim Abbau frei (inkl.
+verspätetem Loader-Callback). Hier bewusst keine GLB-Ladepipeline kopiert.
+Die [DH-Endprüfung](https://github.com/KreutzM/owli-ai-videocast/blob/main/episodes/industrierobotik-denavit-hartenberg/de/final-visual-review.md)
+und [Robotik-Endprüfung](https://github.com/KreutzM/owli-ai-videocast/blob/main/episodes/industrierobotik-grundlagen/de/final-visual-review.md)
+zeigen zeit-/projektionsbasierte Kontrollen, tatsächliche Stills und
+Provenienz; keine vergleichbaren GPU-Benchmarkzahlen für dieselbe Szene.
+Der feste Smoke-Props-Vertrag ist absichtlich nicht als Studio-Designsystem
+editierbar. Der neue abgesicherte Aufruf und Messmethodik stehen in
+[three-benchmark.md](production/three-benchmark.md); die älteren Beispiele
+oben sind historisch, keine Provenienz- oder Hardwarebeschleunigungsgarantie.
