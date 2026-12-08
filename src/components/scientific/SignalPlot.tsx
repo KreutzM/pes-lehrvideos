@@ -43,7 +43,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
   if (!/^[a-zA-Z][\w-]*$/.test(id) || !Number.isFinite(cursor) || !Number.isFinite(width) ||
       !Number.isFinite(height) || right <= left || bottom <= top ||
       new Set(series.map(line => line.id)).size !== series.length ||
-      series.length * 52 > height - 52) throw new RangeError('Invalid plot layout');
+      series.length * 68 > height - 52) throw new RangeError('Invalid plot layout');
   if (band && (![band.low, band.high].every(Number.isFinite) || band.low >= band.high)) throw new RangeError('Invalid band');
   if (events.some(event => !Number.isFinite(event.time))) throw new RangeError('Invalid event');
   const x = linearScale(xDomain, [left, right]), y = linearScale(yDomain, [bottom, top]);
@@ -79,7 +79,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
         <line x1={x(v)} x2={x(v)} y1={top} y2={bottom} stroke={c.grid} strokeWidth="2"/>
         <text x={x(v)} y={bottom+34} textAnchor="middle" fill={c.muted}>{formatValue(v, locale, xDigits)}</text>
       </g>)}
-      <text x={right+20} y={height-14} textAnchor="end" fill={c.muted}>{xLabel}</text>
+      <text x={right} y="67" textAnchor="end" fill={c.muted}>{xLabel}</text>
     </g>
     <g clipPath={`url(#${clip})`}>
       {band && <g>
@@ -97,7 +97,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
           strokeDasharray={signalStyles[line.role].dash} strokeWidth={s.stroke.data} strokeLinejoin="round"/>
         {segments.filter(segment => segment.length === 1).map((segment, i) =>
           <circle key={i} cx={x(segment[0][0])} cy={y(segment[0][1])} r="3" fill={signalStyles[line.role].color}/>)}
-        {value !== null && inX(cursor) && <Marker x={x(cursor)} y={y(value)} role={line.role}/>}
+        {value !== null && inX(cursor) && inY(value) && <Marker x={x(cursor)} y={y(value)} role={line.role}/>}
       </g>)}
       {inX(cursor) && <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={bottom} stroke={c.text} strokeWidth="2" strokeDasharray="3 7"/>}
     </g>
@@ -107,22 +107,20 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
       <path d={`M ${x(event.time)-7} ${top} h 14 l -7 10 Z`} fill={c.muted}/>
     </g>)}
     {rows.map(({line, value}, i) => {
-      const rowY = 62 + i * 52, style = signalStyles[line.role];
+      const rowY = 38 + i * 68, style = signalStyles[line.role];
       return <g key={line.id} fontSize={s.font.label}>
         <line x1={right+32} x2={right+82} y1={rowY-10} y2={rowY-10} stroke={style.color}
           strokeDasharray={style.dash} strokeWidth={s.stroke.data}/>
         <Marker x={right+57} y={rowY-10} role={line.role}/>
         <text x={right+96} y={rowY} fill={style.color} fontWeight="600">{line.label}</text>
-        <text x={width-22} y={rowY} textAnchor="end" fill={c.text}>
+        <text x={right+96} y={rowY+31} fill={c.text}>
           {value === null || !inX(cursor) ? missingLabel : formatValue(value, locale, valueDigits) + (unit ? ' ' + unit : '')}
         </text>
-        {value !== null && inX(cursor) && inY(value) && cursor > xDomain[0] &&
-          <path d={`M ${x(cursor)} ${y(value)} H ${right+8} L ${right+25} ${rowY-10}`}
-            fill="none" stroke={style.color} strokeWidth={s.stroke.leader} strokeDasharray="3 8" opacity=".65"/>}
       </g>;
     })}
-    {(visibleEvents.length > 0 || band) && <text x={right+32} y={height-16} fill={c.muted} fontSize={s.font.label}>
-      {visibleEvents.map(event => event.label + ' @ ' + formatValue(event.time, locale, xDigits)).join(' · ') || band?.label}
+    {band && <text x={right+32} y={height-47} fill={c.muted} fontSize={s.font.label}>{band.label}</text>}
+    {visibleEvents.length > 0 && <text x={right+32} y={height-15} fill={c.muted} fontSize={s.font.label}>
+      {visibleEvents.map(event => event.label + ' @ ' + formatValue(event.time, locale, xDigits)).join(' · ')}
     </text>}
   </svg>;
 };
