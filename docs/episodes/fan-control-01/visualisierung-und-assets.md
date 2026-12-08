@@ -18,11 +18,11 @@ Owli-Basis (vorläufig): Hintergrund #071728, Text #F5FAFF, Sekundär #A5B7C7, A
 | S02 | 3D Nahansicht → SVG PWM, PT1-Plot | vier getrennte Rollen, keine konkrete Pinspannung, Formel |
 | S03 | 3D Rotorlupe, SVG Tachospur, Zählerkreis | Winkelmarke, Pulsereignisse, Median-/Timeout-Kacheln |
 | S04 | eine ThreeCanvas mit zwei identischen Instanzen, SVG-Plots/Blockbild | gemeinsamer Modellzustand, gleiche Kamera/Skalen |
-| S05 | 2D Kurven, Fehlerklammer, Formelboard, kleiner Prüfstand | P-Term farblich/typografisch gekoppelt |
-| S06 | SVG/React Fehlerflächen/PI-Summe | Rechtecke und Flächen aus Modellwerten, ruhige Kamera |
-| S07 | SVG Zeitachsen, MCU-Blockarchitektur | Zeitzoom, Register-/ISR nur konzeptionell |
+| S05 | 2D Kurven, Fehlerklammer, Formelboard, kleiner Prüfstand | P-Term gekoppelt; M3 gleiche Skala, M3-H Reset/kleine Störung, gemeinsame δn-Nullachse und Tickmarker, danach n/u und Clip |
+| S06 | SVG/React Fehlerflächen/PI-Summe | M4 drei direkt beschriftete Linienstile (klein/mittel/groß), 20-s-Horizont, ±36-rpm-Band, gemeinsamer 3-s-Zoom und Eintrittsticks, max u als Kacheln; Rechtecke aus Modellwerten |
+| S07 | SVG Zeitachsen, MCU-Blockarchitektur | Zeitzoom, abstraktes Poti→ADC→r, Register-/ISR nur konzeptionell |
 | S08 | numerische SVG-Plotpaare | v/u getrennt, I-Speicher, Grenzlabels |
-| S09 | 3D Totale + große Fragenkarten | Wiedererkennung, Quellenkarte |
+| S09 | 3D Totale + große Fragenkarten | M4-R absolute und normierte Kurven, M5-Verweis, Wiedererkennung, Quellenkarte |
 
 Prozedurale Geometrie bevorzugen: keine Fremdasset-Abhängigkeit, instanzierbare Blätter, shared materials/geometries, niedrige Draw Calls. Initiale **Zielbudgets** ≤100k Dreiecke pro Prüfstand, ≤150 Draw Calls gesamte Doppelansicht, 1 Ambient + 1 Key + 1 Fill, keine dynamischen Shadowmaps, volumetrischen Effekte, DOF oder Echtzeit-Motionblur. Richtungsneutrale Rotorunschärfe als explizite illustrative Darstellung (keine Phaseninformation); Detailphase mit analytischer θ-Zeitlupe. GLB/CAD nur wenn tatsächlicher Typ geklärt und Nutzungsrechte, Maße, Koordinaten, Pivot und Herkunft dokumentiert. SVG für Kurven und Formeln statt 3D-Text; Plotpfade aus Modellereignissen, keine hochfrequenten DOM-Aktualisierungen. Drei separate Uhren als Zoomfenster, nicht auf falscher gemeinsamer x-Skalierung. #19 misst WebGL/ANGLE und tatsächliche GPU-Nutzung auf Zielhost; kein pauschales Deaktivieren der Sandbox. Budgets sind Hypothesen für Ryzen 5 5600G/Vega 7/Ubuntu 24.04, keine Benchmarkresultate.
 
