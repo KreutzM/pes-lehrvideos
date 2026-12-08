@@ -84,13 +84,13 @@ export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{curso
   return <div style={{height,position:'relative',flexShrink:0}}>
     <FanRigSingle pose={pose} framing={framing} phaseMark={phaseMark}/>
     <div style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
-    <div data-fit style={{position:'absolute',left:16,top:10,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':'Illustrative Rotationsunschärfe'}</div>
+    <div data-fit style={{position:'absolute',left:16,top:10,width:245,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':'Rotationsunschärfe (schematisch)'}</div>
   </div>;
 }
 
 /** Exact event edges, not video-frame samples. Separate local window units. */
 export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number}){
-  const x=(T:number)=>126+(T-start)/(end-start)*(width-168);
+  const x=(T:number)=>126+(T-start)/(end-start)*(width-210);
   const top=70,bottom=height-45;
   const model=fanModel(snapshot.id);
   const through=Math.min(snapshot.state.globalSeconds,end);

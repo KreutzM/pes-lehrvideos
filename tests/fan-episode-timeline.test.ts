@@ -59,9 +59,9 @@ test('C snapshots: boundary/midpoint causal histories for all new beats',()=>{
   }
 });
 
-test('C Tacho question freezes on left side, answer is right side, no future event',()=>{
+test('C Tacho second-edge transition, question owns right side, no future event',()=>{
   const s=segments.find(s=>s.id==='S03')!;
-  const left=episodeCursor(s.start+39*30),right=episodeCursor(s.start+40*30);
+  const left=episodeCursor(s.start+35*30-1),right=episodeCursor(s.start+35*30);
   assert.equal(left.T,.05);assert.equal(left.side,'left');
   assert.equal(right.T,.05);assert.equal(right.side,'right');
   assert.equal(episodeSnapshots(left)[0].state.currentMeasurement.y,null);
