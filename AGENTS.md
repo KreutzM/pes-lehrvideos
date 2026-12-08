@@ -6,6 +6,8 @@ Dieses Repository ist eine eigenständige Remotion-/React-/TypeScript-Produktion
 
 Das produktive, von Hermes-Agent/Telegram verwendete Nachbarprojekt `~/projects/remotion` NICHT bearbeiten, nicht umkonfigurieren und keine dortigen Prozesse beenden. Keine Änderungen außerhalb dieses Git-Repositorys, sofern der Auftrag sie nicht ausdrücklich verlangt. Keine Administratorrechte, kein globales Update, kein `--yolo`, kein `danger-full-access` und keine pauschale Deaktivierung der Chromium-/Host-Sandbox. Bestehende Änderungen anderer Akteure stets respektieren.
 
+Für arbeitsteilige Änderungen gilt der [Planer–Builder–Reviewer-Workflow](docs/workflow/planner-builder-reviewer.md): Web-first, Codex-on-demand, eigene Branch/Draft-PR, unabhängiger Review und explizite Projektleitungsfreigabe. Kein automatischer Merge oder Issue-Abschluss.
+
 ## Fachliche Korrektheit (nicht verhandelbar)
 
 - STM32F429-Referenzhandbuch **RM0090**, Datenblatt, Board-Schaltplan und Praktikumsunterlagen als Primärquellen verwenden. Timer sind MCU-Peripherie, nicht Teil des Cortex-M4-Kerns.

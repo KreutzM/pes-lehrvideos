@@ -1,0 +1,364 @@
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {dirname, join} from 'node:path';
+import {brandingTiming, euLogos} from '../../src/components/branding/branding.config.ts';
+import {checkedPath, fingerprintFiles, safeRelative} from './provenance.ts';
+
+export const profiles = {
+  animatic: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
+  review: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
+  master: {width: 1920, height: 1080, scale: 1, fps: 30},
+} as const;
+type Profile = keyof typeof profiles;
+export const chromeMode = 'headless-shell' as const;
+
+// Explicit dependency/metadata contract for current compositions. Extend and
+// test this list when adding a composition; never silently guess its timebase.
+export const compositions = {
+  Stm32TimerGrundlagen: 300,
+  Stm32TimerIntro: 150,
+  Stm32TimerPwm01: 8400,
+  Stm32TimerPwm01Branded: 8400,
+} as const;
+type Composition = keyof typeof compositions;
+type Gl = 'angle-egl' | 'swangle';
+
+export type Options = {
+  composition: Composition; profile: Profile; props: string; out: string;
+  srt: string | null; frames: [number, number] | null; gl: Gl | null; concurrency: number;
+};
+
+function member<T extends string>(value: string, allowed: readonly T[], label: string): T {
+  if (!allowed.includes(value as T)) throw new Error('Ungültiger Wert für ' + label);
+  return value as T;
+}
+
+function inputPath(path: string, extension: string) {
+  safeRelative(path);
+  if (!path.endsWith(extension) ||
+    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/'].some(prefix => path.startsWith(prefix))) {
+    throw new Error('Props/SRT müssen in einem dokumentierten Eingabeverzeichnis liegen.');
+  }
+  return path;
+}
+
+export function parseArgs(args: string[]): Options {
+  const map = new Map<string, string>();
+  const flags = ['--composition', '--profile', '--props', '--out', '--srt', '--frames', '--gl', '--concurrency'];
+  for (let i = 0; i < args.length; i += 2) {
+    const key = args[i], value = args[i + 1];
+    if (!flags.includes(key) || !value || value.startsWith('-') || map.has(key)) {
+      throw new Error('Unbekanntes, doppeltes oder unvollständiges Argument');
+    }
+    map.set(key, value);
+  }
+  function required(key: string) {
+    const value = map.get(key);
+    if (!value) throw new Error('Pflichtargument fehlt: ' + key);
+    return value;
+  }
+  const composition = member(required('--composition'), Object.keys(compositions) as Composition[], '--composition');
+  const profile = member(required('--profile'), Object.keys(profiles) as Profile[], '--profile');
+  const props = inputPath(required('--props'), '.json');
+  const out = safeRelative(required('--out'));
+  if (!out.startsWith('out/render-jobs/' + profile + '/') || !out.endsWith('.mp4')) {
+    throw new Error('Ziel muss unter out/render-jobs/<profile>/ liegen und auf .mp4 enden.');
+  }
+  const rawFrames = map.get('--frames');
+  let frames: Options['frames'] = null;
+  if (rawFrames) {
+    if (!/^\d+-\d+$/.test(rawFrames)) throw new Error('Framebereich: START-END (inklusiv)');
+    const [start, end] = rawFrames.split('-').map(Number);
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end) throw new Error('Ungültiger Framebereich');
+    frames = [start, end];
+  }
+  if (profile === 'master' ? frames !== null : frames === null) {
+    throw new Error('Master ohne Framebereich; Vorschau nur mit explizitem Framebereich.');
+  }
+  const concurrencyText = map.get('--concurrency') ?? '2';
+  const concurrency = Number(concurrencyText);
+  if (!/^\d+$/.test(concurrencyText) || !Number.isInteger(concurrency) || concurrency < 1 || concurrency > 16) {
+    throw new Error('Parallelität muss zwischen 1 und 16 liegen.');
+  }
+  const gl = map.has('--gl') ? member(required('--gl'), ['angle-egl', 'swangle'] as const, '--gl') : null;
+  const srt = map.has('--srt') ? inputPath(required('--srt'), '.srt') : null;
+  return {composition, profile, props, out, srt, frames, gl, concurrency};
+}
+
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Props müssen ein JSON-Objekt sein.');
+  return value as Record<string, unknown>;
+}
+function frame(value: unknown, min = 0): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min) throw new Error('Ungültiger Framewert');
+  return value;
+}
+function string(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error('Fehlender oder ungültiger Text/ID/Pfad');
+  return value;
+}
+function list(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error('Ungültige Timeline-Liste');
+  return value;
+}
+function asset(value: unknown) {
+  return 'public/' + safeRelative(string(value));
+}
+
+// Current narrated PWM productions share this chapter order. Without it the
+// existing component silently falls back to fixed 40-second chapter lengths.
+const pwmChapters = ['pwm-einfuehrung', 'motivation', 'clock', 'counter', 'pwm', 'board', 'transfer'];
+// Required renderer anchors, in the order of the visual states within each clip.
+const pwmCueGroups = [
+  ['pwm-einfuehrung', ['intro-apps', 'intro-motor', 'intro-heat']],
+  ['clock', ['clock-bus', 'clock-tim']],
+  ['counter', ['psc-nine', 'psc-step', 'cnt-cycle', 'cnt-wrap']],
+  ['pwm', ['pwm-one', 'pwm-two', 'pwm-three', 'pwm-low', 'pwm-wrap']],
+  ['board', ['board-enable', 'board-moe']],
+  ['transfer', ['transfer-arr', 'transfer-questions']],
+] as const;
+
+function validateTimeline(props: Record<string, unknown>, duration: number, narratedMaster: boolean, pwm: boolean) {
+  const clips = list(props.clips === undefined ? [] : props.clips);
+  const sections = list(props.sections === undefined ? [] : props.sections);
+  const cues = list(props.cues === undefined ? [] : props.cues);
+  if (narratedMaster && (props.fps !== 30 || props.durationInFrames === undefined ||
+    clips.length === 0 || props.sections === undefined)) {
+    throw new Error('Vertonter Master-Kandidat benötigt explizite FPS, Dauer, Clips und Sections.');
+  }
+  const ids = new Map<string, {start: number; end: number}>();
+  const audio = new Map<string, number>();
+  let previousEnd = 0;
+  for (const raw of clips) {
+    const clip = object(raw);
+    const id = string(clip.id);
+    string(clip.text);
+    const path = asset(clip.src);
+    const start = frame(clip.startFrame);
+    const end = frame(clip.endFrame, 1);
+    if (ids.has(id) || start < previousEnd || end <= start || end > duration) {
+      throw new Error('Clip-Reihenfolge, ID oder Zeitgrenzen sind ungültig.');
+    }
+    ids.set(id, {start, end});
+    const parts = list(clip.parts === undefined ?
+      [{from: 0, trimBefore: 0, durationInFrames: end - start}] : clip.parts);
+    if (!parts.length) throw new Error('Clip enthält keine Audio-Parts.');
+    let partEnd = 0;
+    let trimEnd = 0;
+    for (const rawPart of parts) {
+      const part = object(rawPart);
+      const from = frame(part.from);
+      const trim = frame(part.trimBefore);
+      const length = frame(part.durationInFrames, 1);
+      const next = frame(from + length);
+      const sourceEnd = frame(trim + length);
+      // Legacy clip edges use cumulative rounding; parts round source length
+      // separately. Preserve the observed one-frame end discrepancy only.
+      if (from < partEnd || trim < trimEnd || next > end - start + 1 ||
+        start + next > duration || (partEnd === 0 && from !== 0)) {
+        throw new Error('Part-Zeitgrenzen oder Reihenfolge sind ungültig.');
+      }
+      partEnd = next;
+      trimEnd = sourceEnd;
+    }
+    if (Math.abs(partEnd - (end - start)) > 1 || start + partEnd > (duration)) {
+      throw new Error('Parts passen nicht zur Clip-Dauer.');
+    }
+    previousEnd = Math.max(end, start + partEnd);
+    audio.set(path, Math.max(audio.get(path) ?? 0, trimEnd));
+  }
+  if (pwm && (narratedMaster || cues.length > 0) && [...ids.keys()].join(',') !== pwmChapters.join(',')) {
+    // Aligned previews also need the real chapter boundaries, not the fallback.
+    throw new Error('Ausgerichtete PWM-Zeitachse benötigt die vollständige Kapitelreihenfolge.');
+  }
+  const sectionIds = new Set<string>();
+  for (const raw of sections) {
+    const section = object(raw);
+    const id = string(section.id);
+    const clip = ids.get(string(section.passageId));
+    string(section.text);
+    if (sectionIds.has(id) || !clip || (section.visualization !== undefined && typeof section.visualization !== 'string')) {
+      throw new Error('Ungültige Section oder fehlende Passage.');
+    }
+    sectionIds.add(id);
+    const start = section.startFrame === undefined ? clip.start : frame(section.startFrame);
+    const end = section.endFrame === undefined ? clip.end : frame(section.endFrame, 1);
+    if (start < clip.start || end <= start || end > clip.end) throw new Error('Section außerhalb der Passage.');
+  }
+  const cueFrames = new Map<string, {start: number; end: number}>();
+  for (const raw of cues) {
+    const cue = object(raw);
+    const id = string(cue.id);
+    const start = frame(cue.frame);
+    const end = frame(cue.endFrame, 1);
+    // Word-alignment ranges can overlap, including in the existing EN/FR/ES props.
+    if (cueFrames.has(id) || end <= start || end > duration) throw new Error('Ungültiger Cue oder Cue-Zeitgrenzen.');
+    cueFrames.set(id, {start, end});
+  }
+  if (pwm && (narratedMaster || cues.length > 0)) {
+    // PwmIntro compares local frames to absolute cue frames.
+    if (ids.get('pwm-einfuehrung')?.start !== 0) throw new Error('Ausgerichtete PWM-Zeitachse muss bei Frame 0 beginnen.');
+    for (const [chapter, requiredCues] of pwmCueGroups) {
+      const clip = ids.get(chapter)!; // complete ordered chapters checked above
+      let previousStart = -1;
+      for (const id of requiredCues) {
+        const cue = cueFrames.get(id);
+        if (!cue) throw new Error('PWM-Zeitanker fehlt: ' + id);
+        if (cue.start < clip.start || cue.end > clip.end) {
+          throw new Error('PWM-Zeitanker außerhalb der zugehörigen Passage: ' + id);
+        }
+        // Compare starts only: word intervals may legitimately overlap.
+        if (cue.start <= previousStart) throw new Error('PWM-Zeitanker nicht streng aufsteigend: ' + id);
+        previousStart = cue.start;
+      }
+    }
+  }
+  return audio;
+}
+
+export function makeJob(options: Options, raw: unknown) {
+  const props = object(raw);
+  const branded = options.composition === 'Stm32TimerPwm01Branded';
+  const basic = options.composition === 'Stm32TimerGrundlagen';
+  const pwm = branded || options.composition === 'Stm32TimerPwm01';
+  const narratedMaster = options.profile === 'master' && !basic;
+  const allowed = basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
+  if (Object.keys(props).some(key => !allowed.includes(key))) throw new Error('Nicht registrierte Props/Abhängigkeiten');
+  if (props.fps !== undefined && props.fps !== 30) throw new Error('Framebasierte Legacy-Props benötigen 30 fps.');
+  const contentFrames = frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
+  const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
+  const intro = props.introSeconds === undefined ? 5 : props.introSeconds;
+  const outro = props.outroSeconds === undefined ? 38 : props.outroSeconds;
+  if (typeof intro !== 'number' || typeof outro !== 'number') throw new Error('Ungültige Branding-Dauer');
+  const timing = branded ? brandingTiming(contentFrames, 30, intro, outro) : null;
+  const duration = frame(timing?.durationInFrames ?? contentFrames, 1);
+  const frameStart = options.frames?.[0] ?? 0;
+  const frameEnd = options.frames?.[1] ?? duration - 1;
+  if (frameEnd >= duration || frameStart > frameEnd) throw new Error('Framebereich außerhalb der Composition');
+  const audio = validateTimeline(props, contentFrames, narratedMaster, pwm);
+  const requiredAssets = [...audio.keys()];
+  const narration = props.narrationSrc === undefined ? null : asset(props.narrationSrc);
+  if (branded) {
+    requiredAssets.push('public/assets/branding/inclulearn-ai_dark.svg', 'public/assets/branding/thm-logo.png', 'public/assets/branding/' + euLogos[locale].src);
+    // All four current branded PWM productions include spoken funding credits.
+    // Silent credits remain valid for previews, not these master candidates.
+    if (narratedMaster && (props.locale === undefined || props.introSeconds === undefined || props.outroSeconds === undefined || !narration)) {
+      throw new Error('Branded-PWM-Master-Kandidat benötigt explizites Branding und Förder-Narration.');
+    }
+    if (narration) requiredAssets.push(narration);
+  }
+  return {
+    composition: options.composition, profile: options.profile, props: options.props, srt: options.srt,
+    ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
+    frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
+    gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
+    chromeMode, isProduction: false as const, artifactRole: options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
+    audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
+    fundingNarration: narration && timing ? {path: narration, maxFrames: timing.outroFrames} : null,
+    requiredAssets: [...new Set(requiredAssets)].sort(),
+  };
+}
+
+export type RenderJob = ReturnType<typeof makeJob>;
+
+export async function collectInputs(root: string, options: Options) {
+  const raw = await readFile(await checkedPath(root, options.props, 'file'), 'utf8');
+  const job = makeJob(options, JSON.parse(raw));
+  // Local source/assets only. Additional dynamic inputs or external URLs require
+  // a new reviewed dependency contract. SRT is optional and not muxed.
+  const files = await fingerprintFiles(root, ['src', 'public', 'scripts/render'],
+    ['package.json', 'package-lock.json', 'remotion.config.ts', 'tsconfig.json', options.props,
+      ...job.requiredAssets, ...(options.srt ? [options.srt] : [])]);
+  if (job.profile === 'master') {
+    // Probe only explicitly used master audio, not arbitrary assets or complete renders.
+    const durations = new Map<string, number>();
+    async function audioDuration(path: string) {
+      const existing = durations.get(path);
+      if (existing !== undefined) return existing;
+      const source = await checkedPath(root, path, 'file');
+      const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_type,duration', '-of', 'json', source], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}));
+      if (!Array.isArray(probe.streams) || probe.streams.length !== 1 || probe.streams[0].codec_type !== 'audio') throw new Error('Genau eine Audioquelle erforderlich: ' + path);
+      const duration = decimal(probe.streams[0].duration);
+      if (duration <= 0) throw new Error('Leere Audioquelle: ' + path);
+      durations.set(path, duration);
+      return duration;
+    }
+    for (const requirement of job.audioRequirements) {
+      if ((await audioDuration(requirement.path)) * job.fps + 1 < requirement.minFrames) throw new Error('Audioquelle zu kurz: ' + requirement.path);
+    }
+    if (job.fundingNarration && (await audioDuration(job.fundingNarration.path)) * job.fps > job.fundingNarration.maxFrames + 1) {
+      throw new Error('Förder-Narration überschreitet die Abspanndauer.');
+    }
+  }
+  if (files.find(file => file.path === options.props)?.sha256 !== createHash('sha256').update(raw).digest('hex')) {
+    throw new Error('Props wurden während der Eingabeprüfung verändert.');
+  }
+  return {job, files};
+}
+
+export function renderArgs(job: RenderJob, output: string, browserPath: string) {
+  return ['render', 'src/index.ts', job.composition, output,
+    '--props=' + job.props, '--codec=h264', '--audio-codec=aac', '--enforce-audio-track=true',
+    '--scale=' + job.scale, '--concurrency=' + job.concurrency,
+    '--overwrite=false', '--bundle-cache=false', '--is-production=' + job.isProduction,
+    '--browser-executable=' + browserPath, '--chrome-mode=' + job.chromeMode,
+    '--env-file=' + join(dirname(output), 'environment.txt'),
+    ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
+    ...(job.gl ? ['--gl=' + job.gl] : []),
+  ];
+}
+
+type ProbeStream = {
+  codec_type?: string; codec_name?: string; width?: number; height?: number;
+  r_frame_rate?: string; avg_frame_rate?: string; nb_frames?: string;
+  start_time?: string; duration?: string; start_pts?: number; duration_ts?: number;
+  time_base?: string; sample_rate?: string;
+};
+
+function decimal(value: unknown): number {
+  if (typeof value !== 'string' || !/^-?\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value))) {
+    throw new Error('ffprobe: fehlende oder ungültige Zeit-/Numerikangabe.');
+  }
+  return Number(value);
+}
+
+function streamTiming(stream: ProbeStream) {
+  const start = decimal(stream.start_time);
+  const duration = decimal(stream.duration);
+  const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(stream.time_base ?? '');
+  const tick = match ? Number(match[1]) / Number(match[2]) : NaN;
+  if (!Number.isFinite(tick) || tick <= 0 || tick > 0.001 ||
+    !Number.isSafeInteger(stream.start_pts) || !Number.isSafeInteger(stream.duration_ts) ||
+    duration <= 0 || stream.duration_ts! <= 0 ||
+    Math.abs(stream.start_pts! * tick - start) > tick + 0.000001 ||
+    Math.abs(stream.duration_ts! * tick - duration) > tick + 0.000001) {
+    throw new Error('ffprobe: ungültige oder inkonsistente Stream-PTS/Zeitbasis/Dauer.');
+  }
+  return {start, duration, end: start + duration};
+}
+
+export function verifyStreams(job: RenderJob, streams: ProbeStream[]) {
+  const video = streams.filter(stream => stream.codec_type === 'video');
+  const audio = streams.filter(stream => stream.codec_type === 'audio');
+  if (video.length !== 1 || video[0].codec_name !== job.videoCodec ||
+    video[0].width !== job.width || video[0].height !== job.height ||
+    video[0].r_frame_rate !== '30/1' || video[0].avg_frame_rate !== '30/1' ||
+    Number(video[0].nb_frames) !== job.frameCount ||
+    audio.length !== 1 || audio[0].codec_name !== job.audioCodec) {
+    throw new Error('ffprobe: Codec, Auflösung, Zeitbasis, Framezahl oder Audio stimmen nicht.');
+  }
+  const expected = job.frameCount / job.fps;
+  const v = streamTiming(video[0]);
+  const a = streamTiming(audio[0]);
+  const sampleRate = decimal(audio[0].sample_rate);
+  if (!Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000) throw new Error('ffprobe: ungültige Audio-Abtastrate.');
+  // At most two AAC-LC blocks plus 1 ms mux rounding; never tolerate more
+  // than half the clip duration (important for very short frame ranges).
+  const tolerance = Math.min(expected / 2, 2048 / sampleRate + 0.001);
+  if (Math.abs(v.start) > 0.001 || Math.abs(v.duration - expected) > 0.001 ||
+    Math.abs(a.start - v.start) > tolerance || Math.abs(a.duration - expected) > tolerance ||
+    Math.abs(a.end - v.end) > tolerance) {
+    throw new Error('ffprobe: A/V-Startlage oder Stream-Dauer außerhalb der Toleranz.');
+  }
+}
