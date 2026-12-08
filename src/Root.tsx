@@ -10,7 +10,16 @@ import {PesThreeSmoke} from './episodes/three-smoke/PesThreeSmoke';
 import {smokeFrames} from './episodes/three-smoke/pose';
 import {DesignPreview} from './episodes/design-preview/DesignPreview';
 import {previewDurationInFrames, previewFps} from './episodes/design-preview/fixture';
+import {FanControlDemoS04} from './episodes/fan-control-demo/FanControlDemoS04';
+import {FanControlDemoS04Narrated} from './episodes/fan-control-demo/FanControlDemoS04Narrated';
+import {buildNarration} from './episodes/fan-control-demo/narration';
+import type {NarratedProps} from './episodes/fan-control-demo/narration';
+import {demoFrames,demoFps} from './episodes/fan-control-demo/timeline';
 export const RemotionRoot: React.FC = () => <>
+  <Composition id="FanControlDemoS04" component={FanControlDemoS04} width={1920} height={1080} fps={demoFps} durationInFrames={demoFrames} defaultProps={{longText:false}}/>
+  <Composition id="FanControlDemoS04Narrated" component={FanControlDemoS04Narrated} width={1920} height={1080} fps={demoFps}
+    durationInFrames={demoFrames} defaultProps={{longText:false,narration:null} as NarratedProps}
+    calculateMetadata={({props}) => ({durationInFrames: props.narration ? buildNarration(props.narration).durationInFrames : demoFrames})}/>
   <Composition id="DesignPreview" component={DesignPreview} width={1920} height={1080} fps={previewFps} durationInFrames={previewDurationInFrames} defaultProps={{longText:false}}/>
   <Composition id="PesThreeSmoke" component={PesThreeSmoke} width={1920} height={1080} fps={30} durationInFrames={smokeFrames}/>
   <Composition id="Stm32TimerPwm01Branded" component={TimerPwm01Branded} width={1920} height={1080} fps={30} durationInFrames={9690} defaultProps={{clips: [], sections: [], fps: 30, durationInFrames: 8400, locale: 'de', introSeconds: 5, outroSeconds: 38}} calculateMetadata={({props}) => ({fps: props.fps, durationInFrames: brandingTiming(props.durationInFrames, props.fps, props.introSeconds, props.outroSeconds).durationInFrames})}/>
