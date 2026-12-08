@@ -109,9 +109,15 @@ function asset(value: unknown) {
 // Current narrated PWM productions share this chapter order. Without it the
 // existing component silently falls back to fixed 40-second chapter lengths.
 const pwmChapters = ['pwm-einfuehrung', 'motivation', 'clock', 'counter', 'pwm', 'board', 'transfer'];
-const pwmCues = ['intro-apps', 'intro-motor', 'intro-heat', 'clock-bus', 'clock-tim',
-  'psc-nine', 'psc-step', 'cnt-cycle', 'cnt-wrap', 'pwm-one', 'pwm-two', 'pwm-three',
-  'pwm-low', 'pwm-wrap', 'board-enable', 'board-moe', 'transfer-arr', 'transfer-questions'];
+// Required renderer anchors, in the order of the visual states within each clip.
+const pwmCueGroups = [
+  ['pwm-einfuehrung', ['intro-apps', 'intro-motor', 'intro-heat']],
+  ['clock', ['clock-bus', 'clock-tim']],
+  ['counter', ['psc-nine', 'psc-step', 'cnt-cycle', 'cnt-wrap']],
+  ['pwm', ['pwm-one', 'pwm-two', 'pwm-three', 'pwm-low', 'pwm-wrap']],
+  ['board', ['board-enable', 'board-moe']],
+  ['transfer', ['transfer-arr', 'transfer-questions']],
+] as const;
 
 function validateTimeline(props: Record<string, unknown>, duration: number, narratedMaster: boolean, pwm: boolean) {
   const clips = list(props.clips === undefined ? [] : props.clips);
@@ -162,8 +168,9 @@ function validateTimeline(props: Record<string, unknown>, duration: number, narr
     previousEnd = Math.max(end, start + partEnd);
     audio.set(path, Math.max(audio.get(path) ?? 0, trimEnd));
   }
-  if (narratedMaster && pwm && [...ids.keys()].join(',') !== pwmChapters.join(',')) {
-    throw new Error('PWM-Master-Kandidat benötigt die vollständige Kapitelreihenfolge.');
+  if (pwm && (narratedMaster || cues.length > 0) && [...ids.keys()].join(',') !== pwmChapters.join(',')) {
+    // Aligned previews also need the real chapter boundaries, not the fallback.
+    throw new Error('Ausgerichtete PWM-Zeitachse benötigt die vollständige Kapitelreihenfolge.');
   }
   const sectionIds = new Set<string>();
   for (const raw of sections) {
@@ -179,7 +186,7 @@ function validateTimeline(props: Record<string, unknown>, duration: number, narr
     const end = section.endFrame === undefined ? clip.end : frame(section.endFrame, 1);
     if (start < clip.start || end <= start || end > clip.end) throw new Error('Section außerhalb der Passage.');
   }
-  const cueFrames = new Map<string, number>();
+  const cueFrames = new Map<string, {start: number; end: number}>();
   for (const raw of cues) {
     const cue = object(raw);
     const id = string(cue.id);
@@ -187,12 +194,24 @@ function validateTimeline(props: Record<string, unknown>, duration: number, narr
     const end = frame(cue.endFrame, 1);
     // Word-alignment ranges can overlap, including in the existing EN/FR/ES props.
     if (cueFrames.has(id) || end <= start || end > duration) throw new Error('Ungültiger Cue oder Cue-Zeitgrenzen.');
-    cueFrames.set(id, start);
+    cueFrames.set(id, {start, end});
   }
   if (pwm && (narratedMaster || cues.length > 0)) {
-    if (pwmCues.some(id => !cueFrames.has(id))) throw new Error('PWM-Zeitanker fehlen.');
-    for (const [first, last] of [['psc-nine', 'psc-step'], ['cnt-cycle', 'cnt-wrap'], ['pwm-low', 'pwm-wrap']]) {
-      if (cueFrames.get(first)! >= cueFrames.get(last)!) throw new Error('PWM-Animationsfenster ist leer oder rückwärts.');
+    // PwmIntro compares local frames to absolute cue frames.
+    if (ids.get('pwm-einfuehrung')?.start !== 0) throw new Error('Ausgerichtete PWM-Zeitachse muss bei Frame 0 beginnen.');
+    for (const [chapter, requiredCues] of pwmCueGroups) {
+      const clip = ids.get(chapter)!; // complete ordered chapters checked above
+      let previousStart = -1;
+      for (const id of requiredCues) {
+        const cue = cueFrames.get(id);
+        if (!cue) throw new Error('PWM-Zeitanker fehlt: ' + id);
+        if (cue.start < clip.start || cue.end > clip.end) {
+          throw new Error('PWM-Zeitanker außerhalb der zugehörigen Passage: ' + id);
+        }
+        // Compare starts only: word intervals may legitimately overlap.
+        if (cue.start <= previousStart) throw new Error('PWM-Zeitanker nicht streng aufsteigend: ' + id);
+        previousStart = cue.start;
+      }
     }
   }
   return audio;

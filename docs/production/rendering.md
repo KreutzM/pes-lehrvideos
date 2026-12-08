@@ -67,8 +67,14 @@ Master-Kandidaten für TimerIntro und die PWM-Kompositionen benötigen explizite
 zusätzlich die vollständige Kapitelreihenfolge und benötigte Zeitanker.
 Clip-, Part-, Section- und Cue-Frames werden auf Typ, Grenzen und Konsistenz
 geprüft. Historische Rundungsdifferenzen von einem Frame zwischen Clip-Ende
-und Part-Länge sowie überlappende Cue-Wortbereiche bleiben erlaubt. Tatsächlich
-verwendete Audioquellen werden für Master-Kandidaten mit ffprobe auf Audio
+und Part-Länge sowie überlappende Cue-Wortbereiche bleiben erlaubt.
+Ausgerichtete PWM-Zeitachsen (auch Vorschauen mit Cues) benötigen die
+vollständige Kapitelreihenfolge ab Frame 0. Die vom Renderer benötigten
+Cue-Intervalle müssen innerhalb der jeweiligen Sprecherpassage liegen;
+innerhalb jeder Kapitelgruppe müssen die Startframes streng aufsteigen.
+Wortintervalle dürfen sich weiterhin überlappen; die Original-Props werden
+nicht verändert. Vorschauen ohne Cues erhalten keine zusätzlichen
+Narrationspflichten. Tatsächlich verwendete Audioquellen werden für Master-Kandidaten mit ffprobe auf Audio
 und ausreichende Quelldauer inklusive Trim geprüft (ein Frame Rundung).
 Die vier derzeitigen Branded-PWM-Produktionen benötigen explizites Branding
 und eine Förder-Narration, die in den Abspann passt; stumme Abspann-Vorschauen

@@ -127,6 +127,59 @@ test('R1: invalid clip, part, section and cue frame values fail; preserve legacy
   assert.doesNotThrow(() => makeJob(master, props));
 });
 
+test('R5: PWM cue intervals must belong to their chapter and starts must strictly increase', async () => {
+  const props = JSON.parse(await readFile(master.props, 'utf8'));
+  type Cue = {id: string; frame: number; endFrame: number};
+  const cues: Cue[] = props.cues;
+  const at = (id: string) => cues.find(c => c.id === id)!;
+  const preview = parseArgs(args);
+  for (const options of [master, preview]) {
+    const changed = (id: string, patch: Partial<Cue>) =>
+      makeJob(options, {...props, cues: cues.map(c => c.id === id ? {...c, ...patch} : c)});
+    // Exact counterexample from the review, and a cue straddling a clip end.
+    assert.throws(() => changed('pwm-one', {frame: 1, endFrame: 2}), /außerhalb der zugehörigen Passage: pwm-one/);
+    const pwmEnd = props.clips.find((c: {id: string}) => c.id === 'pwm').endFrame;
+    assert.throws(() => changed('pwm-wrap', {endFrame: pwmEnd + 1}), /außerhalb der zugehörigen Passage: pwm-wrap/);
+    for (const [first, second] of [
+      ['intro-apps', 'intro-motor'], ['clock-bus', 'clock-tim'],
+      ['psc-step', 'cnt-cycle'], ['pwm-one', 'pwm-two'],
+      ['board-enable', 'board-moe'], ['transfer-arr', 'transfer-questions'],
+    ]) {
+      const a = at(first), b = at(second);
+      const swapped = cues.map(c => c.id === first ? {...c, frame: b.frame, endFrame: b.endFrame} :
+        c.id === second ? {...c, frame: a.frame, endFrame: a.endFrame} : c);
+      assert.throws(() => makeJob(options, {...props, cues: swapped}), /nicht streng aufsteigend/);
+      assert.throws(() => changed(second, {frame: a.frame}), /nicht streng aufsteigend/);
+    }
+    const [first, ...rest] = props.clips;
+    // Keep clip length and every cue intact; only shift the first clip by one frame.
+    assert.throws(() => makeJob(options, {...props, clips: [{...first, startFrame: 1, endFrame: first.endFrame + 1}, ...rest]}),
+      /bei Frame 0 beginnen/);
+  }
+  // With cues, incomplete chapter lists would trigger a wrong visual fallback.
+  assert.throws(() => makeJob(preview, {...props, clips: [], sections: []}), /vollständige Kapitelreihenfolge/);
+  // No additional narration or alignment requirement for intentional cue-free previews.
+  assert.doesNotThrow(() => makeJob(preview, {}));
+  assert.doesNotThrow(() => makeJob(preview, {...props, clips: props.clips.slice(0, 1), sections: [], cues: []}));
+});
+
+test('R5: original DE/EN/FR/ES aligned props and overlapping word intervals remain valid', async () => {
+  for (const locale of ['de', 'en', 'fr', 'es'] as const) {
+    const props = JSON.parse(await readFile(master.props.replace('.de.json', '.' + locale + '.json'), 'utf8'));
+    const before = JSON.stringify(props);
+    assert.doesNotThrow(() => makeJob(master, props));
+    assert.doesNotThrow(() => makeJob(parseArgs(args), props));
+    const {clips, sections, fps, durationInFrames, cues} = props;
+    assert.doesNotThrow(() => makeJob({...master, composition: 'Stm32TimerPwm01'}, {clips, sections, fps, durationInFrames, cues, locale}));
+    assert.equal(JSON.stringify(props), before); // validation never repairs or reorders the source timeline
+    if (locale !== 'de') {
+      const one = cues.find((c: {id: string}) => c.id === 'pwm-one');
+      const two = cues.find((c: {id: string}) => c.id === 'pwm-two');
+      assert.ok(one.frame < two.frame && one.endFrame > two.frame, locale + ': original word intervals overlap');
+    }
+  }
+});
+
 test('R1: missing, non-audio and too-short master source assets fail closed', async t => {
   const root = await mkdtemp(join(tmpdir(), 'pes-render-job-'));
   t.after(() => rm(root, {recursive: true, force: true}));
