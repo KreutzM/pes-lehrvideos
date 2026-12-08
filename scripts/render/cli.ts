@@ -15,6 +15,7 @@ async function main() {
   const version = async (name: string) => JSON.parse(await readFile(join(root, 'node_modules', name, 'package.json'), 'utf8')).version as string;
   const browser = await ensureBrowser({chromeMode: 'headless-shell', logLevel: 'error'});
   if (browser.type !== 'local-puppeteer-browser') throw new Error('Remotion-Standardbrowser nicht verfügbar');
+  const browserPath = browser.path;
   const command = (file: string, args: string[]) => execFileSync(file, args, {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
   const firstLine = (text: string) => text.split(/\r?\n/)[0];
   const optionalVersion = (file: string, args: string[]) => {
@@ -28,8 +29,8 @@ async function main() {
         node: process.version, platform: process.platform, arch: process.arch,
         remotion: await version('remotion'), cli: await version('@remotion/cli'),
         renderer: await version('@remotion/renderer'),
-        browser: optionalVersion(browser.path, ['--version']),
-        browserSha256: await sha256(browser.path),
+        browser: optionalVersion(browserPath, ['--version']),
+        browserSha256: await sha256(browserPath),
         ffprobe: firstLine(command('ffprobe', ['-version'])),
         ffmpeg: optionalVersion('ffmpeg', ['-version']),
       },
