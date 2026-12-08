@@ -7,7 +7,13 @@ import {checkedPath, fingerprintFiles, safeRelative} from './provenance.ts';
 
 import {smokeFrames, benchmarkFrames} from '../../src/episodes/three-smoke/pose.ts';
 
+import {previewDurationInFrames} from '../../src/episodes/design-preview/fixture.ts';
+
+// A diagnostic clip is at most four seconds, not the complete design preview.
+export const designMaxFrames = 120;
+
 export const profiles = {
+  'diagnostic-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
   benchmark: {width: 1920, height: 1080, scale: 1, fps: 30},
   animatic: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
   review: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
@@ -19,6 +25,7 @@ export const chromeMode = 'headless-shell' as const;
 // Explicit dependency/metadata contract for current compositions. Extend and
 // test this list when adding a composition; never silently guess its timebase.
 export const compositions = {
+  DesignPreview: previewDurationInFrames,
   PesThreeSmoke: smokeFrames,
   Stm32TimerGrundlagen: 300,
   Stm32TimerIntro: 150,
@@ -37,6 +44,18 @@ export type Options = {
 function diagnosticContract(options: Options) {
   const smoke = options.composition === 'PesThreeSmoke';
   if (!smoke && options.profile === 'benchmark') throw new Error('Benchmark nur für PesThreeSmoke.');
+  const design = options.composition === 'DesignPreview';
+  if (!design && options.profile === 'diagnostic-fhd') throw new Error('diagnostic-fhd nur für DesignPreview.');
+  if (design) {
+    const range = options.frames;
+    if (!['diagnostic-fhd', 'review'].includes(options.profile) || options.srt !== null ||
+        !range || !Number.isSafeInteger(range[0]) || !Number.isSafeInteger(range[1]) ||
+        range[0] < 0 || range[0] > range[1] || range[1] >= previewDurationInFrames ||
+        range[1] - range[0] + 1 > designMaxFrames) {
+      throw new Error('DesignPreview nur als review/diagnostic-fhd mit 1–120 expliziten Frames, ohne SRT.');
+    }
+    return;
+  }
   if (!smoke) return;
   if (!['benchmark', 'review'].includes(options.profile) || options.srt !== null ||
       !options.gl || !options.frames ||
@@ -246,9 +265,11 @@ export function makeJob(options: Options, raw: unknown) {
   const branded = options.composition === 'Stm32TimerPwm01Branded';
   const basic = options.composition === 'Stm32TimerGrundlagen' || options.composition === 'PesThreeSmoke';
   const pwm = branded || options.composition === 'Stm32TimerPwm01';
+  const design = options.composition === 'DesignPreview';
   const narratedMaster = options.profile === 'master' && !basic;
-  const allowed = basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
+  const allowed = design ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
   if (Object.keys(props).some(key => !allowed.includes(key))) throw new Error('Nicht registrierte Props/Abhängigkeiten');
+  if (design && typeof props.longText !== 'boolean') throw new Error('DesignPreview benötigt explizit boolean longText.');
   if (props.fps !== undefined && props.fps !== 30) throw new Error('Framebasierte Legacy-Props benötigen 30 fps.');
   const contentFrames = frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
   const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
@@ -277,7 +298,7 @@ export function makeJob(options: Options, raw: unknown) {
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
     gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
-    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
+    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
     fundingNarration: narration && timing ? {path: narration, maxFrames: timing.outroFrames} : null,
     requiredAssets: [...new Set(requiredAssets)].sort(),

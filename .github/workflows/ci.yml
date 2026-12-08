@@ -24,7 +24,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       - name: Short 2D PWM render and verified reuse
@@ -50,5 +50,27 @@ jobs:
         with:
           name: three-smoke
           path: out/three-ci/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Short design preview diagnostic renders (FHD normal and HD long)
+        run: |
+          set -o pipefail
+          mkdir -p out/design-ci
+          for pair in diagnostic-fhd:normal review:long; do
+            profile="${pair%:*}"
+            variant="${pair#*:}"
+            target="out/render-jobs/$profile/ci-design-$variant.mp4"
+            mkdir -p "out/design-ci/$variant"
+            npm run render:episode -- --composition DesignPreview --profile "$profile" --props "fixtures/design-preview-$variant.json" --out "$target" --frames 149-163 --concurrency 2 2>&1 | tee "out/design-ci/$variant/render.log"
+            ffprobe -v error -show_streams -show_format -of json "$target" > "out/design-ci/$variant/ffprobe.json"
+            ffmpeg -v error -xerror -i "$target" -f null -
+            ffmpeg -v error -i "$target" -vf "select='eq(n,0)+eq(n,7)+eq(n,14)'" -fps_mode vfr "out/design-ci/$variant/frame-%02d.png"
+            cp "$target" "$target.provenance.json" "out/design-ci/$variant/"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-preview
+          path: out/design-ci/
           if-no-files-found: warn
           retention-days: 7

@@ -8,7 +8,10 @@ import {TimerIntro} from './episodes/timer-intro/TimerIntro';
 import type {IntroProps} from './episodes/timer-intro/TimerIntro';
 import {PesThreeSmoke} from './episodes/three-smoke/PesThreeSmoke';
 import {smokeFrames} from './episodes/three-smoke/pose';
+import {DesignPreview} from './episodes/design-preview/DesignPreview';
+import {previewDurationInFrames, previewFps} from './episodes/design-preview/fixture';
 export const RemotionRoot: React.FC = () => <>
+  <Composition id="DesignPreview" component={DesignPreview} width={1920} height={1080} fps={previewFps} durationInFrames={previewDurationInFrames} defaultProps={{longText:false}}/>
   <Composition id="PesThreeSmoke" component={PesThreeSmoke} width={1920} height={1080} fps={30} durationInFrames={smokeFrames}/>
   <Composition id="Stm32TimerPwm01Branded" component={TimerPwm01Branded} width={1920} height={1080} fps={30} durationInFrames={9690} defaultProps={{clips: [], sections: [], fps: 30, durationInFrames: 8400, locale: 'de', introSeconds: 5, outroSeconds: 38}} calculateMetadata={({props}) => ({fps: props.fps, durationInFrames: brandingTiming(props.durationInFrames, props.fps, props.introSeconds, props.outroSeconds).durationInFrames})}/>
   <Composition id="Stm32TimerPwm01" component={TimerPwm01} width={1920} height={1080} fps={30} durationInFrames={8400} defaultProps={{clips: [], sections: [], fps: 30, durationInFrames: 8400}} calculateMetadata={({props}: {props: IntroProps}) => ({fps: props.fps, durationInFrames: props.durationInFrames})}/>
