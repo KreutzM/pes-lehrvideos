@@ -1,7 +1,7 @@
 export const copy = {
   title:'Gleiche Störung, zwei Systeme',
   eyebrow:'S04 · Steuerung und Regelung',
-  simulation:'Illustratives Lehrmodell · keine Messung',
+  simulation:'Simulation · keine Messung',
   ideal:'Idealisierte Istwertmessung',
   open:'Steuerung · offen',
   pi:'Regelung · PI',

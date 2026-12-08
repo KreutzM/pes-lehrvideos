@@ -1,4 +1,4 @@
-import React,{useEffect,useLayoutEffect,useMemo} from 'react';
+import {useEffect,useLayoutEffect,useMemo} from 'react';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -63,6 +63,16 @@ function resources(){
     dark:new THREE.MeshStandardMaterial({color:'#142532',roughness:.7}),
     blur:Array.from({length:6},(_,i)=>new THREE.MeshBasicMaterial({color:'#8eafbe',transparent:true,opacity:[.22,.31,.38,.34,.28,.14][i],depthWrite:false,side:THREE.DoubleSide})),
   };
+  const triangles=(g:THREE.BufferGeometry)=>(g.index?.count??g.getAttribute('position').count)/3;
+  const fixed=triangles(geom.housing)+triangles(geom.rim)+4*triangles(geom.strut)+4*triangles(geom.screw)+4*triangles(geom.slot)+triangles(geom.hub)+triangles(geom.cap);
+  const resolvedTriangles=fixed+bladeCount*triangles(geom.blade);
+  const blurredTriangles=fixed+geom.blur.reduce((sum,g)=>sum+triangles(g),0);
+  // One material per mesh, no shadow/depth pass. This is a geometry-derived
+  // count, not measured gl.info or a GPU performance claim.
+  const meshCount=16+Math.max(bladeCount,geom.blur.length);
+  const budget={resolvedTriangles,blurredTriangles,meshCount,totalMeshCount:meshCount*2};
+  if(Math.max(resolvedTriangles,blurredTriangles)>100000||meshCount*2>150)throw new RangeError('Fan rig geometry budget');
+  console.log('PES_FAN_GEOMETRY_V1:'+JSON.stringify(budget));
   return {geom,mat,dispose:()=>{
     for(const g of Object.values(geom).flat())g.dispose();
     for(const m of Object.values(mat).flat())m.dispose();
@@ -97,8 +107,8 @@ function Camera({progress}:{progress:number}){
   const camera=useThree(s=>s.camera);
   useLayoutEffect(()=>{
     // Orthographic equal scale; pitch is common to both rigs.
-    const pitch=.29*(1-progress);
-    camera.position.set(0,10*Math.sin(pitch),10*Math.cos(pitch));
+    const pitch=.29*(1-progress),yaw=.25*(1-progress);
+    camera.position.set(10*Math.sin(yaw)*Math.cos(pitch),10*Math.sin(pitch),10*Math.cos(yaw)*Math.cos(pitch));
     camera.lookAt(0,0,0);camera.updateMatrixWorld();
   },[camera,progress]);
   return null;
