@@ -50,5 +50,5 @@ export function rendererStatus(reports: RendererInfo[]) {
   return 'identified-not-usage-proof';
 }
 export function csvCell(value: unknown) {
-  return '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
 }
