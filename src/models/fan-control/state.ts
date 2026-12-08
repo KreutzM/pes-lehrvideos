@@ -77,22 +77,24 @@ function copyMeasurementEvent(e:MeasurementEvent):MeasurementEvent {
 /** Precompute tick states and actual rotor/measurement events; never precompute PWM pulses.
  * Custom fixtures use a fixed, PWM-aligned Ta and a finite integer-tick horizon. */
 export function createModel(input:ScenarioConfig):FanModel {
-  const c:ScenarioConfig=Object.freeze({...input,changes:Object.freeze(input.changes.map(x=>Object.freeze({...x})))});
-  finite(c.K,c.tau,c.Ta,c.horizon,c.eventTime,c.initialN,c.initialR,c.bias,c.kp,c.ki);
-  if (c.K<=0 || c.tau<=0 || c.Ta<=0 || c.horizon<=0 || c.eventTime<0 || c.eventTime>c.horizon ||
-      c.initialN<0 || c.initialR<0 || c.bias<0 || c.bias>1 || c.kp<0 || c.ki<0 ||
-      !['open','P','PI'].includes(c.mode) || !['ideal','tacho-observation'].includes(c.feedback) ||
-      (c.feedback==='tacho-observation' && c.mode!=='open')) throw new RangeError('Invalid scenario configuration');
-  const reciprocal=1/c.Ta;
-  const grid=(k:number)=>Number.isSafeInteger(reciprocal)?k/reciprocal:k*c.Ta;
-  const count=Math.round(c.horizon/c.Ta);
-  if (!Number.isSafeInteger(count) || count<1 || count>100000 || Math.abs(grid(count)-c.horizon)>EPS_TIME ||
-      Math.abs(grid(Math.round(c.eventTime/c.Ta))-c.eventTime)>EPS_TIME ||
-      !Number.isSafeInteger(Math.round(c.Ta*PWM_HZ)) || Math.round(c.Ta*PWM_HZ)<1 ||
-      Math.abs(c.Ta-Math.round(c.Ta*PWM_HZ)/PWM_HZ)>EPS_TIME ||
-      !Number.isSafeInteger(Math.floor(c.horizon*1e6)) ||
-      Math.max(c.K,c.initialN)*c.horizon/15>200000) throw new RangeError('Unsupported grid or model horizon');
+  finite(input.K,input.tau,input.Ta,input.horizon,input.eventTime,input.initialN,input.initialR,input.bias,input.kp,input.ki);
+  if (input.K<=0 || input.tau<=0 || input.Ta<=0 || input.horizon<=0 || input.eventTime<0 || input.eventTime>input.horizon ||
+      input.initialN<0 || input.initialR<0 || input.bias<0 || input.bias>1 || input.kp<0 || input.ki<0 ||
+      !['open','P','PI'].includes(input.mode) || !['ideal','tacho-observation'].includes(input.feedback) ||
+      (input.feedback==='tacho-observation' && input.mode!=='open')) throw new RangeError('Invalid scenario configuration');
+  const periods=Math.round(input.Ta*PWM_HZ);
+  const Ta=periods/PWM_HZ;
+  if (!Number.isSafeInteger(periods) || periods<1 || !roundoffEqual(input.Ta,Ta))
+    throw new RangeError('Sample interval must be PWM-aligned');
+  const grid=(k:number)=>k*periods/PWM_HZ;
+  const count=Math.round(input.horizon/Ta),eventIndex=Math.round(input.eventTime/Ta);
+  if (!Number.isSafeInteger(count) || count<1 || count>100000 || !Number.isSafeInteger(count*periods) ||
+      !roundoffEqual(grid(count),input.horizon) || !roundoffEqual(grid(eventIndex),input.eventTime) ||
+      !Number.isSafeInteger(Math.floor(input.horizon*1e6)) ||
+      Math.max(input.K,input.initialN)*input.horizon/15>200000) throw new RangeError('Unsupported grid or model horizon');
   const end=grid(count);
+  const c:ScenarioConfig=Object.freeze({...input,Ta,horizon:end,eventTime:grid(eventIndex),
+    changes:Object.freeze(input.changes.map(x=>Object.freeze({...x})))});
   const changes=new Map<number,ScenarioConfig['changes'][number]>();
   for (const change of c.changes) {
     if (!Number.isSafeInteger(change.tick) || change.tick<0 || change.tick>count || changes.has(change.tick)) throw new RangeError('Invalid change tick');
@@ -216,18 +218,20 @@ export function createModel(input:ScenarioConfig):FanModel {
     const last=Math.ceil(through*PWM_HZ);
     if(last-first>10000) throw new RangeError('PWM window too wide; request a zoom or eventWindow');
     const pwm:PwmEdge[]=[];
-    const visible=(t:number)=>t>start && (t<through || (side==='right' && t===through));
+    const visible=(t:number)=>t>start && !roundoffEqual(t,start) &&
+      (roundoffEqual(t,through)?side==='right':t<through);
+    const emit=(time:number,level:Level)=>pwm.push({time:roundoffEqual(time,through)?through:time,level});
     for(let k=first;k<=last;k++) {
       const boundary=k/PWM_HZ;
-      if(boundary>end || boundary>through) break;
+      if(boundary>end || (boundary>through && !roundoffEqual(boundary,through))) break;
       const s=state(boundary);
       if(visible(boundary) && boundary>0) {
         const old=at(boundary,'left').pwmLevel;
-        if(old!==s.pwmLevel) pwm.push({time:boundary,level:s.pwmLevel});
+        if(old!==s.pwmLevel) emit(boundary,s.pwmLevel);
       }
       if(s.u>0 && s.u<1) {
         const fall=(k+s.u)/PWM_HZ;
-        if(fall<=end && visible(fall)) pwm.push({time:fall,level:0});
+        if(fall<=end && visible(fall)) emit(fall,0);
       }
     }
     return {start:start===through && side==='left'?leftLimit(start):state(start),end:side==='left'?leftLimit(through):state(through),pwm,...eventWindow(start,through,side)};

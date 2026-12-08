@@ -1,10 +1,19 @@
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {EPS_TIME, HALF_TACHO, modelState, leftLimit, eventWindow, intervalEdges, measurementAt, measurementTimeline, median, timerDelta, timerTimestamp, pwmAt, signalWindow, createModel, scenarios} from '../src/models/fan-control/index.ts';
 
-function near(a:number,b:number,tol:number){assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=tol,'actual='+a+' expected='+b+' tolerance='+tol);}
+const residuals:Record<string,number>={};
+let referenceGroup='';
+function recordResidual(a:number,b:number,tolerance:number,label?:string){
+  const key=label??referenceGroup+' tol='+tolerance;
+  residuals[key]=Math.max(residuals[key]??0,Math.abs(a-b));
+}
+after(()=>{console.log('FAN_REF_RESIDUALS '+JSON.stringify(residuals));});
+
+function near(a:number,b:number,tol:number,label?:string){recordResidual(a,b,tol,label);assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=tol,'actual='+a+' expected='+b+' tolerance='+tol);}
 
 test('T05 rotor angle, thresholds, exact raster ownership and stationary edges',()=>{
+  referenceGroup="T05 rotor angle, thresholds, exact raster ownership and stationary edges";
   const events=eventWindow('M6',0,.1).tacho;
   assert.equal(events.length,8);
   for(let k=0;k<8;k++){
@@ -30,7 +39,7 @@ test('T05 rotor angle, thresholds, exact raster ownership and stationary edges',
   assert.ok(all.length>2000);
   for(let i=0;i<all.length;i++){
     const edge=all[i];assert.equal(edge.thresholdIndex,i+1);
-    near(modelState('M4-large',edge.time).theta,edge.thresholdIndex*Math.PI/2,1e-7);
+    near(modelState('M4-large',edge.time).theta,edge.thresholdIndex*Math.PI/2,1e-7,'T05 theta root residual rad');
     if(i>0)assert.ok(edge.time>all[i-1].time);
   }
   let previous=0;
@@ -42,6 +51,7 @@ test('T05 rotor angle, thresholds, exact raster ownership and stationary edges',
 });
 
 test('T06 M6 observations, held sample vs current, floor/Snap',()=>{
+  referenceGroup="T06 M6 observations, held sample vs current, floor/Snap";
   const s0=modelState('M6',0),s1=modelState('M6',.025),s2=modelState('M6',.05);
   assert.equal(s0.currentMeasurement.status,'awaiting-first');
   assert.equal(s1.currentMeasurement.status,'awaiting-second');assert.equal(s1.currentMeasurement.y,null);
@@ -60,6 +70,7 @@ test('T06 M6 observations, held sample vs current, floor/Snap',()=>{
 });
 
 test('T06 timeout priority, stale/reset, recovery, wrap and invalid intervals',()=>{
+  referenceGroup="T06 timeout priority, stale/reset, recovery, wrap and invalid intervals";
   for(const offset of [-2*EPS_TIME,0,2*EPS_TIME]){
     const edge=.300+offset,events=measurementTimeline([.025,.05,edge,edge+.025].map(time=>({time})),.6);
     const before=measurementAt(events,.299);assert.equal(before.status,'partial');assert.equal(before.y,1200);
@@ -102,6 +113,7 @@ test('T06 timeout priority, stale/reset, recovery, wrap and invalid intervals',(
 });
 
 test('T07 PWM exact 0/1, duty boundary, integer periods, held duty and causal window',()=>{
+  referenceGroup="T07 PWM exact 0/1, duty boundary, integer periods, held duty and causal window";
   const edge=24e-6,period=40e-6;
   for(const t of [0,edge,period,1,21]){assert.equal(pwmAt(t,0).level,0);assert.equal(pwmAt(t,1).level,1);}
   assert.equal(pwmAt(0,.6).level,1);assert.equal(pwmAt(edge-EPS_TIME,.6).level,1);
@@ -120,6 +132,15 @@ test('T07 PWM exact 0/1, duty boundary, integer periods, held duty and causal wi
   assert.equal(leftLimit('M1',1+24e-6).pwmLevel,1);
   assert.equal(modelState('M1',1+24e-6).pwmLevel,0);
   assert.equal(leftLimit('M1',1).u,.4);assert.equal(modelState('M1',1).u,.6);assert.equal(modelState('M1',1.049).u,.6);
+  // M6 rising at 75 ms may be represented one ULP later than 1875/25000.
+  const left=signalWindow('M6',.0749,.075,'left'),right=signalWindow('M6',.0749,.075);
+  assert.equal(left.end.pwmLevel,0);assert.equal(right.end.pwmLevel,1);
+  assert.equal(left.end.tachoLevel,0);assert.equal(right.end.tachoLevel,1);
+  assert.ok(left.pwm.every(e=>Math.abs(e.time-.075)>EPS_TIME));
+  assert.equal(right.pwm[right.pwm.length-1].time,right.end.globalSeconds);
+  assert.equal(right.pwm[right.pwm.length-1].level,1);
+  assert.equal(right.tacho[right.tacho.length-1].time,right.end.globalSeconds);
+  assert.ok(signalWindow('M6',.075,.07508).pwm.every(e=>e.time>.075+EPS_TIME));
   const duty=createModel({...scenarios.M1,id:'duty-extremes',horizon:.15,eventTime:.05,initialN:0,bias:0,
     changes:[{tick:1,bias:1},{tick:2,bias:0}]});
   assert.deepEqual(duty.signalWindow(.04996,.05004).pwm,[{time:.05,level:1}]);

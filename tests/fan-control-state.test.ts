@@ -51,9 +51,12 @@ test('T08 causal plot and signal windows share snapshots and jump sides',()=>{
 });
 test('T08 invalid config, alternate fixed Ta, stationary rotor and input ownership',()=>{
   const c=scenarios['M2-PI'];
-  for(const override of [{Ta:0},{Ta:-.05},{tau:0},{tau:NaN},{horizon:Infinity},{initialN:-1},{K:0},{changes:[{tick:20,d:-1}]},{changes:[{tick:20,d:NaN}]},{Ta:.05001}]){
+  for(const override of [{Ta:0},{Ta:-.05},{tau:0},{tau:NaN},{horizon:Infinity},{initialN:-1},{K:0},{changes:[{tick:20,d:-1}]},{changes:[{tick:20,d:NaN}]},{Ta:.05001},{Ta:.05+.5e-12}]){
     assert.throws(()=>createModel({...c,...override}),RangeError);
   }
+  const roundoffGrid=createModel({...scenarios.M1,id:'roundoff-grid',Ta:.1+.2,horizon:.9,eventTime:.3,changes:[{tick:1,bias:.6}]});
+  assert.equal(roundoffGrid.config.Ta,.3);assert.equal(roundoffGrid.state(.9).lastSampleTime,.9);
+  assert.equal(roundoffGrid.state(.3).pwmPhase,0);
   const changes=[{tick:10,d:600}],input={...c,id:'Ta100ms',Ta:.1,changes};
   const m=createModel(input),before=m.state(1.2);changes[0].d=999;input.tau=2;
   assert.deepEqual(m.state(1.2),before);

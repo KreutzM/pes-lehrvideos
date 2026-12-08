@@ -1,19 +1,29 @@
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {modelState, discretePoles, controllerStep, advancePlant, plantTarget} from '../src/models/fan-control/index.ts';
 import type {ScenarioId} from '../src/models/fan-control/index.ts';
 
-function near(a:number,b:number,tol:number) {
+const residuals:Record<string,number>={};
+let referenceGroup='';
+function recordResidual(a:number,b:number,tolerance:number,label?:string){
+  const key=label??referenceGroup+' tol='+tolerance;
+  residuals[key]=Math.max(residuals[key]??0,Math.abs(a-b));
+}
+after(()=>{console.log('FAN_REF_RESIDUALS '+JSON.stringify(residuals));});
+
+function near(a:number,b:number,tol:number,label?:string) {
+  recordResidual(a,b,tol,label);
   assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=tol,'actual='+a+' expected='+b+' tolerance='+tol);
 }
 const tick=(id:ScenarioId,k:number)=>modelState(id,(20+k)/20);
 const ticks=(id:ScenarioId,H:number)=>Array.from({length:H*20+1},(_,k)=>tick(id,k));
 
 test('T01 M1 analytic speed and angle with prehistory',()=>{
+  referenceGroup="T01 M1 analytic speed and angle with prehistory";
   for(const t of [0,.8,1.6,4]){
     const s=modelState('M1',1+t);
-    near(s.n,1800-600*Math.exp(-t/.8),1e-6);
-    near(s.theta,40*Math.PI+Math.PI/30*(1800*t-480*(1-Math.exp(-t/.8))),1e-6);
+    near(s.n,1800-600*Math.exp(-t/.8),1e-6,'T01 M1 n rpm');
+    near(s.theta,40*Math.PI+Math.PI/30*(1800*t-480*(1-Math.exp(-t/.8))),1e-6,'T01 M1 theta rad');
     assert.equal(s.u,.6);
   }
   assert.equal(modelState('M1',.5).n,1200);
@@ -25,6 +35,7 @@ test('T01 M1 analytic speed and angle with prehistory',()=>{
 });
 
 test('T02 M2 all six fixed reference rows and independent closed forms',()=>{
+  referenceGroup="T02 M2 all six fixed reference rows and independent closed forms";
   const table=[
     [0,1800,1800,1800,.60000,0],
     [1,1371.90288,1522.65585,1630.86855,.78560,.12923],
@@ -52,6 +63,7 @@ test('T02 M2 all six fixed reference rows and independent closed forms',()=>{
 });
 
 test('T03 poles, gain stability limit and M3 offsets',()=>{
+  referenceGroup="T03 poles, gain stability limit and M3 offsets";
   const p=discretePoles(3000,.8,.05,1/3000,1/1200);
   near(p.a,.9394130628134758,1e-8);near(p.b,181.76081155957257,1e-8);
   near(p.z,.8788261256269516,1e-8);near(p.trace,1.8788261256269516,1e-8);
@@ -70,6 +82,7 @@ test('T03 poles, gain stability limit and M3 offsets',()=>{
 });
 
 test('T03 M3-H five ticks, signs, first clip and extrema',()=>{
+  referenceGroup="T03 M3-H five ticks, signs, first clip and extrema";
   const low=ticks('M3-H-stable',10),high=ticks('M3-H-unstable',10);
   near(discretePoles(3000,.8,.05,.008,0).z,-.5146734297,1e-8);
   near(discretePoles(3000,.8,.05,.012,0).z,-1.2417166759,1e-8);
@@ -85,6 +98,7 @@ test('T03 M3-H five ticks, signs, first clip and extrema',()=>{
     }
   });
   assert.equal(high.findIndex(s=>s.flags.saturation!=='none'),13);
+  console.log('FAN_M3H_METRICS '+JSON.stringify({firstClip:high.findIndex(s=>s.flags.saturation!=='none'),n:high[13].n,v:high[13].v,u:high[13].u}));
   near(high[13].n,1752.20618,.02);near(high[13].v,1.17352579,2e-5);assert.equal(high[13].u,1);
   assert.ok(low.every(s=>s.flags.saturation==='none'));assert.ok(high.every(s=>s.u>=0&&s.u<=1));
   near(Math.min(...low.map(s=>s.n)),1793.94131,.02);near(Math.max(...low.map(s=>s.n)),1800,.02);
@@ -92,6 +106,7 @@ test('T03 M3-H five ticks, signs, first clip and extrema',()=>{
 });
 
 test('T03 M4 401 ticks, extrema, overshoot, exact band ticks',()=>{
+  referenceGroup="T03 M4 401 ticks, extrema, overshoot, exact band ticks";
   for(const [id,nMin,nMax,overshoot,uMax,lastOutside,entry,nEnd] of [
     ['M4-small',1530.789,1800,0,.792956,337,338,1776.281],
     ['M4-medium',1598.058,1811.659,11.659,.816681,37,38,1800],
@@ -105,10 +120,12 @@ test('T03 M4 401 ticks, extrema, overshoot, exact band ticks',()=>{
     let last=-1;s.forEach((x,k)=>{if(Math.abs(x.n-1800)>36)last=k;});
     assert.equal(last,lastOutside);assert.equal(last+1,entry);assert.ok(s.slice(entry).every(x=>Math.abs(x.n-1800)<=36));
     near(s[400].n,nEnd,.02);
+    console.log('FAN_M4_METRICS '+JSON.stringify({id,ticks:s.length,nMin:Math.min(...ns),nMax:Math.max(...ns),uMax:Math.max(...us),lastOutside:last,entry:last+1,nEnd:s[400].n}));
   }
 });
 
 test('T03 M4-R 81 normalized ticks and fixed references, initial M5 clip',()=>{
+  referenceGroup="T03 M4-R 81 normalized ticks and fixed references, initial M5 clip";
   const a=ticks('M4-R-1900',4),b=ticks('M4-R-2000',4);
   assert.equal(a.length,81);assert.equal(b.length,81);
   for(let k=0;k<a.length;k++){
@@ -122,6 +139,7 @@ test('T03 M4-R 81 normalized ticks and fixed references, initial M5 clip',()=>{
 });
 
 test('T04 M5 references, I semantics, saturation and both AW directions',()=>{
+  referenceGroup="T04 M5 references, I semantics, saturation and both AW directions";
   for(const [id,k,n,I,v,u] of [
     ['M5-noAW',80,2991.91446,2.81969984,3.02239502,1],
     ['M5-AW',80,2991.81611,.21884205,.42157001,.42157001],
