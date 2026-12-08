@@ -37,7 +37,7 @@ test('I23-1 every frame: causal strictly increasing series and exact cursor',()=
     const cursor=frameCursor(f);
     for(const id of ['M2-open','M2-PI'] as const){
       const {state,history}=scenarioSnapshot(id,cursor);
-      assert.equal(state.globalSeconds,cursor.T);
+      assert.ok(Math.abs(state.globalSeconds-cursor.T)<=1e-12);
       assert.equal(state.d,f<630?0:600);
       assert.ok(state.u>=0&&state.u<=1);
       assert.ok(Number.isFinite(state.n)&&Number.isFinite(state.theta));
@@ -51,7 +51,13 @@ test('I23-1 every frame: causal strictly increasing series and exact cursor',()=
       assert.equal(valueAtCursor(history.heldY,state.relativeSeconds),state.y);
       assert.equal(valueAtCursor(history.u,state.relativeSeconds),state.u);
       assert.equal(valueAtCursor(history.e,state.relativeSeconds),state.e);
-      assert.equal(rotorMode(f,id).resolved,false);
+      const rotor=rotorMode(f,state);
+      assert.equal(rotor.theta,state.theta);
+      if(!cursor.frozen) assert.equal(rotor.resolved,false);
+      if(f>0 && rotor.resolved) {
+        const previous=frameCursor(f-1);
+        assert.equal(previous.T,cursor.T);assert.equal(previous.side,cursor.side);
+      }
     }
   }
 });

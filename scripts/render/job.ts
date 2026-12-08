@@ -9,10 +9,13 @@ import {smokeFrames, benchmarkFrames} from '../../src/episodes/three-smoke/pose.
 
 import {previewDurationInFrames} from '../../src/episodes/design-preview/fixture.ts';
 
+import {demoFrames} from '../../src/episodes/fan-control-demo/timeline.ts';
+
 // A diagnostic clip is at most four seconds, not the complete design preview.
 export const designMaxFrames = 120;
 
 export const profiles = {
+  'fan-reference-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
   'diagnostic-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
   benchmark: {width: 1920, height: 1080, scale: 1, fps: 30},
   animatic: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
@@ -25,6 +28,7 @@ export const chromeMode = 'headless-shell' as const;
 // Explicit dependency/metadata contract for current compositions. Extend and
 // test this list when adding a composition; never silently guess its timebase.
 export const compositions = {
+  FanControlDemoS04: demoFrames,
   DesignPreview: previewDurationInFrames,
   PesThreeSmoke: smokeFrames,
   Stm32TimerGrundlagen: 300,
@@ -46,6 +50,18 @@ function diagnosticContract(options: Options) {
   if (!smoke && options.profile === 'benchmark') throw new Error('Benchmark nur für PesThreeSmoke.');
   const design = options.composition === 'DesignPreview';
   if (!design && options.profile === 'diagnostic-fhd') throw new Error('diagnostic-fhd nur für DesignPreview.');
+  const fan = options.composition === 'FanControlDemoS04';
+  if (!fan && options.profile === 'fan-reference-fhd') throw new Error('fan-reference-fhd nur für FanControlDemoS04.');
+  if (fan) {
+    const range = options.frames;
+    if (!['fan-reference-fhd','review','animatic'].includes(options.profile) || options.srt !== null || !options.gl ||
+      !range || !Number.isSafeInteger(range[0]) || !Number.isSafeInteger(range[1]) ||
+      range[0] < 0 || range[0] > range[1] || range[1] >= demoFrames ||
+      (options.profile !== 'fan-reference-fhd' && range[1]-range[0]+1>designMaxFrames)) {
+      throw new Error('FanControlDemoS04 nur diagnostisch mit GL, expliziten Frames, ohne SRT; HD max. 120 Frames.');
+    }
+    return;
+  }
   if (design) {
     const range = options.frames;
     if (!['diagnostic-fhd', 'review'].includes(options.profile) || options.srt !== null ||
@@ -267,9 +283,10 @@ export function makeJob(options: Options, raw: unknown) {
   const pwm = branded || options.composition === 'Stm32TimerPwm01';
   const design = options.composition === 'DesignPreview';
   const narratedMaster = options.profile === 'master' && !basic;
-  const allowed = design ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
+  const fan = options.composition === 'FanControlDemoS04';
+  const allowed = design || fan ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
   if (Object.keys(props).some(key => !allowed.includes(key))) throw new Error('Nicht registrierte Props/Abhängigkeiten');
-  if (design && typeof props.longText !== 'boolean') throw new Error('DesignPreview benötigt explizit boolean longText.');
+  if ((design || fan) && typeof props.longText !== 'boolean') throw new Error('Diagnostische Design-/Fan-Szene benötigt explizit boolean longText.');
   if (props.fps !== undefined && props.fps !== 30) throw new Error('Framebasierte Legacy-Props benötigen 30 fps.');
   const contentFrames = frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
   const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
@@ -298,7 +315,7 @@ export function makeJob(options: Options, raw: unknown) {
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
     gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
-    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
+    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design || fan ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
     fundingNarration: narration && timing ? {path: narration, maxFrames: timing.outroFrames} : null,
     requiredAssets: [...new Set(requiredAssets)].sort(),
@@ -351,7 +368,7 @@ export function renderArgs(job: RenderJob, output: string, browserPath: string) 
     '--env-file=' + join(dirname(output), 'environment.txt'),
     ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
     ...(job.gl ? ['--gl=' + job.gl] : []),
-    ...(job.composition === 'PesThreeSmoke' ? ['--log=verbose'] : []),
+    ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04') ? ['--log=verbose'] : []),
   ];
 }
 

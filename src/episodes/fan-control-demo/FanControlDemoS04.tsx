@@ -1,0 +1,124 @@
+import React from 'react';
+import {useCurrentFrame,useVideoConfig} from 'remotion';
+import {ScientificCanvas,ScientificTitle,ModelStatus,SignalPlot,EquationBlock,KnowledgeCheck,BlockDiagram,panelStyle} from '../../components/scientific';
+import type {DiagramNode,DiagramEdge,SignalSeries} from '../../components/scientific';
+import {scientific as s} from '../../design/scientific-style';
+import {formatValue} from '../../design/geometry';
+import type {ModelState} from '../../models/fan-control/index';
+import {FanRigPair} from '../../components/three/fan-rig';
+import {demoSnapshot,rotorMode,responseSeries} from './adapter';
+import {copy as c} from './strings';
+
+export type FanControlDemoProps={longText:boolean};
+const col=s.color;
+const fmt=(n:number,digits=0)=>formatValue(n,'de',digits);
+const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
+const box=(top:number,height:number):React.CSSProperties=>({position:'absolute',top,left:0,width:1760,height});
+
+function RigReadout({state,title,accent}:{state:ModelState;title:string;accent:string}){
+  return <div style={{...panelStyle,height:106,padding:'12px 24px',display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:'4px solid '+accent}}>
+    <div><div style={{fontWeight:700,fontSize:34,color:accent}}>{title}</div>
+      <div style={{fontSize:30,fontVariantNumeric:'tabular-nums'}}>{c.physical} ≈ <strong style={{fontSize:40}}>{fmt(state.n)} rpm</strong></div></div>
+    <div style={{width:210,flexShrink:0,fontSize:30,fontVariantNumeric:'tabular-nums'}}>
+      <div>{c.duty} ≈ {fmt(state.u*100,1)} %</div>
+      <div style={{background:col.grid,height:10,borderRadius:5,marginTop:5}}><div style={{width:(state.u*100)+'%',height:10,background:accent,borderRadius:5}}/></div>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:30,color:col.muted}}><span>0</span><span>100 %</span></div>
+    </div>
+  </div>;
+}
+const nodes:readonly DiagramNode[]=[
+  {id:'fixed',x:60,y:76,width:200,height:84,label:['Festes u'],active:true},
+  {id:'open',x:330,y:76,width:220,height:84,label:['Lüfter'],active:false},
+  {id:'sum',x:900,y:76,width:100,height:84,label:['r − y'],active:true},
+  {id:'pi',x:1050,y:76,width:120,height:84,label:['PI'],active:true},
+  {id:'closed',x:1210,y:76,width:220,height:84,label:['Lüfter'],active:true},
+  {id:'measure',x:1500,y:76,width:220,height:84,label:['Idealer','Messwert'],active:true},
+];
+const edges:readonly DiagramEdge[]=[
+  {id:'fixed-u',points:[[260,118],[330,118]],kind:'signal',label:'u',labelAt:[295,103]},
+  {id:'open-n',points:[[550,118],[680,118]],kind:'signal',label:'n',labelAt:[620,103]},
+  {id:'r',points:[[800,118],[900,118]],kind:'signal',label:'r',labelAt:[845,103],active:true},
+  {id:'e',points:[[1000,118],[1050,118]],kind:'signal',label:'e',labelAt:[1025,103],active:true},
+  {id:'u',points:[[1170,118],[1210,118]],kind:'signal',label:'u',labelAt:[1190,103],active:true},
+  {id:'n',points:[[1430,118],[1500,118]],kind:'signal',label:'n',labelAt:[1465,103],active:true},
+  {id:'y',points:[[1610,160],[1610,186],[950,186],[950,160]],kind:'signal',label:'− yₖ',labelAt:[1280,181],active:true},
+  {id:'d-open',points:[[440,12],[440,76]],kind:'signal',label:'d',labelAt:[466,47]},
+  {id:'d-pi',points:[[1320,12],[1320,76]],kind:'signal',label:'d',labelAt:[1346,47]},
+];
+function FeedbackDiagram(){
+  return <BlockDiagram id="s04-loop" width={1760} height={236} title={c.feedback} description="Offene Steuerung links, geschlossener Regelkreis rechts" time={0}
+    nodes={nodes} edges={edges} signalLegend={c.signal} energyLegend={c.energy}/>;
+}
+function ErrorBoard({state}:{state:ModelState}){
+  const y=state.y!;
+  const coord=(v:number)=>240-(v-1400)*.35;
+  const rY=coord(state.r),yY=coord(y);
+  return <div style={{display:'grid',gridTemplateColumns:'820px 924px',gap:16,height:310}}>
+    <EquationBlock label={c.formulaLabel} spoken={c.formulaSpoken} time={0} terms={[
+      {id:'error',content:'eₖ =',emphasis:true},{id:'r-y',content:'r − yₖ'},
+      {id:'equals',content:'='},{id:'number',content:'≈ '+fmt(state.e!)+' rpm',emphasis:true}
+    ]} note={<><div>{fmt(state.r)} − {fmt(y)} rpm (gerundete Anzeige)</div><div style={{marginTop:20,color:col.text,fontSize:36}}>Soll &gt; Ist → eₖ &gt; 0</div><div style={{marginTop:16}}>Der PI-Regler erhöht u.</div></>}/>
+    <svg width={924} height={310} role="img" aria-label="Abstand des Sollwerts vom gehaltenen Messwert, Detailmaßstab" style={{background:col.panel,borderRadius:12,fontFamily:s.font.family}}>
+      <g fontSize={30} fill={col.muted}>
+        <text x="24" y="40">Detail: Soll und gehaltener Istwert [rpm]</text>
+        {[1400,1600,1800,1900].map(v=><g key={v}><text x="90" y={coord(v)+10} textAnchor="end">{v}</text><line x1="106" x2="560" y1={coord(v)} y2={coord(v)} stroke={col.grid} strokeWidth="2"/></g>)}
+        <line x1="106" x2="560" y1={rY} y2={rY} stroke={col.text} strokeDasharray="16 12" strokeWidth="5"/>
+        <line x1="106" x2="560" y1={yY} y2={yY} stroke={col.accent} strokeWidth="5"/>
+        <path d={'M 575 '+rY+' h 20 M 585 '+rY+' V '+yY+' M 575 '+yY+' h 20'} stroke={col.text} strokeWidth="3" fill="none"/>
+        <text x="612" y={rY-10} fill={col.text}>r = {fmt(state.r)}</text>
+        <text x="612" y={yY+20} fill={col.accent}>yₖ ≈ {fmt(y)}</text>
+        <text x="612" y="270" fill={col.text}>eₖ ≈ {fmt(state.e!)} rpm</text>
+      </g>
+    </svg>
+  </div>;
+}
+export const FanControlDemoS04:React.FC<FanControlDemoProps>=({longText})=>{
+  const frame=useCurrentFrame(),{width,height}=useVideoConfig();
+  const snap=demoSnapshot(frame),{cursor,open,pi,disturbed}=snap;
+  const feedback=cursor.beat==='feedback',recovery=cursor.beat==='recovery',end=cursor.beat==='end';
+  const predict=cursor.beat==='predict',intro=cursor.beat==='intro';
+  const diagram=smooth((frame-1020)/75);
+  const poseA=rotorMode(frame,open.state),poseB=rotorMode(frame,pi.state);
+  const plotTime=open.state.relativeSeconds;
+  const lines:SignalSeries[]=[
+    {...responseSeries(open.history.r,disturbed),id:'r',label:c.target,role:'target'},
+    {...responseSeries(open.history.n,disturbed),id:'open',label:c.openPlot,role:'open'},
+    {...responseSeries(pi.history.n,disturbed),id:'pi',label:c.piPlot,role:'closed'},
+  ];
+  const delta=pi.state.n-pi.state.r;
+  const message=intro?c.intro:predict?c.noDisturbance:feedback?c.feedback:end?c.ending:
+    recovery&&delta>.5?'PI kurz über Soll: n − r ≈ '+fmt(delta)+' rpm':recovery?c.recovery:c.reaction;
+  return <ScientificCanvas width={width} height={height}>
+    <div style={{position:'relative',width:1760,height:863,fontVariantNumeric:'tabular-nums'}}>
+      <div style={box(0,100)}><ScientificTitle eyebrow={c.eyebrow} title={longText?c.longTitle:c.title}
+        aside={<ModelStatus label={c.simulation} detail={c.ideal}/>}/></div>
+      <div style={{...box(114,106),display:'grid',gridTemplateColumns:'1fr 1fr',gap:40}}>
+        <RigReadout state={open.state} title={longText?c.longOpen:c.open} accent={col.amber}/>
+        <RigReadout state={pi.state} title={longText?c.longPi:c.pi} accent={col.accent}/>
+      </div>
+      <div style={box(230,236)}>
+        {diagram<1&&<div style={{position:'absolute',inset:0,opacity:1-diagram}}>
+          <FanRigPair open={poseA} pi={poseB} progress={smooth(frame/240)}/>
+        </div>}
+        {diagram>0&&<div style={{position:'absolute',inset:0,opacity:diagram}}><FeedbackDiagram/></div>}
+        {diagram===0&&disturbed&&<div style={{position:'absolute',inset:'0 0 auto',display:'flex',justifyContent:'space-around',fontSize:30,color:col.muted}}><span>↓ Last d = {fmt(open.state.d)} rpm</span><span>↓ Last d = {fmt(pi.state.d)} rpm</span></div>}
+      </div>
+      <div style={{...box(474,40),display:'flex',justifyContent:'space-between',fontSize:30,color:col.muted}}>
+        <span>T = {fmt(cursor.T,3)} s · {cursor.frozen?(cursor.side==='left'?'Freeze · linksseitig':'Freeze'):'Zeitlupe '+fmt(cursor.rate*100,1)+' %'}</span>
+        <span>{diagram<1?(poseA.resolved?c.still:c.blur):'Idealisierte Rückführung · yₖ gehalten'}</span>
+      </div>
+      <div style={box(520,305)}>
+        {intro?<div style={{...panelStyle,height:305,display:'flex',flexDirection:'column',justifyContent:'center',gap:24}}>
+          <div style={{fontSize:50,fontWeight:700}}>Zwei identische Modelllüfter</div><div>Sollwert r = {fmt(open.state.r)} rpm · gleicher Ausgangszustand</div>
+          <div style={{display:'flex',gap:40}}><span style={{flex:1,color:col.amber}}>○ Links bleibt der Befehl fest.</span><span style={{flex:1,color:col.accent}}>□ Rechts wird der Istwert zurückgeführt.</span></div>
+        </div>:predict&&frame<480?<KnowledgeCheck label="Denkpause" question={longText?c.longQuestion:c.question} pending={c.pending} answer={null} time={0} revealAt={1}/>
+        :feedback?<ErrorBoard state={pi.state}/>:<SignalPlot id="s04-response" width={1760} height={305} title={c.plotTitle} description={c.plotDescription}
+          xLabel={c.x} yLabel={c.y} unit="rpm" xDomain={[0,10]} yDomain={[0,2400]} cursor={plotTime}
+          locale="de" series={lines} missingLabel={c.missing} events={disturbed?[{time:0,label:c.disturbance}]:[]} />}
+      </div>
+      <div style={{...box(830,33),fontSize:30,color:end?col.text:col.muted,display:'flex',justifyContent:'space-between',gap:16}}>
+        <span>{message}</span>{end&&<span style={{color:col.accent}}>{c.next}</span>}
+      </div>
+    </div>
+  </ScientificCanvas>;
+};

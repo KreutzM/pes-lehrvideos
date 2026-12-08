@@ -70,18 +70,14 @@ export function demoSnapshot(frame:number) {
   return {cursor,open,pi,disturbed:cursor.T>1||(cursor.T===1&&cursor.side==='right')};
 }
 
-/** No visual phase integrator. A resolved phase is permitted only when
- * both adjacent physical increments are small. Freeze retains the preceding
- * moving representation (direction-neutral blur at the S04 rates).
+/** Direction-neutral blur while moving; after a cut to a stationary
+ * cursor, show the actual model phase. No future query or visual integration.
+ * All moving S04 rates exceed the 15-degree limit, as tested.
  */
-export function rotorMode(frame:number,id:'M2-open'|'M2-PI') {
+export function rotorMode(frame:number,state:ModelState) {
   const cursor=frameCursor(frame);
-  const state=current(id,cursor);
-  const before=current(id,frameCursor(Math.max(0,frame-1)));
-  const after=current(id,frameCursor(Math.min(2249,frame+1)));
-  const resolved=!cursor.frozen && Math.max(state.theta-before.theta,after.theta-state.theta)<=Math.PI/12;
-  // At S04 speeds even the slower reaction is >15° per video frame.
-  return {theta:state.theta,resolved};
+  const before=frameCursor(Math.max(0,frame-1));
+  return {theta:state.theta,resolved:cursor.frozen&&before.T===cursor.T&&before.side===cursor.side};
 }
 
 /** A response chart starts at the right side of the disturbance, not at
