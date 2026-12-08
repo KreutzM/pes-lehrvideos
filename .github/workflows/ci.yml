@@ -258,6 +258,7 @@ jobs:
             ffmpeg -v error -i "$target" -frames:v 1 "$dest/still.png"
             ffmpeg -v error -i "$target" -vf hue=s=0 -frames:v 1 "$dest/still-gray.png"
             test -s "$target.provenance.json"
+            node -e 'const fs=require("node:fs"),crypto=require("node:crypto"); const p=process.argv[1],j=JSON.parse(fs.readFileSync(p+".provenance.json")); if(j.schemaVersion!==1 || j.outputSha256!==crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex") || j.inputs.gitCommit!==process.argv[2] || j.inputs.job.publicationAuthorized!==false || j.inputs.job.artifactRole!=="diagnostic") process.exit(1)' "$target" "$(git rev-parse HEAD)"
             cp "$target" "$target.provenance.json" "$dest/"
           done
       - name: Upload Phase C diagnostic evidence

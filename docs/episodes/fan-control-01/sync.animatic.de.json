@@ -1,0 +1,259 @@
+{
+  "cues": [
+    {
+      "id": "s01-01",
+      "passageId": "s01-a",
+      "phrase": "Jetzt verändern wir die Last"
+    },
+    {
+      "id": "s01-02",
+      "passageId": "s01-a",
+      "phrase": "Was erwarten Sie: Bleibt auch die Drehzahl gleich?"
+    },
+    {
+      "id": "s01-03",
+      "passageId": "s01-b",
+      "phrase": "In unserem virtuellen Prüfstand wird der Lüfter langsamer"
+    },
+    {
+      "id": "s01-04",
+      "passageId": "s01-b",
+      "phrase": "Was fehlt in unserem System?"
+    },
+    {
+      "id": "s02-01",
+      "passageId": "s02-a",
+      "phrase": "bleiben die Versorgungsleitungen von der Steuerleitung getrennt"
+    },
+    {
+      "id": "s02-02",
+      "passageId": "s02-a",
+      "phrase": "beträgt die nominelle PWM-Frequenz fünfundzwanzig Kilohertz"
+    },
+    {
+      "id": "s02-03",
+      "passageId": "s02-a",
+      "phrase": "Ein Rotor besitzt mechanische Trägheit"
+    },
+    {
+      "id": "s02-04",
+      "passageId": "s02-a",
+      "phrase": "Erhöhen wir den Tastgrad"
+    },
+    {
+      "id": "s02-05",
+      "passageId": "s02-a",
+      "phrase": "Nach einer Zeitkonstante"
+    },
+    {
+      "id": "s03-01",
+      "passageId": "s03-a",
+      "phrase": "Die Markierung auf der Welle"
+    },
+    {
+      "id": "s03-02",
+      "passageId": "s03-a",
+      "phrase": "Die erste Flanke gibt uns zunächst nur einen Zeitstempel"
+    },
+    {
+      "id": "s03-03",
+      "passageId": "s03-a",
+      "phrase": "Wie viele Umdrehungen pro Minute sind das?"
+    },
+    {
+      "id": "s03-04",
+      "passageId": "s03-b",
+      "phrase": "Für eine ganze Umdrehung"
+    },
+    {
+      "id": "s03-05",
+      "passageId": "s03-b",
+      "phrase": "Ein Timer mit einem beispielhaften Zähltakt"
+    },
+    {
+      "id": "s03-06",
+      "passageId": "s03-b",
+      "phrase": "Ein Zählerüberlauf"
+    },
+    {
+      "id": "s03-07",
+      "passageId": "s03-b",
+      "phrase": "Kommen keine Flanken mehr"
+    },
+    {
+      "id": "s03-08",
+      "passageId": "s03-b",
+      "phrase": "Ein Medianfilter"
+    },
+    {
+      "id": "s05-01",
+      "passageId": "s05-a",
+      "phrase": "Beginnen wir mit einem festen Grundtastgrad"
+    },
+    {
+      "id": "s05-02",
+      "passageId": "s05-a",
+      "phrase": "Bei gleicher Laständerung"
+    },
+    {
+      "id": "s05-03",
+      "passageId": "s05-a",
+      "phrase": "Setzen wir im Gleichgewicht"
+    },
+    {
+      "id": "s05-04",
+      "passageId": "s05-a",
+      "phrase": "Verdoppeln wir die kleine Proportionalverstärkung"
+    },
+    {
+      "id": "s05-05",
+      "passageId": "s05-a",
+      "phrase": "Jetzt verkleinern wir die Störung"
+    },
+    {
+      "id": "s05-06",
+      "passageId": "s05-a",
+      "phrase": "Welche Antwort klingt ab?"
+    },
+    {
+      "id": "s05-07",
+      "passageId": "s05-b",
+      "phrase": "Die Abweichung vom jeweiligen Gleichgewicht"
+    },
+    {
+      "id": "s05-08",
+      "passageId": "s05-b",
+      "phrase": "Bei der größeren Verstärkung erreicht der Tastgrad"
+    },
+    {
+      "id": "s06-01",
+      "passageId": "s06-a",
+      "phrase": "Dazu betrachten wir die Fläche"
+    },
+    {
+      "id": "s06-02",
+      "passageId": "s06-a",
+      "phrase": "Das Integral der vorzeichenbehafteten Abweichung"
+    },
+    {
+      "id": "s06-03",
+      "passageId": "s06-a",
+      "phrase": "Wir addieren P- und I-Anteil"
+    },
+    {
+      "id": "s06-04",
+      "passageId": "s06-a",
+      "phrase": "Halten wir nun K P fest"
+    },
+    {
+      "id": "s06-05",
+      "passageId": "s06-a",
+      "phrase": "Welche Kurve reagiert schnell, welche überschwingt?"
+    },
+    {
+      "id": "s06-06",
+      "passageId": "s06-b",
+      "phrase": "Das Band von plus oder minus zwei Prozent"
+    },
+    {
+      "id": "s06-07",
+      "passageId": "s06-b",
+      "phrase": "Dafür überschwingt"
+    },
+    {
+      "id": "s07-01",
+      "passageId": "s07-a",
+      "phrase": "Ein Mikrocontroller führt die Regelrechnung"
+    },
+    {
+      "id": "s07-02",
+      "passageId": "s07-a",
+      "phrase": "Für jeden Rechenschritt"
+    },
+    {
+      "id": "s07-03",
+      "passageId": "s07-a",
+      "phrase": "Am nächsten Rechenzeitpunkt"
+    },
+    {
+      "id": "s07-04",
+      "passageId": "s07-a",
+      "phrase": "Die ausgegebene Stellgröße bleibt"
+    },
+    {
+      "id": "s07-05",
+      "passageId": "s07-a",
+      "phrase": "Im Mikrocontroller laufen die Aufgaben getrennt"
+    },
+    {
+      "id": "s07-06",
+      "passageId": "s07-a",
+      "phrase": "Achten Sie auch auf das Vorzeichen"
+    },
+    {
+      "id": "s08-01",
+      "passageId": "s08-a",
+      "phrase": "Wir geben dem Lehrmodell jetzt absichtlich einen Sollwert"
+    },
+    {
+      "id": "s08-02",
+      "passageId": "s08-a",
+      "phrase": "Wenn der I-Anteil während dieser Sättigung"
+    },
+    {
+      "id": "s08-03",
+      "passageId": "s08-a",
+      "phrase": "Senken wir den Sollwert wieder"
+    },
+    {
+      "id": "s08-04",
+      "passageId": "s08-a",
+      "phrase": "Eine einfache Anti-Windup-Idee"
+    },
+    {
+      "id": "s09-01",
+      "passageId": "s09-a",
+      "phrase": "Zwischen zwei steigenden Tachoflanken"
+    },
+    {
+      "id": "s09-02",
+      "passageId": "s09-a",
+      "phrase": "Welche Drehzahl ergibt sich"
+    },
+    {
+      "id": "s09-03",
+      "passageId": "s09-b",
+      "phrase": "Zweitausend Umdrehungen pro Minute"
+    },
+    {
+      "id": "s09-04",
+      "passageId": "s09-b",
+      "phrase": "Darf der I-Anteil sinken?"
+    },
+    {
+      "id": "s09-05",
+      "passageId": "s09-c",
+      "phrase": "Ja, der Fehler ist negativ"
+    },
+    {
+      "id": "s09-06",
+      "passageId": "s09-c",
+      "phrase": "Zwei Sollwertsprünge"
+    },
+    {
+      "id": "s09-07",
+      "passageId": "s09-c",
+      "phrase": "Teilen wir die Drehzahländerung"
+    },
+    {
+      "id": "s09-08",
+      "passageId": "s09-c",
+      "phrase": "Bei Sättigung gilt das nicht"
+    },
+    {
+      "id": "s09-09",
+      "passageId": "s09-c",
+      "phrase": "Warum drei Zeitbasen?"
+    }
+  ]
+}

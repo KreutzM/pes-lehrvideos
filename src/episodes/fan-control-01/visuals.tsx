@@ -100,7 +100,7 @@ export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,heig
   const events=active&&kind!=='sample'?(kind==='pwm'?
     (through===snapshot.state.globalSeconds?episodeSignals(cursor,snapshot.id,start):model.signalWindow(start,through,side)).pwm:
     model.eventWindow(start,through,side).tacho.map(e=>({time:e.time,level:e.kind==='rising'?1:0}))):[];
-  let level=initial?(kind==='pwm'?initial.pwmLevel:initial.tachoLevel):0;
+  let level:number=initial?(kind==='pwm'?initial.pwmLevel:initial.tachoLevel):0;
   let path=active?'M '+x(start)+' '+(level?top:bottom):'';
   for(const event of events){level=event.level;path+=' H '+x(event.time)+' V '+(level?top:bottom);}
   if(active)path+=' H '+x(through);
