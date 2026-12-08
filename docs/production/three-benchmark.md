@@ -32,18 +32,48 @@ Matrix, erst einzelne Kombination und dann ganze Matrix:
 Standard: 2 Wiederholungen je angle-egl 1/2/4/6, swangle 2/6; jeweils
 60 identische Frames (0–59 inkl.) in 1080p30, frische MP4s, kein Cache-Reuse.
 Vorab 15 Frames review mit erstem gewähltem Backend; bei Fehler Abbruch.
---continue-on-error setzt nach Matrixfehler fort, nicht nach fehlgeschlagenem
-Preflight. Separater expliziter swangle-Aufruf bei angle-egl-Fehler.
-Ctrl-C bricht ab (Signal an eigene Render-Prozessgruppe). Keine gleichzeitigen
-Runner: exklusives Lock-Verzeichnis unter out/render-jobs/benchmark.
-Nach hartem Kill Lock erst nach manueller Prüfung auf verwaiste Prozesse
-entfernen. Nicht gleichzeitig andere Renderer oder Quellenänderungen betreiben.
+--continue-on-error setzt nur nach gewöhnlichen Render-/Evidenzfehlern fort,
+nicht nach fehlgeschlagenem Preflight, Vergleichsabweichung oder notwendiger
+Prozessbereinigung. Separater expliziter swangle-Aufruf bei angle-egl-Fehler.
+Ctrl-C/SIGTERM verhindert weitere Starts (Prüfung unmittelbar vor spawn,
+erneut im Prozessmonitor). Der Runner prüft die eigene Linux-Sitzung und
+beobachtete Nachkommen über PID+Startticks; TERM, nach 5 s bei Bedarf KILL.
+Der direkte CLI-close beendet die Eskalation nicht. Erst wenn die sichtbare
+Sitzung/Gruppe und beobachtete Nachkommen keine lebenden Prozesse mehr
+enthalten und der CLI-Prozess geschlossen ist, wird das Lock freigegeben.
+Zombies sind keine laufenden Prozesse. Bei unklarer Identität, unlesbarer
+Prozesstabelle oder nach 10 s nicht bestätigter Bereinigung: kein Folgelauf,
+cleanup-unverified, Lock bleibt. Keine blinde negative-PID-Signalisierung;
+Gruppenanker wird unmittelbar vor Signal erneut geprüft, beobachtete
+ausgetretene Nachkommen nur einzeln. Keine atomare pidfd-/cgroup-Isolation:
+kleines Prüf-/Signal-Zeitfenster und unbemerkt zwischen Stichproben
+ausgetretene Nachkommen bleiben eine Grenze. Host-Ctrl-C gesondert prüfen.
+Keine gleichzeitigen Runner: exklusives Lock-Verzeichnis unter
+out/render-jobs/benchmark. Nach hartem Kill/unklarer Bereinigung zuerst
+results.json (cleanup/PID/Startticks/Restprozesse), Logs und laufende Prozesse
+prüfen; Lock nur nach manueller Prüfung entfernen. Keine pauschalen pkill/killall.
+Nicht gleichzeitig andere Renderer oder Quellenänderungen betreiben.
 
 ## Messmethode und Evidenz
 
 Pro Lauf eigene Logs, host.json und results.json/CSV im neuen run-Verzeichnis;
 review-Preflight in entsprechender review-Unterstruktur. Jede erfolgreiche MP4
 hat #18-Sidecar (Commit, Arbeitskopie, Props, Toolchain, Browserhash, Job, Hash).
+B19-1: preflight-reference.json hält den ersten gültigen Review-Sidecar fest;
+matrix-reference.json den ersten gültigen Matrix-Sidecar. Pro Lauf werden
+Outputhash, Schema, Git-Commit und erwarteter gegen tatsächlichen Job geprüft.
+Preflight und alle Matrixläufe müssen exakt dieselbe sortierte Eingabedateiliste
+mit SHA-256 und dieselben vollständigen Toolchain-Felder (inkl. Browserhash)
+haben. Matrixjobs dürfen ausschließlich in GL/Concurrency abweichen.
+Bei Abweichung: matrix-incomparable, kein effektiver FPS-Wert und Abbruch
+auch bei --continue-on-error. matrix-state.json markiert die gesamte
+Vergleichsmatrix als incomparable, incomplete oder complete; nur complete
+ist eine vollständig vergleichbare Serie für die gewählte Auswahl.
+Einzellauf-Sidecars bleiben unverändert; eine veränderte Arbeitskopie am
+gleichen Commit wird nicht als vergleichbar akzeptiert. Abdeckung und Grenzen
+entsprechen #18 (keine Garantie gegen zwischenzeitlich rückgängig gemachte
+Änderungen, nicht erfasste Systembibliotheken, Treiber/Fonts oder absichtliche
+Manipulation). Kein automatischer Neuversuch unter verändertem Stand.
 Benchmark ist ausschließlich für PesThreeSmoke, leerer Props-Vertrag, GL
 Pflicht, kein SRT, kein Master. Bestehende Profiles unverändert.
 Walltime umfasst CLI, Bundle, Hashing, Encoding und ffprobe; FPS = 60/Walltime,
