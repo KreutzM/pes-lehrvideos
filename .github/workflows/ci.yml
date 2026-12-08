@@ -14,6 +14,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Composition discovery
+        run: |
+          set -o pipefail
+          npm run compositions | tee /tmp/pes-compositions.txt
+          for id in FanControlDemoS04 DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+            grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
+          done
       # Only the disposable GitHub runner; no production-host changes.
       - name: Verify FFmpeg tools or install with bounded timeouts
         timeout-minutes: 5
@@ -31,17 +42,6 @@ jobs:
           command -v ffprobe
           timeout 10s ffmpeg -version
           timeout 10s ffprobe -version
-      - run: npm ci --no-audit --no-fund
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - name: Composition discovery
-        run: |
-          set -o pipefail
-          npm run compositions | tee /tmp/pes-compositions.txt
-          for id in FanControlDemoS04 DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
-            grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
-          done
       - name: Short 2D PWM render and verified reuse
         run: |
           set -o pipefail
