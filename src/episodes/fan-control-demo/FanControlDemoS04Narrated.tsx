@@ -3,7 +3,7 @@ import {Audio} from '@remotion/media';
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {FanControlDemoView} from './FanControlDemoS04';
 import {narratedFrame} from './narrated-timeline';
-import {buildNarration} from './narration';
+import {buildNarration, narrationVolume} from './narration';
 import type {NarratedProps} from './narration';
 
 export const FanControlDemoS04Narrated: React.FC<NarratedProps> = ({longText, narration}) => {
@@ -19,7 +19,7 @@ export const FanControlDemoS04Narrated: React.FC<NarratedProps> = ({longText, na
       before={before.cursor} formula={current.formula} showNext={frame >= plan.cues.next.frame}/>
     {plan.clips.flatMap(clip => clip.parts.map(part => <Sequence key={clip.id} name={clip.id} layout="none"
       from={clip.startFrame + part.from} durationInFrames={part.durationInFrames}>
-      <Audio src={staticFile(clip.src)} trimBefore={part.trimBefore}/>
+      <Audio src={staticFile(clip.src)} trimBefore={part.trimBefore} volume={narrationVolume}/>
     </Sequence>))}
   </>;
 };

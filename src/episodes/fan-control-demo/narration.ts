@@ -7,6 +7,8 @@ import type {Caption} from '../../audio/captions.ts';
 import {demoFps} from './timeline.ts';
 
 export const narrationId = 's04-narrated';
+export const narrationGainDb = -3;
+export const narrationVolume = 10 ** (narrationGainDb / 20);
 export const narrationSources = [
   'docs/episodes/fan-control-01/sprecher.s04.de.json',
   'docs/episodes/fan-control-01/sync.s04.de.json',

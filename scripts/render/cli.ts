@@ -2,7 +2,7 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {readFile, realpath, writeFile} from 'node:fs/promises';
 import {dirname, join, relative} from 'node:path';
 import {ensureBrowser} from '@remotion/renderer';
-import {chromeMode, collectInputs, makeJob, parseArgs, renderArgs, verifyStreams} from './job.ts';
+import {chromeMode, collectInputs, makeJob, parseArgs, renderArgs, verifyNarratedPeak, verifyStreams} from './job.ts';
 import {renderArtifact, sha256} from './provenance.ts';
 
 async function main() {
@@ -53,6 +53,13 @@ async function main() {
     if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
     const probe = JSON.parse(command('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output]));
     verifyStreams(job, probe.streams);
+    if (job.s04Narration) {
+      const meter = spawnSync('ffmpeg', ['-nostdin', '-hide_banner', '-nostats', '-i', output,
+        '-map', '0:a:0', '-af', 'ebur128=framelog=verbose:peak=true', '-f', 'null', '-'],
+      {cwd: root, encoding: 'utf8'});
+      if (meter.error || meter.status !== 0) throw new Error('S04-AAC-Pegelmessung fehlgeschlagen.');
+      verifyNarratedPeak(meter.stderr);
+    }
   }, snapshot);
   console.log((result.reused ? 'Verifiziert wiederverwendet: ' : 'Veröffentlicht: ') + options.out);
   if (job.artifactRole === 'master-candidate') console.log('Master-Kandidat (Entwicklungsrender; keine Produktions-/Veröffentlichungsfreigabe).');

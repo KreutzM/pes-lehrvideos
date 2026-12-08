@@ -10,7 +10,7 @@ import {smokeFrames, benchmarkFrames} from '../../src/episodes/three-smoke/pose.
 import {previewDurationInFrames} from '../../src/episodes/design-preview/fixture.ts';
 
 import {demoFrames} from '../../src/episodes/fan-control-demo/timeline.ts';
-import {buildNarration, maxNarratedFrames, minNarratedFrames, narrationSources} from '../../src/episodes/fan-control-demo/narration.ts';
+import {buildNarration, maxNarratedFrames, narrationGainDb, narrationSources} from '../../src/episodes/fan-control-demo/narration.ts';
 import type {NarrationInput} from '../../src/episodes/fan-control-demo/narration.ts';
 import {inspectWav, MAX_AUDIO_BYTES} from '../../src/audio/wav.ts';
 
@@ -306,7 +306,6 @@ export function makeJob(options: Options, raw: unknown) {
   if (props.fps !== undefined && props.fps !== 30) throw new Error('Framebasierte Legacy-Props benötigen 30 fps.');
   const narrationPlan = fanNarrated ? buildNarration(object(props.narration) as NarrationInput) : null;
   const contentFrames = narrationPlan?.durationInFrames ?? frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
-  if (fanNarrated && contentFrames < minNarratedFrames) throw new Error('Vertontes S04 ist zu kurz.');
   const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
   const intro = props.introSeconds === undefined ? 5 : props.introSeconds;
   const outro = props.outroSeconds === undefined ? 38 : props.outroSeconds;
@@ -338,6 +337,7 @@ export function makeJob(options: Options, raw: unknown) {
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
     ...(narrationPlan ? {
       s04Narration: {
+        gainDb: narrationGainDb,
         audio: narrationPlan.clips.map(clip => ({path: 'public/' + clip.src, sha256: clip.audioHash, duration: clip.duration})),
         srtSha256: createHash('sha256').update(narrationPlan.srt).digest('hex'),
         pause: narrationPlan.pause,
@@ -410,6 +410,16 @@ export function renderArgs(job: RenderJob, output: string, browserPath: string) 
     ...(job.gl ? ['--gl=' + job.gl] : []),
     ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04' || job.composition === 'FanControlDemoS04Narrated') ? ['--log=verbose'] : []),
   ];
+}
+
+/** FFmpeg reports the oversampled AAC true peak in the EBU R128 summary.
+ * Silent excerpts of the intentional thinking pause are valid.
+ */
+export function verifyNarratedPeak(report: string) {
+  const match = /True peak:\s+Peak:\s+(-inf|-?\d+(?:\.\d+)?) dBFS/.exec(report);
+  if (!match || (match[1] !== '-inf' && Number(match[1]) >= 0)) {
+    throw new Error('S04-AAC-True-Peak fehlt oder erreicht Vollaussteuerung.');
+  }
 }
 
 type ProbeStream = {

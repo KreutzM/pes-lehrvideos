@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {copyFile, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
-import {collectInputs, makeJob, parseArgs} from '../scripts/render/job.ts';
+import {collectInputs, makeJob, parseArgs, verifyNarratedPeak} from '../scripts/render/job.ts';
 import {buildNarration, narrationSources} from '../src/episodes/fan-control-demo/narration.ts';
 import {narratedFrame} from '../src/episodes/fan-control-demo/narrated-timeline.ts';
 import {rotorAtCursor, snapshotAtCursor} from '../src/episodes/fan-control-demo/adapter.ts';
@@ -94,11 +94,17 @@ test('S04 narrated rendering stays diagnostic and disallows missing inputs or ou
   assert.equal(job.publicationAuthorized, false);
   assert.equal(job.durationInFrames, plan.durationInFrames);
   assert.equal(job.audioRequirements.length, 2);
+  assert.equal(job.s04Narration?.gainDb, -3);
   assert.throws(() => parseArgs(args('0-100').slice(0, -2)));
   assert.throws(() => makeJob({...options, profile: 'master'}, props));
   assert.throws(() => makeJob({...options, frames: [0, plan.durationInFrames]}, props));
   assert.throws(() => makeJob(options, {longText: false, narration: null}));
   assert.throws(() => makeJob(options, {...props, durationInFrames: 2100}));
+});
+
+test('S04 AAC true peak rejects overload and accepts intentional silent excerpts', () => {
+  for (const peak of ['-2.9', '-inf']) assert.doesNotThrow(() => verifyNarratedPeak('  True peak:\n    Peak: ' + peak + ' dBFS'));
+  for (const peak of ['0.0', '0.1', 'invalid']) assert.throws(() => verifyNarratedPeak('  True peak:\n    Peak: ' + peak + ' dBFS'));
 });
 
 test('S04 render inputs fingerprint the exact WAV and SRT, rejecting missing or inconsistent evidence', async () => {
