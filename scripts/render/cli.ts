@@ -1,0 +1,59 @@
+import {execFileSync, spawnSync} from 'node:child_process';
+import {readFile, realpath} from 'node:fs/promises';
+import {join} from 'node:path';
+import {ensureBrowser} from '@remotion/renderer';
+import {collectInputs, makeJob, parseArgs, renderArgs, verifyStreams} from './job.ts';
+import {renderArtifact, sha256} from './provenance.ts';
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('Node >=24 erforderlich');
+  const root = await realpath(process.cwd());
+  const remotion = join(root, 'node_modules/.bin/remotion');
+  // Validate inputs before browser setup. Never invoke npx or a shell.
+  const initial = await collectInputs(root, options);
+  const version = async (name: string) => JSON.parse(await readFile(join(root, 'node_modules', name, 'package.json'), 'utf8')).version as string;
+  const browser = await ensureBrowser({chromeMode: 'headless-shell', logLevel: 'error'});
+  if (browser.type !== 'local-puppeteer-browser') throw new Error('Remotion-Standardbrowser nicht verfügbar');
+  const command = (file: string, args: string[]) => execFileSync(file, args, {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
+  const firstLine = (text: string) => text.split(/\r?\n/)[0];
+  const optionalVersion = (file: string, args: string[]) => {
+    try { return firstLine(command(file, args)); } catch { return 'nicht verfügbar'; }
+  };
+  async function snapshot() {
+    const {job, files} = await collectInputs(root, options);
+    return {
+      gitCommit: command('git', ['rev-parse', 'HEAD']), files, job,
+      tools: {
+        node: process.version, platform: process.platform, arch: process.arch,
+        remotion: await version('remotion'), cli: await version('@remotion/cli'),
+        renderer: await version('@remotion/renderer'),
+        browser: optionalVersion(browser.path, ['--version']),
+        browserSha256: await sha256(browser.path),
+        ffprobe: firstLine(command('ffprobe', ['-version'])),
+        ffmpeg: optionalVersion('ffmpeg', ['-version']),
+      },
+    };
+  }
+  const inputs = await snapshot();
+  // Catch edits between validation and capture too.
+  if (JSON.stringify(initial) !== JSON.stringify({job: inputs.job, files: inputs.files})) {
+    throw new Error('Render-Eingaben haben sich vor dem Render geändert.');
+  }
+  const job: ReturnType<typeof makeJob> = inputs.job;
+  const result = await renderArtifact(root, options.out, inputs, async output => {
+    const child = spawnSync(remotion, renderArgs(job, output), {cwd: root, stdio: 'inherit', shell: false});
+    if (child.error) throw child.error;
+    if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
+    const probe = JSON.parse(command('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output]));
+    verifyStreams(job, probe.streams);
+  }, snapshot);
+  console.log((result.reused ? 'Verifiziert wiederverwendet: ' : 'Veröffentlicht: ') + options.out);
+  console.log('SHA-256: ' + result.record.outputSha256);
+}
+
+main().catch(error => {
+  // Do not dump props, environment, stack traces or credentials.
+  console.error(error instanceof Error ? error.message.split('\n')[0] : 'Render fehlgeschlagen');
+  process.exitCode = 1;
+});

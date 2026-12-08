@@ -1,0 +1,35 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Composition discovery
+        run: |
+          set -o pipefail
+          npm run compositions | tee /tmp/pes-compositions.txt
+          for id in Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+            grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
+          done
+      - name: Short 2D PWM render and verified reuse
+        run: |
+          set -o pipefail
+          ffprobe -version
+          npm run render:episode -- --composition Stm32TimerPwm01Branded --profile review --props docs/episodes/timer-pwm-01/render-props.de.json --out out/render-jobs/review/ci-pwm.mp4 --frames 145-174
+          npm run render:episode -- --composition Stm32TimerPwm01Branded --profile review --props docs/episodes/timer-pwm-01/render-props.de.json --out out/render-jobs/review/ci-pwm.mp4 --frames 145-174 | tee /tmp/pes-reuse.txt
+          grep -F 'Verifiziert wiederverwendet:' /tmp/pes-reuse.txt
+          ffprobe -v error -show_streams -show_format -of json out/render-jobs/review/ci-pwm.mp4

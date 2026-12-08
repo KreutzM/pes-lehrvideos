@@ -34,6 +34,7 @@
     "lint": "eslint src tests",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "compositions": "remotion compositions",
+    "render:episode": "node --experimental-strip-types scripts/render/cli.ts",
     "render": "remotion render Stm32TimerGrundlagen out/stm32-timer.mp4 --codec=h264 --audio-codec=aac",
     "branding:prepare": "node --experimental-strip-types src/audio/prepare-branding.ts",
     "branding:prepare:retake": "node --experimental-strip-types src/audio/prepare-branding.ts out/tts-aligned/timer-pwm-01-retake-20261116.json out/tts-aligned/timer-pwm-01-retake-20261116-words.json out/tts-partnername-20261116/outro/manifest.json out/tts-partnername-20261116/outro/words.json",
