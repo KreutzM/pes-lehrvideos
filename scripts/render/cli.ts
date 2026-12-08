@@ -1,8 +1,8 @@
 import {execFileSync, spawnSync} from 'node:child_process';
 import {readFile, realpath, writeFile} from 'node:fs/promises';
-import {dirname, join} from 'node:path';
+import {dirname, join, relative} from 'node:path';
 import {ensureBrowser} from '@remotion/renderer';
-import {collectInputs, makeJob, parseArgs, renderArgs, verifyStreams} from './job.ts';
+import {chromeMode, collectInputs, makeJob, parseArgs, renderArgs, verifyStreams} from './job.ts';
 import {renderArtifact, sha256} from './provenance.ts';
 
 async function main() {
@@ -13,9 +13,9 @@ async function main() {
   // Validate inputs before browser setup. Never invoke npx or a shell.
   const initial = await collectInputs(root, options);
   const version = async (name: string) => JSON.parse(await readFile(join(root, 'node_modules', name, 'package.json'), 'utf8')).version as string;
-  const browser = await ensureBrowser({chromeMode: 'headless-shell', logLevel: 'error'});
+  const browser = await ensureBrowser({chromeMode, logLevel: 'error'});
   if (browser.type !== 'local-puppeteer-browser') throw new Error('Remotion-Standardbrowser nicht verfügbar');
-  const browserPath = browser.path;
+  const browserPath = await realpath(browser.path);
   const command = (file: string, args: string[]) => execFileSync(file, args, {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
   const firstLine = (text: string) => text.split(/\r?\n/)[0];
   const optionalVersion = (file: string, args: string[]) => {
@@ -30,6 +30,7 @@ async function main() {
         remotion: await version('remotion'), cli: await version('@remotion/cli'),
         renderer: await version('@remotion/renderer'),
         browser: optionalVersion(browserPath, ['--version']),
+        browserExecutable: relative(root, browserPath),
         browserSha256: await sha256(browserPath),
         ffprobe: firstLine(command('ffprobe', ['-version'])),
         ffmpeg: optionalVersion('ffmpeg', ['-version']),
@@ -47,13 +48,14 @@ async function main() {
     // The audited compositions need neither. Do not copy or hash these secrets.
     await writeFile(join(dirname(output), 'environment.txt'), '', {flag: 'wx'});
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('REMOTION_')));
-    const child = spawnSync(remotion, renderArgs(job, output), {cwd: root, stdio: 'inherit', shell: false, env});
+    const child = spawnSync(remotion, renderArgs(job, output, browserPath), {cwd: root, stdio: 'inherit', shell: false, env});
     if (child.error) throw child.error;
     if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
     const probe = JSON.parse(command('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output]));
     verifyStreams(job, probe.streams);
   }, snapshot);
   console.log((result.reused ? 'Verifiziert wiederverwendet: ' : 'Veröffentlicht: ') + options.out);
+  if (job.artifactRole === 'master-candidate') console.log('Master-Kandidat (Entwicklungsrender; keine Produktions-/Veröffentlichungsfreigabe).');
   console.log('SHA-256: ' + result.record.outputSha256);
 }
 

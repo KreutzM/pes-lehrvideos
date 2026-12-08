@@ -30,7 +30,7 @@ Bei lokalen Browserfehlern Ursache dokumentieren und AGENTS.md beachten.
 | --- | --- | --- | --- |
 | animatic | 1280×720 | 30 fps | explizit, inklusiv |
 | review | 1280×720 | 30 fps | explizit, inklusiv |
-| master | 1920×1080 | 30 fps | vollständige Composition |
+| master (Master-Kandidat) | 1920×1080 | 30 fps | vollständige Composition |
 
 Animatic und Review sind bewusst zunächst technisch gleich; die Zielwerte
 6/15 fps sind **nicht** umgesetzt. Legacy-Props definieren Framepositionen
@@ -40,8 +40,15 @@ aus 30-fps-Medien ohne Änderung der Laufzeit oder Audiotonhöhe abgeleitet und
 eigenständig provenancegeschützt werden. Kein Master aus Teilframes.
 Standardparallelität 2; 1–16 explizit erlaubt. Optionale GL-Wahl angle-egl
 oder swangle (kein GPU-Nachweis). H.264/AAC inklusive Audiospur. Die CLI
-meldet Entwicklungsrender (is-production=false); Lizenz-/Produktionsfreigabe
-für einen finalen Master bleibt separat.
+meldet ausschließlich Entwicklungsrender (is-production=false), auch beim
+Profil master. Das Profil bezeichnet nur die technische Zielqualität eines
+**Master-Kandidaten**, nicht einen freigegebenen Produktionsmaster. Im Job
+stehen artifactRole, isProduction und publicationAuthorized=false; auch die
+CLI kennzeichnet den Master-Kandidaten. Eine Veröffentlichung oder ein
+lizenzpflichtiger Produktionsrender ist damit nicht autorisiert. Die
+Lizenzbedingungen gelten unverändert; eine separate ausdrückliche Freigabe
+und ggf. lizenzkonforme Produktionskonfiguration sind nötig. Kein automatischer
+Lizenzkey oder Produktionsmodus.
 
 Beispiele (nur kurze Ausschnitte; aus Repository-Wurzel):
 
@@ -54,6 +61,23 @@ ohne erneuten Render. Bei geänderten Eingaben neuen Pfad (z.B. review/r02/...)
 verwenden. Für EN/FR/ES jeweils passende render-props.<locale>.json und
 eigenen Zielnamen wählen. Option --srt DATEI bindet eine separate SRT in
 die Provenienz ein; sie wird nicht ins Video gemuxt.
+
+Master-Kandidaten für TimerIntro und die PWM-Kompositionen benötigen explizite
+30-fps-Props, Dauer, nichtleere Sprecherclips und Sections (Array); PWM
+zusätzlich die vollständige Kapitelreihenfolge und benötigte Zeitanker.
+Clip-, Part-, Section- und Cue-Frames werden auf Typ, Grenzen und Konsistenz
+geprüft. Historische Rundungsdifferenzen von einem Frame zwischen Clip-Ende
+und Part-Länge sowie überlappende Cue-Wortbereiche bleiben erlaubt. Tatsächlich
+verwendete Audioquellen werden für Master-Kandidaten mit ffprobe auf Audio
+und ausreichende Quelldauer inklusive Trim geprüft (ein Frame Rundung).
+Die vier derzeitigen Branded-PWM-Produktionen benötigen explizites Branding
+und eine Förder-Narration, die in den Abspann passt; stumme Abspann-Vorschauen
+bleiben zulässig. Keine allgemeine Pflicht für jedes künftige Branding.
+Stm32TimerGrundlagen bleibt die stumme Demo-Ausnahme. Nur PWM (gebrandet und
+ungebrandet) akzeptiert locale de/en/fr/es. Für ungebrandete PWM-Props aus
+vorhandenen Sprachfassungen die Branding-Felder entfernen, die Fach- und
+Audiozeitachse unverändert lassen. Fehlende Narration kann bei Vorschauen
+zulässig sein; AAC allein beweist weder Sprache noch korrekten Sprechertext.
 
 Pflichtargumente: --composition ID, --profile NAME, --props JSON, --out MP4.
 Vorschau erfordert --frames START-END; Master verbietet --frames. Optionale
@@ -77,7 +101,9 @@ Git-HEAD, SHA-256 aller erfassten Dateien (sortierte relative Pfade),
 effektiver Renderjob einschließlich Composition, Profil, Framebereich,
 Auflösung, 30 fps, GL, Parallelität und Codec; Node, Remotion/CLI/Renderer,
 Plattform/Architektur, Remotion-Standardbrowser-Version soweit abrufbar
-plus SHA-256 seiner Binärdatei, ffprobe und lokale FFmpeg-Version soweit
+plus SHA-256 seiner Binärdatei und repositoryrelativer Browserpfad, expliziter
+Chrome-Modus headless-shell; der geprüfte Browserpfad und derselbe Modus werden
+an die Render-CLI übergeben. ffprobe und lokale FFmpeg-Version soweit
 abrufbar; finale Ausgabe SHA-256. Das Paket-Lockfile bindet auch die
 Remotion-Compositor-Version, lokale FFmpeg-Version ist Diagnose und nicht
 die Behauptung, dass Remotion dieses Binary nutzt.
@@ -107,7 +133,13 @@ Bei vorhandener MP4 **oder** Sidecar wird nur eine reguläre, nichtleere
 Datei mit exakt passendem vollständigem Record und Ausgabehash akzeptiert.
 Neue Ausgaben entstehen in einem eigenen temporären Verzeichnis neben
 dem Ziel. Remotion-Erfolg und ffprobe (Codec, Auflösung, Framezahl,
-30 fps, AAC) sind erforderlich; Eingaben werden erneut gehasht. Hardlinks
+30 fps, AAC, Startzeiten, Stream-Dauern und konsistente PTS/Zeitbasen) sind
+erforderlich; Eingaben werden erneut gehasht. Erwartete Bilddauer ist
+Framezahl/30 mit 1 ms Toleranz, Bildstart nahe null (1 ms). Audio-Start,
+-Dauer und -Ende müssen innerhalb von höchstens zwei AAC-Blöcken (2048 Samples)
+plus 1 ms liegen, begrenzt auf die halbe Ausschnittsdauer. Fehlende Zeitfelder
+werden nicht akzeptiert. Diese technische Prüfung erkennt keinen semantischen
+Sprachversatz innerhalb der Spur und ersetzt keine Hörprüfung. Hardlinks
 publizieren MP4 und Sidecar einzeln atomar und exklusiv; **keine**
 gemeinsame Zwei-Dateien-Transaktion. Konkurrenz/Abbruch kann ein Orphan
 hinterlassen. Niemals automatisch löschen, reparieren oder überschreiben;
