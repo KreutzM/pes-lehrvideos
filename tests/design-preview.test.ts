@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {previewDurationInFrames,previewSceneFrames,previewScenes,previewState,speed,duty,pwm,tacho,sampleClock,demand} from '../src/episodes/design-preview/fixture.ts';
+import {previewDurationInFrames,previewSceneFrames,previewScenes,previewState,speed,duty,pwm,tacho,sampleClock,demand,clockWindows} from '../src/episodes/design-preview/fixture.ts';
 import {previewCopy} from '../src/episodes/design-preview/copy.ts';
 import {valueAtCursor,visibleSegments} from '../src/design/geometry.ts';
 
 test('preview scene and snapshot time are deterministic, with exact reset boundaries',()=>{
-  assert.equal(previewDurationInFrames,1080);
+  assert.equal(previewDurationInFrames,1260);
   for (let i=0;i<previewScenes.length;i++) {
     assert.equal(previewState(i*previewSceneFrames).scene,previewScenes[i]);
     assert.equal(previewState(i*previewSceneFrames).tick,0);
@@ -31,4 +31,14 @@ test('long text stress fixture expands every scene title by at least 30 percent'
   for (const scene of previewScenes) {
     assert.ok(previewCopy.longTitles[scene].length>=1.3*previewCopy.titles[scene].length,scene);
   }
+});
+
+test('three zoom windows use one elapsed instant in different units',()=>{
+  for(let tick=0;tick<=5;tick++){
+    const c=clockWindows(tick);
+    assert.equal(c.pwmUs,c.elapsedMs*1000);
+    assert.equal(c.tachoMs,c.sampleMs);
+  }
+  assert.equal(clockWindows(1).pwmUs,24);
+  assert.throws(()=>clockWindows(6));
 });

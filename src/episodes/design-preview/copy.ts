@@ -5,6 +5,7 @@ export const previewCopy = {
   longSource:'Design-Fixture #20 · frei gewählte numerische Beispieldaten · keine Aussage über reale Hardware.',
   titles:{
     comparison:'Gleiche Ausgangslage, zwei Systeme',
+    proportional:'P-Regler: Einfluss der Verstärkung',
     equation:'Fehler und Vorzeichen verstehen',
     feedback:'Information und Energie unterscheiden',
     clocks:'Drei getrennte Zeitfenster',
@@ -13,6 +14,7 @@ export const previewCopy = {
   },
   longTitles:{
     comparison:'Gleiche Ausgangslage bei zwei unterschiedlichen Systemen',
+    proportional:'Proportionaler Regler: Einfluss unterschiedlicher Verstärkungen',
     equation:'Regelabweichung und ihr Vorzeichen gemeinsam verstehen',
     feedback:'Informationsfluss und Energieversorgung klar unterscheiden',
     clocks:'Drei getrennte Zeitfenster mit verschiedenen Zeitmaßstäben',

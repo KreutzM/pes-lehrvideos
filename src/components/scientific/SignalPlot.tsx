@@ -19,6 +19,7 @@ export type SignalPlotProps = {
   events?: readonly PlotEvent[];
   band?: {low: number; high: number; label: string};
   signedIntervals?: readonly SignedInterval[];
+  difference?: {from: string; to: string; label: string};
   /** Display the exact supplied/held value, never an interpolated current value. */
   missingLabel: string;
 };
@@ -37,7 +38,7 @@ function Marker({x, y, role, size = 7}: {x: number; y: number; role: SignalRole;
 export const SignalPlot: React.FC<SignalPlotProps> = ({
   id, title, description, xLabel, yLabel, unit, xDomain, yDomain, cursor, series, locale,
   width = 1760, height = 300, xDivisions = 5, yDivisions = 2,
-  xDigits = 0, yDigits = 0, valueDigits = 0, events = [], band, signedIntervals = [], missingLabel,
+  xDigits = 0, yDigits = 0, valueDigits = 0, events = [], band, signedIntervals = [], difference, missingLabel,
 }) => {
   const left = 112, right = width - 465, top = 76, bottom = height - 60;
   if (!/^[a-zA-Z][\w-]*$/.test(id) || !Number.isFinite(cursor) || !Number.isFinite(width) ||
@@ -51,6 +52,10 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
   const inY = (v: number) => v >= yDomain[0] && v <= yDomain[1];
   const visibleEvents = events.filter(event => event.time <= cursor && inX(event.time));
   const rows = series.map(line => ({line, value: valueAtCursor(line, cursor), segments: visibleSegments(line, cursor)}));
+  const a = difference && rows.find(row=>row.line.id===difference.from)?.value;
+  const b = difference && rows.find(row=>row.line.id===difference.to)?.value;
+  const delta = typeof a==='number' && typeof b==='number' && inX(cursor) && inY(a) && inY(b) ? a-b : null;
+  const bracketX = Math.max(left+12,Math.min(right-12,x(Math.max(xDomain[0],Math.min(xDomain[1],cursor)))+16));
   const clip = id + '-clip', positive = id + '-positive', negative = id + '-negative';
   const zeroVisible = inY(0);
   const intervals = visibleIntervals(signedIntervals, xDomain, cursor);
@@ -99,6 +104,9 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
           <circle key={i} cx={x(segment[0][0])} cy={y(segment[0][1])} r="3" fill={signalStyles[line.role].color}/>)}
         {value !== null && inX(cursor) && inY(value) && <Marker x={x(cursor)} y={y(value)} role={line.role}/>}
       </g>)}
+      {delta !== null && typeof a==='number' && typeof b==='number' && <g stroke={c.text} strokeWidth="3" fill="none">
+        <path d={`M ${bracketX-8} ${y(a)} H ${bracketX+8} M ${bracketX} ${y(a)} V ${y(b)} M ${bracketX-8} ${y(b)} H ${bracketX+8}`}/>
+      </g>}
       {inX(cursor) && <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={bottom} stroke={c.text} strokeWidth="2" strokeDasharray="3 7"/>}
     </g>
     <line x1={left} x2={right} y1={bottom} y2={bottom} stroke={c.muted} strokeWidth="2"/>
@@ -118,6 +126,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
         </text>
       </g>;
     })}
+    {difference && delta !== null && <text x={right+32} y={height-47} fill={c.text} fontSize={s.font.label}>{difference.label} = {formatValue(delta,locale,valueDigits)} {unit}</text>}
     {band && <text x={right+32} y={height-47} fill={c.muted} fontSize={s.font.label}>{band.label}</text>}
     {visibleEvents.length > 0 && <text x={right+32} y={height-15} fill={c.muted} fontSize={s.font.label}>
       {visibleEvents.map(event => event.label + ' @ ' + formatValue(event.time, locale, xDigits)).join(' · ')}

@@ -4,7 +4,7 @@ import {scientific as s} from '../../design/tokens';
 import {formatValue, valueAtCursor} from '../../design/geometry';
 import {ScientificCanvas, ScientificTitle, SourceNote, ModelStatus, ModelViewport, SplitView, EquationBlock,
   Fraction, KnowledgeCheck, BlockDiagram, SignalPlot, StepResponseChart} from '../../components/scientific';
-import {speed,duty,error,errorAreas,demand,pwm,tacho,sampleClock,previewState} from './fixture';
+import {speed,duty,gains,error,errorAreas,demand,pwm,tacho,sampleClock,previewState,clockWindows} from './fixture';
 import {previewCopy as copy} from './copy';
 
 export {previewDurationInFrames, previewFps} from './fixture';
@@ -31,6 +31,8 @@ export type DesignPreviewProps = {longText?: boolean};
 export const DesignPreview: React.FC<DesignPreviewProps> = ({longText=false}) => {
   const frame=useCurrentFrame(), {width,height}=useVideoConfig();
   const {scene,seconds,tick}=previewState(frame);
+  const clocks=clockWindows(tick);
+  const comparisonSeries=longText?speed.map((line,i)=>({...line,label:['r · Sollwert','n · offene Steuerung','n · geschlossener Kreis'][i]})):speed;
   const title=(longText?copy.longTitles:copy.titles)[scene];
   const status=<ModelStatus label={copy.status} detail={copy.detail}/>;
   const source=<SourceNote>{longText?copy.longSource:copy.source}</SourceNote>;
@@ -46,9 +48,17 @@ export const DesignPreview: React.FC<DesignPreviewProps> = ({longText=false}) =>
           <FanSymbol label="geregelt" color={c.accent} square {...snapshot(1)}/>
         </ModelViewport>}/>
       <StepResponseChart {...axis} id="comparison-n" title="Drehzahl" description="Gemeinsame Skala, synthetische Soll- und Istwerte"
-        yLabel="n [rpm]" unit="rpm" yDomain={[0,1500]} cursor={tick} series={speed} height={300}
+        yLabel="n [rpm]" unit="rpm" yDomain={[0,1500]} cursor={tick} series={comparisonSeries} height={300} difference={{from:'r',to:'closed',label:'e = r − y'}}
         events={[{time:1,label:'d · Störung'}]}/>
       <div style={{fontSize:s.font.label,color:c.muted}}>Modellfenster t = {fmt(tick)} s · schematische Ansicht · gemeinsame Beispielzeit</div>
+    </>}
+    {scene==='proportional' && <>
+      <StepResponseChart {...axis} id="p-gains" title="P-Verstärkung · drei Varianten" description="Synthetische Vergleichskurven, gleicher Maßstab und getrennte Linienstile"
+        yLabel="n [rpm]" unit="rpm" yDomain={[0,1500]} cursor={tick} series={gains} height={360}
+        events={[{time:1,label:'d · Störung'}]} band={{low:950,high:1050,label:'Beispiel-Zielband'}}/>
+      <EquationBlock label="Proportionalanteil mit Arbeitspunkt" spoken="v gleich u null plus K P mal e" time={seconds}
+        terms={[{id:'v',content:<>v = u<sub>0</sub></>},{id:'plus',content:'+'},{id:'p',content:<>K<sub>p</sub> · e</>,emphasis:true,revealAt:1}]}
+        note="Kp in Duty/rpm, e in rpm; v ist die unbegrenzte Forderung. Keine Parameterempfehlung."/>
     </>}
     {scene==='equation' && <>
       <EquationBlock label="Regelabweichung" spoken="e gleich r minus y" time={seconds}
@@ -83,16 +93,16 @@ export const DesignPreview: React.FC<DesignPreviewProps> = ({longText=false}) =>
       <div style={{fontSize:s.font.body,color:c.muted}}>Die Rückführung erscheint erst am vorgesehenen Reveal-Zeitpunkt.</div>
     </>}
     {scene==='clocks' && <>
-      <div style={{fontSize:s.font.label,color:c.muted}}>Drei lokale Ausschnitte · gemeinsamer Beginn bei 0 · kein gleicher x-Maßstab</div>
+      
       <SignalPlot {...axis} id="pwm-zoom" title="PWM · 40 µs Periode" description="Illustrativer logischer Pegel, 24 Mikrosekunden high"
         xLabel="Δt [µs]" xDomain={[0,80]} xDivisions={4} yLabel="Pegel" yDomain={[0,1]} yDivisions={1}
-        unit="" cursor={Math.min(80,16*tick)} series={[pwm]} height={190}/>
+        unit="" cursor={clocks.pwmUs} series={[pwm]} height={190}/>
       <SignalPlot {...axis} id="tacho-zoom" title="Tacho · 25 ms Flankenabstand" description="Illustratives logisches Signal"
         xLabel="Δt [ms]" xDomain={[0,50]} xDivisions={4} xDigits={1} yLabel="Pegel" yDomain={[0,1]} yDivisions={1}
-        unit="" cursor={10*tick} series={[tacho]} height={190}/>
+        unit="" cursor={clocks.tachoMs} series={[tacho]} height={190}/>
       <SignalPlot {...axis} id="sample-zoom" title="Regler · 50 ms Raster" description="Schematische Tickmarker, Pulsbreite ohne physikalische Aussage"
         xLabel="Δt [ms]" xDomain={[0,100]} xDivisions={4} yLabel="Tick" yDomain={[0,1]} yDivisions={1}
-        unit="" cursor={20*tick} series={[sampleClock]} height={190}/>
+        unit="" cursor={clocks.sampleMs} series={[sampleClock]} height={190}/>
     </>}
     {scene==='limits' && <>
       <SignalPlot {...axis} id="limit-plot" title="Stellgröße [%]" description="Forderung oberhalb der Grenze; begrenzte Stellgröße"
@@ -110,6 +120,6 @@ export const DesignPreview: React.FC<DesignPreviewProps> = ({longText=false}) =>
         time={seconds} terms={[{id:'n',content:'n ='},{id:'frac',content:<Fraction numerator="60" denominator={<>2 · Δt</>}/>,emphasis:true}]}
         note="Δt in Sekunden · n in rpm · Annahme: 2 Impulse/Umdrehung."/>}
     </>}
-    <div style={{marginTop:'auto'}}>{source}</div>
+    <div style={{marginTop:'auto'}}>{scene==='clocks'?<SourceNote>Gemeinsame Beispielzeit: {formatValue(clocks.elapsedMs,'de',3)} ms · Cursor außerhalb eines Zoomfensters: {copy.missing} · verschiedene Maßstäbe</SourceNote>:source}</div>
   </ScientificCanvas>;
 };
