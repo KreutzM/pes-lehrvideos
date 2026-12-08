@@ -89,7 +89,8 @@ test('R1: all four existing branded master props, audio sources and durations va
     assert.equal(job.frameCount, expected[locale]);
     assert.equal(job.audioRequirements.length, 7);
     assert.equal(job.fundingNarration?.path, 'public/' + props.narrationSrc);
-    const {narrationSrc: _narration, ...withoutNarration} = props;
+    const withoutNarration = {...props};
+    delete withoutNarration.narrationSrc;
     assert.throws(() => makeJob(options, withoutNarration));
     assert.throws(() => makeJob(options, {...props, narrationSrc: ''}));
     assert.throws(() => makeJob(options, {...props, clips: []}));
