@@ -1,0 +1,14 @@
+{
+  "cues": [
+    {"id": "intro", "passageId": "s04-a", "phrase": "Wir stellen zwei identische Modelllüfter nebeneinander."},
+    {"id": "question", "passageId": "s04-a", "phrase": "Was ändert sich, wenn beide dieselbe zusätzliche Last erfahren?"},
+    {"id": "question-end", "passageId": "s04-a", "phrase": "Was ändert sich, wenn beide dieselbe zusätzliche Last erfahren?", "edge": "end"},
+    {"id": "disturbance", "passageId": "s04-b", "phrase": "Beide Rotoren werden zunächst langsamer."},
+    {"id": "feedback", "passageId": "s04-b", "phrase": "Rechts gelangt der Istwert zum Vergleich mit dem Sollwert zurück."},
+    {"id": "error", "passageId": "s04-b", "phrase": "Der Abstand zwischen den beiden Werten ist die Regelabweichung"},
+    {"id": "recovery", "passageId": "s04-b", "phrase": "Dadurch verändert sich die Bewegung"},
+    {"id": "end", "passageId": "s04-b", "phrase": "Der linke Lüfter bleibt bei ungefähr eintausendzweihundert Umdrehungen pro Minute."},
+    {"id": "law", "passageId": "s04-b", "phrase": "Nicht allein die Rückmeldung, sondern auch das gewählte Regelgesetz ist entscheidend."},
+    {"id": "next", "passageId": "s04-b", "phrase": "Wie ein solches Gesetz entsteht, sehen wir jetzt."}
+  ]
+}

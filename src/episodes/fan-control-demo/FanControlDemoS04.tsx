@@ -6,7 +6,9 @@ import {scientific as s} from '../../design/scientific-style';
 import {formatValue,linearScale,pathData,visibleSegments} from '../../design/geometry';
 import type {ModelState} from '../../models/fan-control/index';
 import {FanRigPair} from '../../components/three/fan-rig';
-import {demoSnapshot,rotorMode,responseSeries} from './adapter';
+import {snapshotAtCursor,rotorAtCursor,responseSeries} from './adapter';
+import {frameCursor} from './timeline';
+import type {DemoCursor} from './timeline';
 import {copy as c} from './strings';
 
 export type FanControlDemoProps={longText:boolean};
@@ -119,13 +121,22 @@ function OvershootDetail({lines,time}:{lines:readonly SignalSeries[];time:number
   </svg>;
 }
 export const FanControlDemoS04:React.FC<FanControlDemoProps>=({longText})=>{
-  const frame=useCurrentFrame(),{width,height}=useVideoConfig();
-  const snap=demoSnapshot(frame),{cursor,open,pi,disturbed}=snap;
+  const frame=useCurrentFrame();
+  const cursor=frameCursor(frame);
+  return <FanControlDemoView longText={longText} frame={frame} cursor={cursor}
+    before={frameCursor(Math.max(0,frame-1))} formula={cursor.beat==='feedback'} showNext/>;
+};
+
+export const FanControlDemoView:React.FC<FanControlDemoProps & {
+  frame:number; cursor:DemoCursor; before:DemoCursor; formula:boolean; showNext:boolean;
+}>=({longText,frame,cursor,before,formula,showNext})=>{
+  const {width,height}=useVideoConfig();
+  const {open,pi,disturbed}=snapshotAtCursor(cursor);
   const feedback=cursor.beat==='feedback',recovery=cursor.beat==='recovery',end=cursor.beat==='end';
   const predict=cursor.beat==='predict',intro=cursor.beat==='intro';
   const framing=fanFraming(frame);
   const diagram=smooth((frame-1020)/75);
-  const poseA=rotorMode(frame,open.state),poseB=rotorMode(frame,pi.state);
+  const poseA=rotorAtCursor(cursor,before,open.state),poseB=rotorAtCursor(cursor,before,pi.state);
   const plotTime=open.state.relativeSeconds;
   const lines:SignalSeries[]=[
     {...responseSeries(open.history.r,disturbed),id:'r',label:c.target,role:'target'},
@@ -175,8 +186,8 @@ export const FanControlDemoS04:React.FC<FanControlDemoProps>=({longText})=>{
         </div>:endSummary?<div style={{...panelStyle,height:305,display:'flex',flexDirection:'column',justifyContent:'center',gap:22}}>
           <div style={{fontSize:44,fontWeight:700}}>Rückmeldung allein genügt nicht.</div>
           <div style={{fontSize:36}}>Das Regelgesetz entscheidet. PI kompensiert hier die konstante Modellstörung annähernd.</div>
-          <div style={{fontSize:36,color:col.accent}}>{c.next}</div>
-        </div>        :feedback?<ErrorBoard state={pi.state}/>:<div style={{display:'flex',gap:16}}>
+          {showNext&&<div style={{fontSize:36,color:col.accent}}>{c.next}</div>}
+        </div>        :formula?<ErrorBoard state={pi.state}/>:<div style={{display:'flex',gap:16}}>
           <SignalPlot id="s04-response" width={detail?1100:1760} legendWidth={detail?400:660} height={305} title={c.plotTitle} description={c.plotDescription}
             xLabel={detail?'t [s]':c.x} yLabel={c.y} unit="rpm" xDomain={[0,10]} yDomain={[0,2400]} cursor={plotTime}
             locale="de" series={lines} missingLabel={c.missing} events={disturbed?[{time:0,label:detail?'Last d':c.disturbance}]:[]}/>

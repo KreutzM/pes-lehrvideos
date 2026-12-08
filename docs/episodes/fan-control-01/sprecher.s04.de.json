@@ -1,0 +1,32 @@
+{
+  "passages": [
+    {
+      "id": "s04-a",
+      "text": "Wir stellen zwei identische Modelllüfter nebeneinander. Beide starten bei eintausendachthundert Umdrehungen pro Minute und sechzig Prozent Tastgrad. Links bleibt der Ansteuerbefehl fest. Rechts verwenden wir die Drehzahl als Rückmeldung. In diesem Versuch nehmen wir eine idealisierte Istwertmessung an. Was ändert sich, wenn beide dieselbe zusätzliche Last erfahren?",
+      "pauseSeconds": 4,
+      "instructions": "Sprich den vollständigen Text wortgetreu auf Deutsch. Ruhig, souverän und wissenschaftlich präzise, mit natürlicher deutscher Aussprache, verständlicher Betonung technischer Begriffe und angemessenem Lehrtempo. Keine zusätzliche Einleitung, keine Dramatisierung, keine Musik und keine Soundeffekte.",
+      "voice": "Charon",
+      "model": "google/gemini-3.8-flash-tts"
+    },
+    {
+      "id": "s04-b",
+      "text": "Beide Rotoren werden zunächst langsamer. Links bleibt der Tastgrad gleich. Rechts gelangt der Istwert zum Vergleich mit dem Sollwert zurück. Der Abstand zwischen den beiden Werten ist die Regelabweichung: Soll minus Ist. Ist die Drehzahl zu klein, wird dieser Fehler positiv. Der Regler kann den Tastgrad erhöhen. Dadurch verändert sich die Bewegung, und die neue Drehzahl wirkt wiederum auf die nächste Berechnung. Der linke Lüfter bleibt bei ungefähr eintausendzweihundert Umdrehungen pro Minute. Der rechte erreicht nach einer kurzen Übergangsphase wieder ungefähr den Sollwert. Dafür benötigt unser Modell nun rund achtzig Prozent Tastgrad. Nicht allein die Rückmeldung, sondern auch das gewählte Regelgesetz ist entscheidend. Wie ein solches Gesetz entsteht, sehen wir jetzt.",
+      "pauseSeconds": 0,
+      "instructions": "Sprich den vollständigen Text wortgetreu auf Deutsch. Ruhig, souverän und wissenschaftlich präzise, mit natürlicher deutscher Aussprache, verständlicher Betonung technischer Begriffe und angemessenem Lehrtempo. Keine zusätzliche Einleitung, keine Dramatisierung, keine Musik und keine Soundeffekte.",
+      "voice": "Charon",
+      "model": "google/gemini-3.8-flash-tts"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s04-a",
+      "passageId": "s04-a",
+      "text": "Wir stellen zwei identische Modelllüfter nebeneinander. Beide starten bei eintausendachthundert Umdrehungen pro Minute und sechzig Prozent Tastgrad. Links bleibt der Ansteuerbefehl fest. Rechts verwenden wir die Drehzahl als Rückmeldung. In diesem Versuch nehmen wir eine idealisierte Istwertmessung an. Was ändert sich, wenn beide dieselbe zusätzliche Last erfahren?"
+    },
+    {
+      "id": "s04-b",
+      "passageId": "s04-b",
+      "text": "Beide Rotoren werden zunächst langsamer. Links bleibt der Tastgrad gleich. Rechts gelangt der Istwert zum Vergleich mit dem Sollwert zurück. Der Abstand zwischen den beiden Werten ist die Regelabweichung: Soll minus Ist. Ist die Drehzahl zu klein, wird dieser Fehler positiv. Der Regler kann den Tastgrad erhöhen. Dadurch verändert sich die Bewegung, und die neue Drehzahl wirkt wiederum auf die nächste Berechnung. Der linke Lüfter bleibt bei ungefähr eintausendzweihundert Umdrehungen pro Minute. Der rechte erreicht nach einer kurzen Übergangsphase wieder ungefähr den Sollwert. Dafür benötigt unser Modell nun rund achtzig Prozent Tastgrad. Nicht allein die Rückmeldung, sondern auch das gewählte Regelgesetz ist entscheidend. Wie ein solches Gesetz entsteht, sehen wir jetzt."
+    }
+  ]
+}

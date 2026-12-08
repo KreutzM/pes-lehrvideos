@@ -21,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in FanControlDemoS04 DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       # Only the disposable GitHub runner; no production-host changes.
@@ -159,6 +159,21 @@ jobs:
           path: out/fan-demo-ci/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: S04 narrated diagnostic with synthetic audio and subtitles
+        run: |
+          set -euo pipefail
+          fixture=out/props/ci-s04-narrated
+          range=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --input-type=module -e '
+            import {writeNarrationFixture} from "./tests/fixtures/fan-narration.ts";
+            const {plan} = await writeNarrationFixture(process.cwd(), process.argv[1]);
+            console.log((plan.pause.endFrame - 15) + "-" + (plan.cues.disturbance.frame + 30));
+          ' "$fixture")
+          target=out/render-jobs/fan-reference-fhd/ci-s04-narrated.mp4
+          npm run render:episode -- --composition FanControlDemoS04Narrated --profile fan-reference-fhd --props "$fixture/props.json" --srt "$fixture/test.de.srt" --out "$target" --frames "$range" --gl swangle --concurrency 2
+          ffmpeg -v error -xerror -i "$target" -f null -
+          ffmpeg -hide_banner -i "$target" -map 0:a:0 -af volumedetect -f null - 2>&1 | tee "$fixture/audio.log"
+          grep -E 'max_volume: -[0-9]{1,2}\.[0-9] dB' "$fixture/audio.log"
 
       - name: R33-1 compare unchanged legacy clips against exact main base
         run: |

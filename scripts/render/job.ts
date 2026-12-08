@@ -1,4 +1,4 @@
-import {readFile} from 'node:fs/promises';
+import {readFile, stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {dirname, join} from 'node:path';
@@ -10,6 +10,9 @@ import {smokeFrames, benchmarkFrames} from '../../src/episodes/three-smoke/pose.
 import {previewDurationInFrames} from '../../src/episodes/design-preview/fixture.ts';
 
 import {demoFrames} from '../../src/episodes/fan-control-demo/timeline.ts';
+import {buildNarration, maxNarratedFrames, minNarratedFrames, narrationSources} from '../../src/episodes/fan-control-demo/narration.ts';
+import type {NarrationInput} from '../../src/episodes/fan-control-demo/narration.ts';
+import {inspectWav, MAX_AUDIO_BYTES} from '../../src/audio/wav.ts';
 
 // A diagnostic clip is at most four seconds, not the complete design preview.
 export const designMaxFrames = 120;
@@ -29,6 +32,7 @@ export const chromeMode = 'headless-shell' as const;
 // test this list when adding a composition; never silently guess its timebase.
 export const compositions = {
   FanControlDemoS04: demoFrames,
+  FanControlDemoS04Narrated: demoFrames,
   DesignPreview: previewDurationInFrames,
   PesThreeSmoke: smokeFrames,
   Stm32TimerGrundlagen: 300,
@@ -51,7 +55,18 @@ function diagnosticContract(options: Options) {
   const design = options.composition === 'DesignPreview';
   if (!design && options.profile === 'diagnostic-fhd') throw new Error('diagnostic-fhd nur für DesignPreview.');
   const fan = options.composition === 'FanControlDemoS04';
-  if (!fan && options.profile === 'fan-reference-fhd') throw new Error('fan-reference-fhd nur für FanControlDemoS04.');
+  const fanNarrated = options.composition === 'FanControlDemoS04Narrated';
+  if (!fan && !fanNarrated && options.profile === 'fan-reference-fhd') throw new Error('fan-reference-fhd nur für S04.');
+  if (fanNarrated) {
+    const range = options.frames;
+    if (options.profile !== 'fan-reference-fhd' || !options.srt || !options.gl || !range ||
+        !Number.isSafeInteger(range[0]) || !Number.isSafeInteger(range[1]) ||
+        range[0] < 0 || range[0] > range[1] || range[1] >= maxNarratedFrames) {
+      throw new Error('Vertontes S04 benötigt fan-reference-fhd, GL, separate SRT und explizite Frames.');
+    }
+    inputPath(options.srt, '.srt');
+    return;
+  }
   if (fan) {
     const range = options.frames;
     if (!['fan-reference-fhd','review','animatic'].includes(options.profile) || options.srt !== null || !options.gl ||
@@ -93,7 +108,7 @@ function member<T extends string>(value: string, allowed: readonly T[], label: s
 function inputPath(path: string, extension: string) {
   safeRelative(path);
   if (!path.endsWith(extension) ||
-    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/'].some(prefix => path.startsWith(prefix))) {
+    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/', 'out/s04-narrated/'].some(prefix => path.startsWith(prefix))) {
     throw new Error('Props/SRT müssen in einem dokumentierten Eingabeverzeichnis liegen.');
   }
   return path;
@@ -284,11 +299,14 @@ export function makeJob(options: Options, raw: unknown) {
   const design = options.composition === 'DesignPreview';
   const narratedMaster = options.profile === 'master' && !basic;
   const fan = options.composition === 'FanControlDemoS04';
-  const allowed = design || fan ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
+  const fanNarrated = options.composition === 'FanControlDemoS04Narrated';
+  const allowed = fanNarrated ? ['longText', 'narration'] : design || fan ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
   if (Object.keys(props).some(key => !allowed.includes(key))) throw new Error('Nicht registrierte Props/Abhängigkeiten');
-  if ((design || fan) && typeof props.longText !== 'boolean') throw new Error('Diagnostische Design-/Fan-Szene benötigt explizit boolean longText.');
+  if ((design || fan || fanNarrated) && typeof props.longText !== 'boolean') throw new Error('Diagnostische Design-/Fan-Szene benötigt explizit boolean longText.');
   if (props.fps !== undefined && props.fps !== 30) throw new Error('Framebasierte Legacy-Props benötigen 30 fps.');
-  const contentFrames = frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
+  const narrationPlan = fanNarrated ? buildNarration(object(props.narration) as NarrationInput) : null;
+  const contentFrames = narrationPlan?.durationInFrames ?? frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
+  if (fanNarrated && contentFrames < minNarratedFrames) throw new Error('Vertontes S04 ist zu kurz.');
   const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
   const intro = props.introSeconds === undefined ? 5 : props.introSeconds;
   const outro = props.outroSeconds === undefined ? 38 : props.outroSeconds;
@@ -298,7 +316,8 @@ export function makeJob(options: Options, raw: unknown) {
   const frameStart = options.frames?.[0] ?? 0;
   const frameEnd = options.frames?.[1] ?? duration - 1;
   if (frameEnd >= duration || frameStart > frameEnd) throw new Error('Framebereich außerhalb der Composition');
-  const audio = validateTimeline(props, contentFrames, narratedMaster, pwm);
+  const audio = narrationPlan ? new Map(narrationPlan.clips.map(clip => ['public/' + clip.src, clip.endFrame - clip.startFrame])) :
+    validateTimeline(props, contentFrames, narratedMaster, pwm);
   const requiredAssets = [...audio.keys()];
   const narration = props.narrationSrc === undefined ? null : asset(props.narrationSrc);
   if (branded) {
@@ -315,8 +334,15 @@ export function makeJob(options: Options, raw: unknown) {
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
     gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
-    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design || fan ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
+    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design || fan || fanNarrated ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
+    ...(narrationPlan ? {
+      s04Narration: {
+        audio: narrationPlan.clips.map(clip => ({path: 'public/' + clip.src, sha256: clip.audioHash, duration: clip.duration})),
+        srtSha256: createHash('sha256').update(narrationPlan.srt).digest('hex'),
+        pause: narrationPlan.pause,
+      },
+    } : {}),
     fundingNarration: narration && timing ? {path: narration, maxFrames: timing.outroFrames} : null,
     requiredAssets: [...new Set(requiredAssets)].sort(),
   };
@@ -331,7 +357,21 @@ export async function collectInputs(root: string, options: Options) {
   // a new reviewed dependency contract. SRT is optional and not muxed.
   const files = await fingerprintFiles(root, ['src', 'public', 'scripts/render'],
     ['package.json', 'package-lock.json', 'remotion.config.ts', 'tsconfig.json', options.props,
-      ...job.requiredAssets, ...(options.srt ? [options.srt] : [])]);
+      ...job.requiredAssets, ...(options.srt ? [options.srt] : []), ...(job.s04Narration ? narrationSources : [])]);
+  if (job.s04Narration) {
+    const srt = files.find(file => file.path === options.srt);
+    if (srt?.sha256 !== job.s04Narration.srtSha256) throw new Error('S04-SRT stimmt nicht mit Wortzeiten, Sprechertext und Audio-Offsets überein.');
+    for (const requirement of job.s04Narration.audio) {
+      const file = await checkedPath(root, requirement.path, 'file');
+      if ((await stat(file)).size > MAX_AUDIO_BYTES) throw new Error('S04-Audioquelle zu groß.');
+      const bytes = await readFile(file);
+      if (files.find(source => source.path === requirement.path)?.sha256 !== requirement.sha256 ||
+          createHash('sha256').update(bytes).digest('hex') !== requirement.sha256 ||
+          Math.abs(inspectWav(bytes).duration - requirement.duration) > 0.000001) {
+        throw new Error('S04-Audiohash oder Sampledauer stimmt nicht: ' + requirement.path);
+      }
+    }
+  }
   if (job.profile === 'master') {
     // Probe only explicitly used master audio, not arbitrary assets or complete renders.
     const durations = new Map<string, number>();
@@ -368,7 +408,7 @@ export function renderArgs(job: RenderJob, output: string, browserPath: string) 
     '--env-file=' + join(dirname(output), 'environment.txt'),
     ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
     ...(job.gl ? ['--gl=' + job.gl] : []),
-    ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04') ? ['--log=verbose'] : []),
+    ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04' || job.composition === 'FanControlDemoS04Narrated') ? ['--log=verbose'] : []),
   ];
 }
 

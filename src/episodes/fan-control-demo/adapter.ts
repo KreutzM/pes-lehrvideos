@@ -2,6 +2,7 @@ import {fanModel, roundoffEqual} from '../../models/fan-control/index.ts';
 import type {ModelState, ScenarioId, Side} from '../../models/fan-control/index.ts';
 import type {PlotSeries, Sample} from '../../design/geometry.ts';
 import {frameCursor} from './timeline.ts';
+import type {DemoCursor} from './timeline.ts';
 
 type Quantity = 'n'|'theta'|'r'|'d'|'u'|'idealY'|'heldY'|'e'|'tachoY'|'P'|'I'|'v';
 const quantities:readonly Quantity[] = ['n','theta','r','d','u','idealY','heldY','e','tachoY','P','I','v'];
@@ -64,7 +65,10 @@ export function cursorSignals(id:ScenarioId,cursor:SceneTime,start:number) {
 }
 
 export function demoSnapshot(frame:number) {
-  const cursor=frameCursor(frame);
+  return snapshotAtCursor(frameCursor(frame));
+}
+
+export function snapshotAtCursor(cursor:DemoCursor) {
   const open=scenarioSnapshot('M2-open',cursor);
   const pi=scenarioSnapshot('M2-PI',cursor);
   return {cursor,open,pi,disturbed:cursor.T>1||(cursor.T===1&&cursor.side==='right')};
@@ -77,6 +81,10 @@ export function demoSnapshot(frame:number) {
 export function rotorMode(frame:number,state:ModelState) {
   const cursor=frameCursor(frame);
   const before=frameCursor(Math.max(0,frame-1));
+  return rotorAtCursor(cursor,before,state);
+}
+
+export function rotorAtCursor(cursor:DemoCursor,before:DemoCursor,state:ModelState) {
   return {theta:state.theta,resolved:cursor.frozen&&before.T===cursor.T&&before.side===cursor.side};
 }
 
