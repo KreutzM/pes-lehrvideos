@@ -78,8 +78,8 @@ test('seek, frozen model state and left/right held ownership',()=>{
   const left=scenarioSnapshot('M2-PI',{T:2,side:'left'}),right=scenarioSnapshot('M2-PI',{T:2,side:'right'});
   assert.equal(left.state.theta,right.state.theta);
   assert.equal(left.state.n,right.state.n);
-  assert.equal(left.history.u.samples.at(-1)?.value,leftLimit('M2-PI',2).u);
-  assert.equal(right.history.u.samples.at(-1)?.value,modelState('M2-PI',2).u);
+  assert.equal(left.history.u.samples[left.history.u.samples.length-1]?.value,leftLimit('M2-PI',2).u);
+  assert.equal(right.history.u.samples[right.history.u.samples.length-1]?.value,modelState('M2-PI',2).u);
   assert.notEqual(left.state.u,right.state.u);
 });
 
@@ -87,7 +87,7 @@ test('M6: asynchronous tacho observations, nulls, held samples and event sides',
   for(const [T,side,y] of [[.025,'right',null],[.05,'left',null],[.05,'right',1200],[.075,'right',1200]] as const){
     const {state,history}=scenarioSnapshot('M6',{T,side});
     assert.equal(state.currentMeasurement.y,y);
-    assert.equal(history.tachoY.samples.at(-1)?.value,y);
+    assert.equal(history.tachoY.samples[history.tachoY.samples.length-1]?.value,y);
     assert.ok(history.idealY.samples.every(s=>s.value===null));
     for(const series of Object.values(history)) validateSeries(series);
   }
