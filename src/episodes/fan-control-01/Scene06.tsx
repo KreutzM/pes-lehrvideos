@@ -21,7 +21,7 @@ export function Scene06(props:SceneProps){
         {c.beat==='integral'?<>I = Ki · ∫ e(t) dt</>:<>vₖ = u₀ + Pₖ + Iₖ</>}
       </Formula>
     </>:c.beat==='m4-predict'?<>
-      <Cards items={gains.map(g=>({label:g,value:'1800 rpm',note:'Gemeinsamer Start'}))}/>
+      <Cards items={ss.map((item,i)=>({label:gains[i],value:fmt(item.state.n)+' rpm',note:'Gemeinsamer Start'}))}/>
       <Question detail="Kp, Last und Startzustand bleiben gleich.">Welche Kurve reagiert schnell, welche überschwingt?</Question>
     </>:<>
       <Plot id={zoom?'s06-zoom':'s06-m4'} title={zoom?'M4 · gemeinsamer Detailmaßstab':'M4 · drei Integralkonstanten'} unit="rpm" xDomain={[0,zoom?3:20]} yDomain={[1500,1900]} cursor={t}

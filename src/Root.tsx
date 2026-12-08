@@ -15,7 +15,10 @@ import {FanControlDemoS04Narrated} from './episodes/fan-control-demo/FanControlD
 import {buildNarration} from './episodes/fan-control-demo/narration';
 import type {NarratedProps} from './episodes/fan-control-demo/narration';
 import {demoFrames,demoFps} from './episodes/fan-control-demo/timeline';
+import {FanControlEpisode01Animatic} from './episodes/fan-control-01/FanControlEpisode01Animatic';
+import {episodeFrames,episodeFps} from './episodes/fan-control-01/timeline';
 export const RemotionRoot: React.FC = () => <>
+  <Composition id="FanControlEpisode01Animatic" component={FanControlEpisode01Animatic} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false}}/>
   <Composition id="FanControlDemoS04" component={FanControlDemoS04} width={1920} height={1080} fps={demoFps} durationInFrames={demoFrames} defaultProps={{longText:false}}/>
   <Composition id="FanControlDemoS04Narrated" component={FanControlDemoS04Narrated} width={1920} height={1080} fps={demoFps}
     durationInFrames={demoFrames} defaultProps={{longText:false,narration:null} as NarratedProps}
