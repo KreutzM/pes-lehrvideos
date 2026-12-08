@@ -1,8 +1,8 @@
-import React from 'react';
+import React, {useLayoutEffect, useRef} from 'react';
 import {scientific as s, signalStyles} from '../../design/scientific-style';
 import type {ScientificLocale, SignalRole} from '../../design/scientific-style';
-import {formatValue, linearScale, pathData, plotLegendLayout, ticks, valueAtCursor, visibleIntervals, visibleSegments} from '../../design/geometry';
-import type {Domain, PlotSeries, SignedInterval} from '../../design/geometry';
+import {formatValue, linearScale, pathData, plotLegendGeometry, plotLegendLayout, legendValueLines, wrapLegendText, ticks, valueAtCursor, visibleIntervals, visibleSegments} from '../../design/geometry';
+import type {Domain, PlotSeries, SignedInterval, LegendSlot} from '../../design/geometry';
 
 export type SignalSeries = PlotSeries & {label: string; role: SignalRole};
 export type PlotEvent = {time: number; label: string};
@@ -14,7 +14,7 @@ export type SignalPlotProps = {
   xDomain: Domain; yDomain: Domain; cursor: number;
   series: readonly SignalSeries[];
   locale: ScientificLocale;
-  width?: number; height?: number; xDivisions?: number; yDivisions?: number;
+  width?: number; height?: number; legendWidth?: number; xDivisions?: number; yDivisions?: number;
   xDigits?: number; yDigits?: number; valueDigits?: number;
   events?: readonly PlotEvent[];
   band?: {low: number; high: number; label: string};
@@ -25,6 +25,31 @@ export type SignalPlotProps = {
 };
 
 const c = s.color;
+
+// Measure in the same local font stack, size and weight as the SVG. A small
+// ink margin plus the real SVG bounding-box check below protect against font
+// fallback/metric differences. No network font or frame-dependent state.
+function legendMeasure(weight: 400 | 600) {
+  const context = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (context) context.font = weight + ' ' + s.font.label + 'px ' + s.font.family;
+  return (text: string) => {
+    if (!context) return Array.from(text).length * s.font.label;
+    const metric = context.measureText(text);
+    return Math.max(metric.width, metric.actualBoundingBoxLeft + metric.actualBoundingBoxRight) +
+      (text.match(/\d/g)?.length ?? 0) * 2; // reserve tabular-digit variation
+  };
+}
+
+function LegendText({lines, slot, x, fill, bold = false}: {
+  lines: readonly string[]; slot: LegendSlot; x: number; fill: string; bold?: boolean;
+}) {
+  if (lines.length > slot.baselines.length) throw new RangeError('Legend text exceeds reserved rows');
+  return <text x={x} y={slot.baseline} fill={fill} fontSize={s.font.label} fontWeight={bold ? 600 : 400}
+    data-legend-top={slot.top} data-legend-bottom={slot.bottom}>
+    {lines.map((line, i) => <tspan key={i} x={x} y={slot.baselines[i]}>{line}</tspan>)}
+  </text>;
+}
+
 function Marker({x, y, role, size = 7}: {x: number; y: number; role: SignalRole; size?: number}) {
   const {color, marker} = signalStyles[role];
   const common = {fill: color, stroke: c.panel, strokeWidth: 2};
@@ -37,10 +62,27 @@ function Marker({x, y, role, size = 7}: {x: number; y: number; role: SignalRole;
 
 export const SignalPlot: React.FC<SignalPlotProps> = ({
   id, title, description, xLabel, yLabel, unit, xDomain, yDomain, cursor, series, locale,
-  width = 1760, height = 300, xDivisions = 5, yDivisions = 2,
+  width = 1760, height = 300, legendWidth = 660, xDivisions = 5, yDivisions = 2,
   xDigits = 0, yDigits = 0, valueDigits = 0, events = [], band, signedIntervals = [], difference, missingLabel,
 }) => {
-  const left = 112, right = width - 465, top = 76, bottom = height - 60;
+  const bounds = plotLegendGeometry(width, legendWidth);
+  const {left, right, labelX, annotationX} = bounds;
+  const top = 76, bottom = height - 60;
+  const legendRef = useRef<SVGGElement>(null);
+  // Actual SVG ink boxes, not only character counts or a successful encode.
+  // Fail closed on overflowing text rather than silently clipping it.
+  useLayoutEffect(() => {
+    for (const text of Array.from(legendRef.current?.querySelectorAll('text') ?? [])) {
+      const box = text.getBBox();
+      const rowTop = Number(text.getAttribute('data-legend-top'));
+      const rowBottom = Number(text.getAttribute('data-legend-bottom'));
+      if (box.x < bounds.clipLeft || box.x + box.width > bounds.clipRight ||
+          box.y < rowTop - 1 || box.y + box.height > rowBottom + 1 ||
+          box.y < 8 || box.y + box.height > height - 8) {
+        throw new RangeError('Legend text exceeds SVG bounds: ' + id + ' / ' + text.textContent);
+      }
+    }
+  });
   if (!/^[a-zA-Z][\w-]*$/.test(id) || !Number.isFinite(cursor) || !Number.isFinite(width) ||
       !Number.isFinite(height) || right <= left || bottom <= top ||
       new Set(series.map(line => line.id)).size !== series.length) throw new RangeError('Invalid plot layout');
@@ -49,8 +91,39 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
   const x = linearScale(xDomain, [left, right]), y = linearScale(yDomain, [bottom, top]);
   const inX = (v: number) => v >= xDomain[0] && v <= xDomain[1];
   const inY = (v: number) => v >= yDomain[0] && v <= yDomain[1];
-  // Reserve every configured row before filtering by time: reveals never move other labels.
-  const legend = plotLegendLayout(height, series.length, {difference: !!difference, band: !!band, eventCount: events.length});
+  // Use the full configured text and candidate values, not just visible rows.
+  // This keeps geometry stable on seek, reveal and value changes.
+  const regular = legendMeasure(400), bold = legendMeasure(600);
+  const wrapLabel = (text: string) => wrapLegendText(text, bounds.labelWidth, bold);
+  const wrapValue = (text: string) => wrapLegendText(text, bounds.labelWidth, regular);
+  const wrapAnnotation = (text: string) => wrapLegendText(text, bounds.annotationWidth, regular);
+  const displayValue = (value: number | null) =>
+    value === null ? missingLabel : formatValue(value, locale, valueDigits) + (unit ? ' ' + unit : '');
+  const labels = series.map(line => wrapLabel(line.label));
+  const valueCounts = series.map(line => legendValueLines(
+    [missingLabel, ...line.samples.map(sample => displayValue(sample.value))], wrapValue));
+  const eventLabels = events.map(event => wrapAnnotation(event.label + ' @ ' + formatValue(event.time, locale, xDigits)));
+  const bandLabel = band ? wrapAnnotation(band.label) : [];
+  // Bound difference width without enumerating every cross-product of samples.
+  // Include sign, integer digits and the full configured fractional precision.
+  // Use the widest measured digit and reserve with the same unit/label.
+  let differenceLines = 1;
+  if (difference) {
+    const maxAbs = (id: string) => series.find(line => line.id === id)?.samples.reduce(
+      (max, sample) => Math.max(max, Math.abs(sample.value ?? 0)), 0) ?? 0;
+    const bound = maxAbs(difference.from) + maxAbs(difference.to);
+    if (!Number.isFinite(bound)) throw new RangeError('Invalid difference bound');
+    const digits = Array.from('0123456789').reduce((a, b) => regular(a) >= regular(b) ? a : b);
+    const integerDigits = formatValue(bound, locale, 0).length;
+    const separator = formatValue(1.5, locale, 1).replace(/\d/g, '');
+    const reserve = '-' + digits.repeat(integerDigits) + (valueDigits ? separator + digits.repeat(valueDigits) : '');
+    differenceLines = wrapAnnotation(difference.label + ' = ' + reserve + (unit ? ' ' + unit : '')).length;
+  }
+  const legend = plotLegendLayout(height, series.length, {
+    seriesLines: labels.map((lines, i) => ({label: lines.length, value: valueCounts[i]})),
+    difference: !!difference, differenceLines, band: !!band, bandLines: bandLabel.length || 1,
+    eventCount: events.length, eventLines: eventLabels.map(lines => lines.length),
+  });
   const visibleEvents = events.map((event, index) => ({...event, index})).filter(event => event.time <= cursor && inX(event.time));
   const rows = series.map(line => ({line, value: valueAtCursor(line, cursor), segments: visibleSegments(line, cursor)}));
   const a = difference && rows.find(row=>row.line.id===difference.from)?.value;
@@ -66,7 +139,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
     <title>{title}</title><desc>{description}</desc>
     <defs>
       <clipPath id={clip}><rect x={left} y={top} width={right-left} height={bottom-top}/></clipPath>
-      <clipPath id={legendClip}><rect x={right+24} y={8} width={width-right-40} height={height-16}/></clipPath>
+      <clipPath id={legendClip}><rect x={bounds.clipLeft} y={8} width={bounds.clipRight-bounds.clipLeft} height={height-16}/></clipPath>
       <pattern id={positive} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <path d="M 0 0 V 12" stroke={c.accent} strokeWidth="4"/>
       </pattern>
@@ -116,24 +189,22 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
     {visibleEvents.map(event => <g key={event.index}>
       <path d={`M ${x(event.time)-7} ${top} h 14 l -7 10 Z`} fill={c.muted}/>
     </g>)}
-    <g clipPath={`url(#${legendClip})`}>
+    <g ref={legendRef} clipPath={`url(#${legendClip})`}>
     {rows.map(({line, value}, i) => {
       const rowY = legend.series[i].label.baseline, style = signalStyles[line.role];
       return <g key={line.id} fontSize={s.font.label}>
         <line x1={right+32} x2={right+82} y1={rowY-10} y2={rowY-10} stroke={style.color}
           strokeDasharray={style.dash} strokeWidth={s.stroke.data}/>
         <Marker x={right+57} y={rowY-10} role={line.role}/>
-        <text x={right+96} y={rowY} fill={style.color} fontWeight="600">{line.label}</text>
-        <text x={right+96} y={legend.series[i].value.baseline} fill={c.text}>
-          {value === null || !inX(cursor) ? missingLabel : formatValue(value, locale, valueDigits) + (unit ? ' ' + unit : '')}
-        </text>
+        <LegendText x={labelX} slot={legend.series[i].label} lines={labels[i]} fill={style.color} bold/>
+        <LegendText x={labelX} slot={legend.series[i].value} lines={wrapValue(displayValue(inX(cursor) ? value : null))} fill={c.text}/>
       </g>;
     })}
-    {difference && legend.difference && delta !== null && <text x={right+32} y={legend.difference.baseline} fill={c.text} fontSize={s.font.label}>{difference.label} = {formatValue(delta,locale,valueDigits)} {unit}</text>}
-    {band && legend.band && <text x={right+32} y={legend.band.baseline} fill={c.muted} fontSize={s.font.label}>{band.label}</text>}
-    {visibleEvents.map(event => <text key={event.index} x={right+32} y={legend.events[event.index].baseline} fill={c.muted} fontSize={s.font.label}>
-      {event.label + ' @ ' + formatValue(event.time, locale, xDigits)}
-    </text>)}
+    {difference && legend.difference && delta !== null && <LegendText x={annotationX} slot={legend.difference}
+      lines={wrapAnnotation(difference.label + ' = ' + displayValue(delta))} fill={c.text}/>}
+    {band && legend.band && <LegendText x={annotationX} slot={legend.band} lines={bandLabel} fill={c.muted}/>}
+    {visibleEvents.map(event => <LegendText key={event.index} x={annotationX} slot={legend.events[event.index]}
+      lines={eventLabels[event.index]} fill={c.muted}/>)}
     </g>
   </svg>;
 };

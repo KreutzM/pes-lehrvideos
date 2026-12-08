@@ -125,26 +125,97 @@ export function contrastRatio(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-/** Fixed single-line legend slots in design pixels, independent of cursor/visibility.
- * A series owns two lines, each configured annotation owns one. No font shrinking.
- * Width/long glyph strings are a separate visual-review concern.
+/** Design-pixel geometry shared by SVG clip, text wrapping and tests.
+ * Keep enough horizontal plot area for axes; allow explicit wider/narrower
+ * legends for future plots, without reducing the 30px label font.
  */
-export function plotLegendLayout(height: number, seriesCount: number,
-  options: {difference?: boolean; band?: boolean; eventCount?: number} = {}) {
-  const {difference = false, band = false, eventCount = 0} = options;
+export function plotLegendGeometry(width: number, legendWidth = 660) {
+  const left = 112, right = width - legendWidth;
+  const clipLeft = right + 24, clipRight = width - 16;
+  const labelX = right + 96, annotationX = right + 32;
+  // Additional ink/kerning margin inside the actual clipping boundary.
+  const textRight = clipRight - 8;
+  if (![width, legendWidth].every(Number.isFinite) || right - left < 360 ||
+      textRight - labelX < 120) throw new RangeError('Insufficient horizontal plot/legend space');
+  return {left, right, clipLeft, clipRight, labelX, annotationX, textRight,
+    labelWidth: textRight - labelX, annotationWidth: textRight - annotationX};
+}
+
+/** Wrap whole words first, then grapheme clusters for long unbroken words.
+ * The caller supplies the actual font measurement (pure injectable contract).
+ * Do not abbreviate, shrink or discard non-whitespace characters.
+ */
+export function wrapLegendText(text: string, width: number, measure: (text: string) => number): string[] {
+  if (!Number.isFinite(width) || width <= 0 || !text.trim()) throw new RangeError('Invalid legend text/width');
+  const fits = (value: string) => {
+    const measured = measure(value);
+    if (!Number.isFinite(measured) || measured < 0) throw new RangeError('Invalid legend text measurement');
+    return measured <= width;
+  };
+  const lines: string[] = [];
+  let line = '';
+  const flush = () => { if (line) lines.push(line); line = ''; };
+  for (const paragraph of text.split(/\r?\n/)) {
+    for (const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+      const joined = line ? line + ' ' + word : word;
+      if (fits(joined)) { line = joined; continue; }
+      flush();
+      if (fits(word)) { line = word; continue; }
+      // Intl.Segmenter is available in the pinned Node/Chromium toolchain.
+      for (const {segment} of new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(word)) {
+        if (!fits(segment)) throw new RangeError('Legend glyph exceeds available width');
+        if (line && !fits(line + segment)) flush();
+        line += segment;
+      }
+    }
+    flush();
+  }
+  return lines;
+}
+
+export type LegendSlot = {top: number; bottom: number; baseline: number; baselines: number[]};
+type LegendOptions = {
+  difference?: boolean; band?: boolean; eventCount?: number;
+  seriesLines?: readonly {label: number; value: number}[];
+  differenceLines?: number; bandLines?: number; eventLines?: readonly number[];
+};
+
+/** Reserve all configured rows, including wrapped labels and annotations,
+ * before filtering by cursor/visibility. Each line is 40 design pixels.
+ * Existing single-line callers retain their geometry and height contract.
+ */
+export function plotLegendLayout(height: number, seriesCount: number, options: LegendOptions = {}) {
+  const {difference = false, band = false, eventCount = 0, seriesLines, differenceLines = 1,
+    bandLines = 1, eventLines} = options;
   if (!Number.isFinite(height) || height <= 0 ||
       !Number.isSafeInteger(seriesCount) || seriesCount < 0 ||
-      !Number.isSafeInteger(eventCount) || eventCount < 0) throw new RangeError('Invalid plot legend layout');
+      !Number.isSafeInteger(eventCount) || eventCount < 0 ||
+      (seriesLines && seriesLines.length !== seriesCount) ||
+      (eventLines && eventLines.length !== eventCount)) throw new RangeError('Invalid plot legend layout');
+  const counts = Array.from({length: seriesCount}, (_, i) => seriesLines?.[i] ?? {label: 1, value: 1});
+  const eventCounts = Array.from({length: eventCount}, (_, i) => eventLines?.[i] ?? 1);
+  const allCounts = [...counts.flatMap(s => [s.label, s.value]), ...(difference ? [differenceLines] : []),
+    ...(band ? [bandLines] : []), ...eventCounts];
+  if (allCounts.some(n => !Number.isSafeInteger(n) || n < 1)) throw new RangeError('Invalid legend line count');
   const padding = 8, lineHeight = 40, baselineOffset = 30;
-  const lineCount = 2 * seriesCount + Number(difference) + Number(band) + eventCount;
+  const lineCount = allCounts.reduce((sum, n) => sum + n, 0);
   const minimumHeight = 2 * padding + lineCount * lineHeight;
   if (height < minimumHeight) throw new RangeError('Insufficient plot height for legend and annotations: minimum ' + minimumHeight);
   let index = 0;
-  const next = () => {
-    const top = padding + index++ * lineHeight;
-    return {top, bottom: top + lineHeight, baseline: top + baselineOffset};
+  const next = (count: number): LegendSlot => {
+    const top = padding + index * lineHeight;
+    index += count;
+    return {top, bottom: top + count * lineHeight, baseline: top + baselineOffset,
+      baselines: Array.from({length: count}, (_, i) => top + baselineOffset + i * lineHeight)};
   };
-  const series = Array.from({length: seriesCount}, () => ({label: next(), value: next()}));
-  return {minimumHeight, series, difference: difference ? next() : undefined,
-    band: band ? next() : undefined, events: Array.from({length: eventCount}, next)};
+  const series = counts.map(count => ({label: next(count.label), value: next(count.value)}));
+  return {minimumHeight, series, difference: difference ? next(differenceLines) : undefined,
+    band: band ? next(bandLines) : undefined, events: eventCounts.map(next)};
+}
+
+/** Reserve a stable value slot across all sample values (including missing).
+ * Only the number of lines is used, never a future value as displayed text.
+ */
+export function legendValueLines(texts: readonly string[], wrap: (text: string) => string[]) {
+  return texts.reduce((max, text) => Math.max(max, wrap(text).length), 1);
 }

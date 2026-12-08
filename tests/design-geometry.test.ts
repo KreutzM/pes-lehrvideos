@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {contrastRatio, formatValue, linearScale, pathData, plotLegendLayout, revealProgress, safeLayout, ticks,
+import {contrastRatio, formatValue, linearScale, pathData, plotLegendGeometry, plotLegendLayout, wrapLegendText, legendValueLines, revealProgress, safeLayout, ticks,
   valueAtCursor, visibleIntervals, visibleSegments} from '../src/design/geometry.ts';
 import type {PlotSeries} from '../src/design/geometry.ts';
 import {scientific, signalStyles} from '../src/design/scientific-style.ts';
@@ -110,4 +110,46 @@ test('all preview legend sizes fit; former overlap heights and extra events fail
   assert.throws(()=>plotLegendLayout(190,1,{eventCount:-1}));
   assert.throws(()=>plotLegendLayout(NaN,1));
   assert.throws(()=>plotLegendLayout(190,1.5));
+});
+
+test('H31-1: wide legend, word wrap and long compounds retain every glyph', () => {
+  const g = plotLegendGeometry(1760);
+  assert.equal(g.labelWidth, 540);
+  assert.ok(g.right - g.left >= 900);
+  assert.ok(g.labelX + g.labelWidth < g.clipRight);
+  // Conservative fake metric tests the pure wrapping, real font ink is
+  // checked in the rendering component and short CI render probes.
+  const measure = (str: string) => Array.from(str).length * 24;
+  const labels = ['n · geschlossener Kreis', 'n · closed-loop rotational speed',
+    'n · vitesse en boucle fermée', 'n · velocidad de giro en lazo cerrado',
+    'Drehzahlregelungsabweichungskennzeichnung', 'e\u0301'.repeat(30)];
+  for (const label of labels) {
+    const lines = wrapLegendText(label, g.labelWidth, measure);
+    assert.ok(lines.every(line => measure(line) <= g.labelWidth));
+    assert.equal(lines.join('').replace(/\s/g, ''), label.replace(/\s/g, ''));
+    assert.ok(lines.every(line => !/^\p{Mark}/u.test(line)));
+  }
+  assert.ok(wrapLegendText(labels[3], g.labelWidth, measure).length > 1);
+  assert.throws(() => wrapLegendText('W', 1, measure), /glyph/);
+  assert.throws(() => plotLegendGeometry(500));
+});
+
+test('H31-1: wrapped labels, changing values, difference, band and events reserve disjoint rows', () => {
+  const wrap = (text: string) => wrapLegendText(text, 120, str => str.length * 20);
+  assert.equal(legendValueLines(['–', '5 rpm', '123456789 rpm'], wrap), 3);
+  const options = {seriesLines: [{label:2,value:2},{label:3,value:1},{label:1,value:1}],
+    difference:true, differenceLines:2, band:true, bandLines:2, eventCount:2, eventLines:[1,3]};
+  // 10 series lines + 2 difference + 2 band + 4 event lines.
+  const layout = plotLegendLayout(736, 3, options);
+  assert.equal(layout.minimumHeight,736);
+  const slots = [...layout.series.flatMap(s => [s.label,s.value]),layout.difference!,layout.band!,...layout.events];
+  assert.equal(slots.flatMap(s => s.baselines).length,18);
+  slots.forEach((slot,i) => {
+    assert.equal(slot.bottom-slot.top,slot.baselines.length*40);
+    assert.ok(slot.top>=8 && slot.bottom<=728);
+    if (i) assert.equal(slots[i-1].bottom,slot.top);
+  });
+  assert.throws(()=>plotLegendLayout(735,3,options),/Insufficient plot height/);
+  assert.throws(()=>plotLegendLayout(736,3,{...options,eventLines:[1]}));
+  assert.throws(()=>plotLegendLayout(736,3,{...options,bandLines:0}));
 });

@@ -74,3 +74,28 @@ jobs:
           path: out/design-ci/
           if-no-files-found: warn
           retention-days: 7
+      - name: H31-1 all seven scenes in FHD and HD (long text)
+        run: |
+          set -o pipefail
+          mkdir -p out/design-h31
+          for profile in diagnostic-fhd review; do
+            for item in comparison:177-181 proportional:299-301 equation:509-511 feedback:599-601 clocks:779-781 limits:929-932 check:1168-1172; do
+              scene="${item%:*}"
+              range="${item#*:}"
+              target="out/render-jobs/$profile/h31-$scene.mp4"
+              dest="out/design-h31/$profile/$scene"
+              mkdir -p "$dest"
+              npm run render:episode -- --composition DesignPreview --profile "$profile" --props fixtures/design-preview-long.json --out "$target" --frames "$range" --concurrency 2 2>&1 | tee "$dest/render.log"
+              ffprobe -v error -show_streams -show_format -of json "$target" > "$dest/ffprobe.json"
+              ffmpeg -v error -xerror -i "$target" -f null -
+              ffmpeg -v error -i "$target" -map 0:v:0 -start_number "${range%-*}" "$dest/frame-%04d.png"
+              cp "$target" "$target.provenance.json" "$dest/"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-h31
+          path: out/design-h31/
+          if-no-files-found: warn
+          retention-days: 7
