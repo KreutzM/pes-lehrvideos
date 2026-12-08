@@ -1,4 +1,3 @@
-import React from 'react';
 import {episodeSnapshots} from './adapter';
 import {Shell,Panel,Formula,Cards,Plot,Line,Scope,fmt,percent,col} from './visuals';
 import type {SceneProps} from './visuals';
@@ -60,8 +59,8 @@ export function Scene07(props:SceneProps){
     </>:<>
       <Cards items={[{label:'r',value:fmt(s.r)+' rpm'},{label:'yₖ',value:fmt(s.y)+' rpm'},{label:'eₖ',value:fmt(s.e)+' rpm'},{label:'Pₖ',value:fmt(s.P,4)}]}/>
       <Formula note="Für den aktuellen Tastgrad gilt der alte Speicher Iₖ, nicht der neue Kandidat.">uₖ = clip(u₀ + Pₖ + Iₖ, 0, 1) = {percent(s.u)}</Formula>
-      <Cards items={[{label:'Alter I-Speicher',value:fmt(s.I,4)},{label:'Berechneter Zuwachs Ki·Tₐ·eₖ',value:fmt(next-s.I,4)},{label:'Kandidat Iₖ₊₁',value:fmt(next,4),note:'Erst am nächsten Tick wirksam'}]}/>
-      <Formula note="Rechteckregel. Zwischen den Ticks ist der ausgegebene Wert konstant.">Iₖ₊₁ = Iₖ + Ki·Tₐ·eₖ</Formula>
+      <Cards items={[{label:'Alter I-Speicher',value:fmt(s.I,4)},{label:'ΔI = Ki·Tₐ·eₖ',value:fmt(next-s.I,4)},{label:'Kandidat Iₖ₊₁',value:fmt(next,4),note:'Erst am nächsten Tick wirksam'}]}/>
+      <Formula>Iₖ₊₁ = Iₖ + Ki·Tₐ·eₖ</Formula>
     </>}
   </Shell>;
 }

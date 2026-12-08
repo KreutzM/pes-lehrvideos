@@ -54,7 +54,7 @@ export const beats:Readonly<Record<SegmentId,readonly Beat[]>>=Object.freeze({
     b('aw-rule',10,'formula',aw,7),b('limitations',8,'hold',aw,7)],
   S09:[b('tach-question',8,'question',[]),b('tach-answer',5,'formula',[]),
     b('aw-question',5,'question',[]),b('aw-answer',5,'hold',[]),
-    b('setpoint',14,'move',transfer,1,5),b('normalized',10,'hold',transfer,5),
+    b('setpoint-rise',6,'move',transfer,1,2),b('setpoint-one',4,'hold',transfer,2),b('setpoint-end',4,'move',transfer,2,5),b('normalized',10,'hold',transfer,5),
     b('nonlinear',5,'hold',['M5-noAW'],1),b('summary',13,'hold',transfer,5)],
   SOURCES:[b('sources',10,'hold')],
 });

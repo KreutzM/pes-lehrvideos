@@ -1,4 +1,3 @@
-import React from 'react';
 import {episodeSnapshots} from './adapter';
 import {highGain} from './metrics';
 import type {Snapshot} from './metrics';

@@ -1,4 +1,3 @@
-import React from 'react';
 import {episodeSnapshots} from './adapter';
 import {Shell,Rig,Cards,Plot,Question,Panel,fmt,percent,col} from './visuals';
 import type {SceneProps} from './visuals';

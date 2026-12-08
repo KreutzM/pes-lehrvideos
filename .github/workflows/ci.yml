@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       # Only the disposable GitHub runner; no production-host changes.
@@ -238,5 +238,33 @@ jobs:
         with:
           name: r33-legacy-comparison
           path: out/r33-ci/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Phase C diagnostic episode samples (no full episode)
+        run: |
+          set -euo pipefail
+          mkdir -p out/fan-animatic-ci
+          for item in title-s01:148-151 s01-s02:1648-1651 s02-s03:3598-3601 s03-s04:6298-6301 s04-s05:8548-8551 s05-s06:11398-11401 s06-s07:14698-14701 s07-s08:17398-17401 s08-s09:19798-19801 s09-sources:21748-21751 s01-load:598-602 s02-pwm:2010-2012 s02-tau:3060-3062 s03-edge:4648-4651 s03-rpm:4800-4802 s03-wrap:5340-5342 s03-timeout:5880-5882 s05-m3:9960-9962 s05-high:10740-10742 s05-clip:10978-10982 s06-band:13680-13682 s06-zoom:14040-14042 s07-clocks:14700-14702 s07-zoh:16020-16022 s07-mcu:16410-16412 s08-return:18388-18391 s08-undershoot:19020-19022 s09-normalized:20910-20912 s09-rig:21360-21362; do
+            name="${item%%:*}"; range="${item#*:}"
+            profile=fan-animatic-hd; variant=normal
+            case "$name" in s03-wrap|s05-high|s06-zoom|s07-mcu|s09-normalized) profile=fan-animatic-fhd; variant=long;; esac
+            dest="out/fan-animatic-ci/$name"
+            mkdir -p "$dest" "out/render-jobs/$profile"
+            target="out/render-jobs/$profile/$name.mp4"
+            npm run render:episode -- --composition FanControlEpisode01Animatic --profile "$profile" --props "fixtures/fan-episode-$variant.json" --out "$target" --frames "$range" --gl swangle --concurrency 2 2>&1 | tee "$dest/render.log"
+            ffprobe -v error -show_streams -show_format -of json "$target" > "$dest/ffprobe.json"
+            ffmpeg -v error -xerror -i "$target" -f null -
+            ffmpeg -v error -i "$target" -frames:v 1 "$dest/still.png"
+            ffmpeg -v error -i "$target" -vf hue=s=0 -frames:v 1 "$dest/still-gray.png"
+            test -s "$target.provenance.json"
+            cp "$target" "$target.provenance.json" "$dest/"
+          done
+      - name: Upload Phase C diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fan-episode-animatic-diagnostics
+          path: out/fan-animatic-ci/
           if-no-files-found: warn
           retention-days: 7

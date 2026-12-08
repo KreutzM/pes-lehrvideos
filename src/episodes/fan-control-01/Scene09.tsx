@@ -1,4 +1,3 @@
-import React from 'react';
 import {episodeSnapshots} from './adapter';
 import {normalizedResponse} from './metrics';
 import {Shell,Rig,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,col} from './visuals';
@@ -6,7 +5,7 @@ import type {SceneProps} from './visuals';
 const names=['r = 1900 rpm','r = 2000 rpm'];
 export function Scene09(props:SceneProps){
   const c=props.cursor,ss=episodeSnapshots(c),snap=ss[0];
-  const transfer=c.beat==='setpoint'||c.beat==='normalized';
+  const transfer=c.beat.startsWith('setpoint')||c.beat==='normalized';
   return <Shell {...props} title="Transfer: selbst vorhersagen und begründen" foot={transfer?'M4-R · gleicher PI, d = 0 · normierte Änderung nur im linearen ungesättigten Lehrmodell':'Lehrmodell · Kennlinie, Signale und Dynamik am realen Aufbau getrennt prüfen'}>
     {c.beat==='tach-question'?<Question detail="Zwei Perioden pro Umdrehung; nur gleiche Flanken zählen.">Zwischen zwei steigenden Flanken liegen 15 ms. Welche Drehzahl ergibt sich?</Question>:
       c.beat==='tach-answer'?<Formula note="15 ms = 0,015 s.">n = 60 / (2·0,015 s) = 2000 rpm</Formula>:
@@ -16,7 +15,7 @@ export function Scene09(props:SceneProps){
         <Plot id="s09-absolute" title="Zwei Sollwertsprünge · absolute Antwort" unit="rpm" xDomain={[0,4]} yDomain={[1800,2040]} xDivisions={4} yDivisions={4} cursor={snap.state.relativeSeconds} height={294}
           series={ss.map((x,i)=>Line(x.history.n,'n'+i,names[i],i===0?'open':'closed'))}/>
         {c.beat==='normalized'?<Plot id="s09-normalized" title="Normierung · Δn / Δr" unit="" yLabel="Δn / Δr" xDomain={[0,4]} yDomain={[0,1.2]} xDivisions={4} yDivisions={3} yDigits={1} valueDigits={3} cursor={snap.state.relativeSeconds} height={294}
-          series={ss.map((x,i)=>({...normalizedResponse(x),id:'dn'+i,label:names[i],role:i===0?'open':'closed'}))}/>:
+          series={ss.map((x,i)=>({...normalizedResponse(x),id:'dn'+i,label:names[i],role:i===0?'closed':'gainLow'}))}/>:
           <Cards items={ss.map((x,i)=>({label:names[i],value:fmt(x.state.n)+' rpm',note:'t = '+fmt(x.state.relativeSeconds,2)+' s'}))}/>}
       </>:c.beat==='nonlinear'?<>
         <Formula note="Gegenbeispiel M5: absichtlich unerreichbares Ziel im Lehrmodell; die lineare Skalierung gilt nicht bei Sättigung.">v = {fmt(snap.state.v,2)} → u = {fmt(snap.state.u,2)}</Formula>
