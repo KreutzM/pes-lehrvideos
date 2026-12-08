@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {contrastRatio, formatValue, linearScale, pathData, revealProgress, safeLayout, ticks,
+import {contrastRatio, formatValue, linearScale, pathData, plotLegendLayout, revealProgress, safeLayout, ticks,
   valueAtCursor, visibleIntervals, visibleSegments} from '../src/design/geometry.ts';
 import type {PlotSeries} from '../src/design/geometry.ts';
-import {scientific, signalStyles} from '../src/design/tokens.ts';
+import {scientific, signalStyles} from '../src/design/scientific-style.ts';
 import {thumbnailLayout, validateBranding} from '../src/design/branding.ts';
 
 const hold: PlotSeries = {id: 'u', interpolation: 'hold', validUntil: 5,
@@ -76,4 +76,38 @@ test('locales, neutral branding and thumbnail geometry', () => {
   assert.throws(() => validateBranding({mode: 'approved', series: 'PES', locale: 'de', approvalRef: '', assetIds: []}));
   const {width, height, ...slots} = thumbnailLayout;
   for (const box of Object.values(slots)) assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+});
+
+test('plot legend reserves disjoint series and annotation rows, even before reveal', () => {
+  const layout = plotLegendLayout(376, 3, {difference:true, band:true, eventCount:1});
+  assert.equal(layout.minimumHeight,376);
+  const rows = [...layout.series.flatMap(s=>[s.label,s.value]),layout.difference!,layout.band!,...layout.events];
+  assert.equal(rows.length,9);
+  rows.forEach((row,i)=>{
+    assert.ok(row.top>=8 && row.bottom<=376-8);
+    assert.ok(row.baseline-row.top>=scientific.font.label);
+    assert.ok(row.bottom-row.baseline>=10);
+    if(i) {
+      assert.ok(rows[i-1].bottom<=row.top);
+      assert.ok(row.baseline-rows[i-1].baseline>=40);
+    }
+  });
+  assert.throws(()=>plotLegendLayout(375,3,{difference:true,band:true,eventCount:1}),/Insufficient plot height/);
+});
+test('all preview legend sizes fit; former overlap heights and extra events fail explicitly',()=>{
+  assert.equal(plotLegendLayout(340,3,{difference:true,eventCount:1}).minimumHeight,336);
+  assert.equal(plotLegendLayout(360,3,{band:true,eventCount:1}).minimumHeight,336);
+  assert.equal(plotLegendLayout(190,1).minimumHeight,96);
+  assert.equal(plotLegendLayout(340,2,{band:true,eventCount:1}).minimumHeight,256);
+  assert.equal(plotLegendLayout(310,1).minimumHeight,96);
+  assert.throws(()=>plotLegendLayout(300,3,{difference:true,eventCount:1}));
+  assert.throws(()=>plotLegendLayout(300,3,{band:true,eventCount:1}));
+  assert.throws(()=>plotLegendLayout(340,3,{difference:true,eventCount:2}));
+  const multi=plotLegendLayout(416,3,{difference:true,band:true,eventCount:2});
+  assert.equal(multi.events.length,2);
+  assert.ok(multi.band!.bottom<=multi.events[0].top);
+  assert.ok(multi.events[0].bottom<=multi.events[1].top);
+  assert.throws(()=>plotLegendLayout(190,1,{eventCount:-1}));
+  assert.throws(()=>plotLegendLayout(NaN,1));
+  assert.throws(()=>plotLegendLayout(190,1.5));
 });

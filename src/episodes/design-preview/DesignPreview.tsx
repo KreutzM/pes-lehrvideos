@@ -1,6 +1,6 @@
 import React from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
-import {scientific as s} from '../../design/tokens';
+import {scientific as s} from '../../design/scientific-style';
 import {formatValue, valueAtCursor} from '../../design/geometry';
 import {ScientificCanvas, ScientificTitle, SourceNote, ModelStatus, ModelViewport, SplitView, EquationBlock,
   Fraction, KnowledgeCheck, BlockDiagram, SignalPlot, StepResponseChart} from '../../components/scientific';
@@ -40,7 +40,7 @@ export const DesignPreview: React.FC<DesignPreviewProps> = ({longText=false}) =>
   return <ScientificCanvas width={width} height={height}>
     <ScientificTitle eyebrow="PES / Scientific design · 20" title={title} aside={status}/>
     {scene==='comparison' && <>
-      <SplitView height={260}
+      <SplitView height={230}
         left={<ModelViewport title="Feste Steuerung" description="Schematische Modellansicht, links">
           <FanSymbol label="offen" color={c.amber} square={false} {...snapshot(0)}/>
         </ModelViewport>}
@@ -48,7 +48,7 @@ export const DesignPreview: React.FC<DesignPreviewProps> = ({longText=false}) =>
           <FanSymbol label="geregelt" color={c.accent} square {...snapshot(1)}/>
         </ModelViewport>}/>
       <StepResponseChart {...axis} id="comparison-n" title="Drehzahl" description="Gemeinsame Skala, synthetische Soll- und Istwerte"
-        yLabel="n [rpm]" unit="rpm" yDomain={[0,1500]} cursor={tick} series={comparisonSeries} height={300} difference={{from:'r',to:'closed',label:'e = r − y'}}
+        yLabel="n [rpm]" unit="rpm" yDomain={[0,1500]} cursor={tick} series={comparisonSeries} height={340} difference={{from:'r',to:'closed',label:'e = r − y'}}
         events={[{time:1,label:'d · Störung'}]}/>
       <div style={{fontSize:s.font.label,color:c.muted}}>Modellfenster t = {fmt(tick)} s · schematische Ansicht · gemeinsame Beispielzeit</div>
     </>}

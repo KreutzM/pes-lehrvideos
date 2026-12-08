@@ -1,4 +1,4 @@
-import type {ScientificLocale} from './tokens.ts';
+import type {ScientificLocale} from './scientific-style.ts';
 
 export type BrandingConfig =
   | {mode: 'neutral'; series: string; locale: ScientificLocale}

@@ -1,6 +1,6 @@
 import React from 'react';
 import type {ReactNode, CSSProperties} from 'react';
-import {scientific as s} from '../../design/tokens';
+import {scientific as s} from '../../design/scientific-style';
 import {revealProgress, safeLayout} from '../../design/geometry';
 
 const c = s.color;

@@ -1,5 +1,5 @@
-import type {ScientificLocale} from './tokens.ts';
-import {scientific} from './tokens.ts';
+import type {ScientificLocale} from './scientific-style.ts';
+import {scientific} from './scientific-style.ts';
 
 export type Domain = readonly [number, number];
 export type Sample = Readonly<{time: number; value: number | null}>;
@@ -123,4 +123,28 @@ export function contrastRatio(a: string, b: string) {
   };
   const x = luminance(a), y = luminance(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** Fixed single-line legend slots in design pixels, independent of cursor/visibility.
+ * A series owns two lines, each configured annotation owns one. No font shrinking.
+ * Width/long glyph strings are a separate visual-review concern.
+ */
+export function plotLegendLayout(height: number, seriesCount: number,
+  options: {difference?: boolean; band?: boolean; eventCount?: number} = {}) {
+  const {difference = false, band = false, eventCount = 0} = options;
+  if (!Number.isFinite(height) || height <= 0 ||
+      !Number.isSafeInteger(seriesCount) || seriesCount < 0 ||
+      !Number.isSafeInteger(eventCount) || eventCount < 0) throw new RangeError('Invalid plot legend layout');
+  const padding = 8, lineHeight = 40, baselineOffset = 30;
+  const lineCount = 2 * seriesCount + Number(difference) + Number(band) + eventCount;
+  const minimumHeight = 2 * padding + lineCount * lineHeight;
+  if (height < minimumHeight) throw new RangeError('Insufficient plot height for legend and annotations: minimum ' + minimumHeight);
+  let index = 0;
+  const next = () => {
+    const top = padding + index++ * lineHeight;
+    return {top, bottom: top + lineHeight, baseline: top + baselineOffset};
+  };
+  const series = Array.from({length: seriesCount}, () => ({label: next(), value: next()}));
+  return {minimumHeight, series, difference: difference ? next() : undefined,
+    band: band ? next() : undefined, events: Array.from({length: eventCount}, next)};
 }

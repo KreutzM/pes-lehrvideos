@@ -1,5 +1,5 @@
 import type {PlotSeries} from '../../design/geometry.ts';
-import type {SignalRole} from '../../design/tokens.ts';
+import type {SignalRole} from '../../design/scientific-style.ts';
 
 export const previewFps = 30;
 export const previewSceneFrames = 180;

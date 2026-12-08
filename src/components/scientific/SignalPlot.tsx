@@ -1,7 +1,7 @@
 import React from 'react';
-import {scientific as s, signalStyles} from '../../design/tokens';
-import type {ScientificLocale, SignalRole} from '../../design/tokens';
-import {formatValue, linearScale, pathData, ticks, valueAtCursor, visibleIntervals, visibleSegments} from '../../design/geometry';
+import {scientific as s, signalStyles} from '../../design/scientific-style';
+import type {ScientificLocale, SignalRole} from '../../design/scientific-style';
+import {formatValue, linearScale, pathData, plotLegendLayout, ticks, valueAtCursor, visibleIntervals, visibleSegments} from '../../design/geometry';
 import type {Domain, PlotSeries, SignedInterval} from '../../design/geometry';
 
 export type SignalSeries = PlotSeries & {label: string; role: SignalRole};
@@ -43,20 +43,21 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
   const left = 112, right = width - 465, top = 76, bottom = height - 60;
   if (!/^[a-zA-Z][\w-]*$/.test(id) || !Number.isFinite(cursor) || !Number.isFinite(width) ||
       !Number.isFinite(height) || right <= left || bottom <= top ||
-      new Set(series.map(line => line.id)).size !== series.length ||
-      series.length * 68 > height - 52) throw new RangeError('Invalid plot layout');
+      new Set(series.map(line => line.id)).size !== series.length) throw new RangeError('Invalid plot layout');
   if (band && (![band.low, band.high].every(Number.isFinite) || band.low >= band.high)) throw new RangeError('Invalid band');
   if (events.some(event => !Number.isFinite(event.time))) throw new RangeError('Invalid event');
   const x = linearScale(xDomain, [left, right]), y = linearScale(yDomain, [bottom, top]);
   const inX = (v: number) => v >= xDomain[0] && v <= xDomain[1];
   const inY = (v: number) => v >= yDomain[0] && v <= yDomain[1];
-  const visibleEvents = events.filter(event => event.time <= cursor && inX(event.time));
+  // Reserve every configured row before filtering by time: reveals never move other labels.
+  const legend = plotLegendLayout(height, series.length, {difference: !!difference, band: !!band, eventCount: events.length});
+  const visibleEvents = events.map((event, index) => ({...event, index})).filter(event => event.time <= cursor && inX(event.time));
   const rows = series.map(line => ({line, value: valueAtCursor(line, cursor), segments: visibleSegments(line, cursor)}));
   const a = difference && rows.find(row=>row.line.id===difference.from)?.value;
   const b = difference && rows.find(row=>row.line.id===difference.to)?.value;
   const delta = typeof a==='number' && typeof b==='number' && inX(cursor) && inY(a) && inY(b) ? a-b : null;
   const bracketX = Math.max(left+12,Math.min(right-12,x(Math.max(xDomain[0],Math.min(xDomain[1],cursor)))+16));
-  const clip = id + '-clip', positive = id + '-positive', negative = id + '-negative';
+  const clip = id + '-clip', legendClip = id + '-legend', positive = id + '-positive', negative = id + '-negative';
   const zeroVisible = inY(0);
   const intervals = visibleIntervals(signedIntervals, xDomain, cursor);
   if (intervals.length && !zeroVisible) throw new RangeError('Signed plot must contain zero');
@@ -65,6 +66,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
     <title>{title}</title><desc>{description}</desc>
     <defs>
       <clipPath id={clip}><rect x={left} y={top} width={right-left} height={bottom-top}/></clipPath>
+      <clipPath id={legendClip}><rect x={right+24} y={8} width={width-right-40} height={height-16}/></clipPath>
       <pattern id={positive} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <path d="M 0 0 V 12" stroke={c.accent} strokeWidth="4"/>
       </pattern>
@@ -95,7 +97,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
       {intervals.map(interval => <rect key={interval.start} x={x(interval.start)} y={Math.min(y(interval.value), y(0))}
         width={x(interval.end)-x(interval.start)} height={Math.abs(y(interval.value)-y(0))}
         fill={`url(#${interval.value > 0 ? positive : negative})`}/>)}
-      {visibleEvents.map(event => <line key={event.time} x1={x(event.time)} x2={x(event.time)} y1={top} y2={bottom}
+      {visibleEvents.map(event => <line key={event.index} x1={x(event.time)} x2={x(event.time)} y1={top} y2={bottom}
         stroke={c.muted} strokeDasharray="9 7" strokeWidth="3"/>)}
       {rows.map(({line, segments, value}) => <g key={line.id}>
         <path d={pathData(segments, x, y)} fill="none" stroke={signalStyles[line.role].color}
@@ -111,26 +113,28 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
     </g>
     <line x1={left} x2={right} y1={bottom} y2={bottom} stroke={c.muted} strokeWidth="2"/>
     <line x1={left} x2={left} y1={top} y2={bottom} stroke={c.muted} strokeWidth="2"/>
-    {visibleEvents.map(event => <g key={event.time}>
+    {visibleEvents.map(event => <g key={event.index}>
       <path d={`M ${x(event.time)-7} ${top} h 14 l -7 10 Z`} fill={c.muted}/>
     </g>)}
+    <g clipPath={`url(#${legendClip})`}>
     {rows.map(({line, value}, i) => {
-      const rowY = 38 + i * 68, style = signalStyles[line.role];
+      const rowY = legend.series[i].label.baseline, style = signalStyles[line.role];
       return <g key={line.id} fontSize={s.font.label}>
         <line x1={right+32} x2={right+82} y1={rowY-10} y2={rowY-10} stroke={style.color}
           strokeDasharray={style.dash} strokeWidth={s.stroke.data}/>
         <Marker x={right+57} y={rowY-10} role={line.role}/>
         <text x={right+96} y={rowY} fill={style.color} fontWeight="600">{line.label}</text>
-        <text x={right+96} y={rowY+31} fill={c.text}>
+        <text x={right+96} y={legend.series[i].value.baseline} fill={c.text}>
           {value === null || !inX(cursor) ? missingLabel : formatValue(value, locale, valueDigits) + (unit ? ' ' + unit : '')}
         </text>
       </g>;
     })}
-    {difference && delta !== null && <text x={right+32} y={height-47} fill={c.text} fontSize={s.font.label}>{difference.label} = {formatValue(delta,locale,valueDigits)} {unit}</text>}
-    {band && <text x={right+32} y={height-47} fill={c.muted} fontSize={s.font.label}>{band.label}</text>}
-    {visibleEvents.length > 0 && <text x={right+32} y={height-15} fill={c.muted} fontSize={s.font.label}>
-      {visibleEvents.map(event => event.label + ' @ ' + formatValue(event.time, locale, xDigits)).join(' · ')}
-    </text>}
+    {difference && legend.difference && delta !== null && <text x={right+32} y={legend.difference.baseline} fill={c.text} fontSize={s.font.label}>{difference.label} = {formatValue(delta,locale,valueDigits)} {unit}</text>}
+    {band && legend.band && <text x={right+32} y={legend.band.baseline} fill={c.muted} fontSize={s.font.label}>{band.label}</text>}
+    {visibleEvents.map(event => <text key={event.index} x={right+32} y={legend.events[event.index].baseline} fill={c.muted} fontSize={s.font.label}>
+      {event.label + ' @ ' + formatValue(event.time, locale, xDigits)}
+    </text>)}
+    </g>
   </svg>;
 };
 

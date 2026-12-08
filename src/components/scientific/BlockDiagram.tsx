@@ -1,5 +1,5 @@
 import React from 'react';
-import {scientific as s} from '../../design/tokens';
+import {scientific as s} from '../../design/scientific-style';
 
 export type DiagramNode = {id:string; x:number; y:number; width:number; height:number; label:readonly string[]; active?:boolean};
 export type DiagramEdge = {id:string; points:readonly (readonly [number,number])[]; kind:'signal'|'energy'; label?:string; labelAt?:readonly [number,number]; active?:boolean; revealAt?:number};
