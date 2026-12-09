@@ -28,14 +28,14 @@ const proportional = [
   'e{k} = r − y{k}',
   'P{k} = K{p} · e{k}',
   'v{k} = u{0} + P{k}',
-  'u{k} = clip(v{k}, 0, 1)',
+  'u{k} = clip(v{k}; 0; 1)',
 ];
 const equality = [
   'r − e{∞} = Ku{0} + KK{p} e{∞} − d',
   '−e{∞} = KK{p} e{∞} − d',
   '(1 + KK{p}) e{∞} = d',
   'e{∞} = d / (1 + KK{p})',
-  'e{∞} = 600 / (1 + 3000/3000) = 300 rpm',
+  'e{∞} = (600 rpm) / (1 + 3000/3000) = 300 rpm',
 ];
 
 export function PBoard({id, stage, ...props}:SceneProps & {id:string;stage:number}) {
@@ -51,7 +51,7 @@ export function PBoard({id, stage, ...props}:SceneProps & {id:string;stage:numbe
     case 'S05.04': return <Board {...props} title="Grundtastgrad und Begrenzung" foot={foot} rows={proportional.slice(0,stage+1)}
       note={stage<3?'Im unbelasteten Modell halten u₀ = 0,6 den Sollwert von 1800 rpm.':'vₖ ist die berechnete Forderung. uₖ ist die Ausgabe im zulässigen Bereich 0 bis 1.'}/>;
     case 'S05.06': return <Board {...props} title="Beispiel im Gleichgewicht" foot={foot}
-      rows={['e{k} = 1800 rpm − 1500 rpm = 300 rpm','P{k} = (1/3000) · 300 = 0,1'].slice(0,Math.max(1,stage))}
+      rows={['e{k} = 1800 rpm − 1500 rpm = 300 rpm','P{k} = (1 / (3000 rpm)) · 300 rpm = 0,1'].slice(0,Math.max(1,stage))}
       note="Gerundete Drehzahlen des Lehrbeispiels. 0,1 entspricht zehn Prozentpunkten Tastgrad." />;
     case 'S05.07': return <Board {...props} title="Vom P-Beitrag zur Ausgabe" foot={foot}
       rows={['v{k} = 0,6 + 0,1 = 0,7','u{k} = clip(0,7; 0; 1) = 0,7 = 70 %'].slice(0,Math.max(1,stage))}

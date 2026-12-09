@@ -5,17 +5,18 @@ import {M4ReviewPlot} from './M4ReviewPlot';
 import {revealStage} from './review-regie';
 import type {SceneProps} from './visuals';
 
-const gains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
-export function Scene06(props:SceneProps){
+const legacyGains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
+export function Scene06(props:SceneProps & {d2?:boolean;showMaximumDuty?:boolean}){
+  const gains=props.d2?legacyGains.map(label=>label.replace('Ki','Kᵢ')):legacyGains;
   const c=props.cursor,ss=episodeSnapshots(c),snap=ss[0],s=snap.state,t=s.relativeSeconds;
   const comparison=c.beat.startsWith('m4-');
   const complete=['m4-band','m4-zoom','m4-tradeoff'].includes(c.beat);
   const metrics=complete?ss.map(kiMetrics):null;
-  const zoom=c.beat==='m4-zoom';
+  const zoom=c.beat==='m4-zoom'||props.showMaximumDuty===true;
   const stage=revealStage(c.beatFrame,[90,180]);
   const negative=errorRectangles(snap).filter(r=>r.value<0);
   const negativeView=!comparison&&(c.beat==='memory'||c.beat==='pi-end')&&negative.length>0;
-  return <Shell {...props} title="I-Anteil: die vorzeichenbehaftete Fehlerfläche" foot={comparison?'M4 · Kp = 1/3000 · d = 600 rpm · Bandnachweis nur an Ticks bis t = 20 s':'M2-PI · yₖ und eₖ am Reglertick gehalten · I ist ein Tastgradbeitrag'}>
+  return <Shell {...props} title="I-Anteil: die vorzeichenbehaftete Fehlerfläche" foot={comparison?'M4 · '+(props.d2?'Kₚ':'Kp')+' = 1/3000 · d = 600 rpm · Bandnachweis nur an Ticks bis t = 20 s':'M2-PI · yₖ und eₖ am Reglertick gehalten · I ist ein Tastgradbeitrag'}>
     {!comparison?<>
       <Plot id="s06-area" title="Fehlerfläche · positive und negative Rechtecke" unit="rpm" xDomain={[0,c.beat==='area'||c.beat==='integral'?3:10]} yDomain={[-100,400]}
         cursor={t} xDivisions={c.beat==='area'||c.beat==='integral'?3:5} yDivisions={5} height={negativeView?240:248}
@@ -27,8 +28,8 @@ export function Scene06(props:SceneProps){
       </Formula>}
     </>:c.beat==='m4-predict'?<>
       <Cards items={ss.map((item,i)=>({label:gains[i],value:fmt(item.state.n)+' rpm',note:'Neuer Versuch · gemeinsamer Start'}))}/>
-      <Question detail="Kp, Last und Startzustand bleiben gleich.">Welche Kurve reagiert schnell, welche überschwingt?</Question>
-    </>:metrics?c.beat==='m4-tradeoff'?<>
+      <Question detail={(props.d2?'Kₚ':'Kp')+", Last und Startzustand bleiben gleich."}>Welche Kurve reagiert schnell, welche überschwingt?</Question>
+    </>:metrics?c.beat==='m4-tradeoff'&&!props.showMaximumDuty?<>
       <Panel style={{padding:20}}><div data-fit style={{fontSize:40,fontWeight:700}}>Zwei Kriterien, keine universelle Einstellung</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:8}}>Band-Eintritt im beobachteten Horizont und Überschwingen sind verschiedene Größen.</div></Panel>
       <svg width="1760" height="340" role="img" aria-label="Vergleich der Eintrittszeit und des Überschwingens" style={{background:col.panel,borderRadius:12}}>
         <g fontSize="30" fill={col.text}>
@@ -42,11 +43,12 @@ export function Scene06(props:SceneProps){
           </g>)}
         </g>
       </svg>
-      <Panel><div data-fit style={{fontSize:34}}>Größeres Ki: hier schneller im Band, aber stärkeres Überschwingen. Keine Aussage über ein allgemeines Optimum.</div></Panel>
+      <Panel><div data-fit style={{fontSize:34}}>Größeres {props.d2?'Kᵢ':'Ki'}: hier schneller im Band, aber stärkeres Überschwingen. Keine Aussage über ein allgemeines Optimum.</div></Panel>
     </>:<>
-      <M4ReviewPlot snapshots={ss} zoom={zoom} stage={zoom?Math.max(1,stage):Math.min(1,stage)}/>
-      <Cards items={metrics.map((m,i)=>({label:zoom?gains[i]+' · Überschwingen':gains[i],value:zoom?'+'+fmt(m.overshoot,2)+' rpm':fmt(m.inside,2)+' s',
-        note:zoom?<>Maximum: {fmt(m.maxN,2)} rpm<br/>max. u: {fmt(m.maxU*100,2)} % · {m.clipped?'Clip':'kein Clip'}</>:<>Letzter Außentick: {fmt(m.lastOutside,2)} s<br/>Nächster Tick: im Band</>}))}/>
+      <M4ReviewPlot snapshots={ss} zoom={zoom} stage={props.showMaximumDuty?2:zoom?Math.max(1,stage):Math.min(1,stage)} d2={props.d2}/>
+      <Cards items={metrics.map((m,i)=>({label:props.showMaximumDuty?gains[i]+' · max. u':zoom?gains[i]+' · Überschwingen':gains[i],
+        value:props.showMaximumDuty?fmt(m.maxU*100)+' %':zoom?(props.d2&&m.overshoot===0?'':'+')+fmt(m.overshoot,2)+' rpm':fmt(m.inside,2)+' s',
+        note:props.showMaximumDuty?fmt(m.maxU*100,2)+' % · '+(m.clipped?'Clip':'keine Sättigung'):zoom?<>Maximum: {fmt(m.maxN,2)} rpm<br/>max. u: {fmt(m.maxU*100,2)} % · {m.clipped?'Clip':'kein Clip'}</>:<>Letzter Außentick: {fmt(m.lastOutside,2)} s<br/>Nächster Tick: im Band</>}))}/>
     </>:<>
       <Plot id="s06-m4" title="M4 · drei Integralkonstanten" unit="rpm" xDomain={[0,20]} yDomain={[1500,1900]} cursor={t}
         height={385} xDivisions={4} yDivisions={4} band={{low:1764,high:1836,label:'Band: 1764–1836 rpm'}}

@@ -98,7 +98,7 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S07.05': return position('mcu',pi,2.05,'right','hold',frame<phrase('Ein Tacho-Flankeninterrupt')?0:150);
     case 'S07.06': return position('mcu',pi,2.05,'right','hold',frame<phrase('Anzeige langsamer')?300:450);
     case 'S07.07': return position('signed-schema',[],2.05);
-    case 'S08.01': return position('unreachable',aw,1,frame===beat.start?'left':'right');
+    case 'S08.01': return position('unreachable',aw,1);
     case 'S08.02': return move('windup',aw,1,5,beat.start,end,'left');
     case 'S08.03': return position(frame<phrase('Der Fehler wird negativ')?'before-return':'return',aw,5,
       frame<phrase('Der Fehler wird negativ')?'left':'right');

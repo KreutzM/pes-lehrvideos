@@ -1,4 +1,4 @@
-import React,{useLayoutEffect,useRef} from 'react';
+import React,{createContext,useContext,useLayoutEffect,useRef} from 'react';
 import type {ReactNode} from 'react';
 import {useVideoConfig} from 'remotion';
 import {ScientificCanvas,ScientificTitle,SignalPlot,panelStyle} from '../../components/scientific';
@@ -15,10 +15,12 @@ import type {Snapshot} from './metrics';
 import {observedRisingPair} from './review-regie';
 import {response,scaleSeries} from './metrics';
 import {fanModel} from '../../models/fan-control/index';
+import {fmt as d2Number,tickPrecision} from './d2/notation';
 export const col=s.color;
 export const fmt=(n:number|null,digits=0)=>n===null?'—':formatValue(n,'de',digits);
 export const percent=(n:number)=>fmt(n*100,1)+' %';
 export type SceneProps={cursor:EpisodeCursor;longText:boolean};
+export const D2Notation=createContext(false);
 export const roles:readonly SignalRole[]=['gainLow','gainMedium','gainHigh'];
 
 export function Shell({cursor,title,children,foot,longText}:SceneProps&{title:string;children:ReactNode;foot?:ReactNode}){
@@ -85,7 +87,10 @@ export function Line(series:PlotSeries,id:string,label:string,role:SignalRole,fn
   return {...(fn?scaleSeries(response(series),fn):response(series)),id,label,role};
 }
 export function Plot(props:Omit<SignalPlotProps,'locale'|'missingLabel'|'width'|'description'|'xLabel'|'yLabel'>&{xLabel?:string;yLabel?:string}){
-  return <SignalPlot {...props} locale="de" missingLabel="—" width={1760} description={props.title}
+  const d2=useContext(D2Notation);
+  const xDigits=d2?Math.max(props.xDigits??0,tickPrecision(props.xDomain,props.xDivisions??5)):props.xDigits;
+  const yDigits=d2?Math.max(props.yDigits??0,tickPrecision(props.yDomain,props.yDivisions??2)):props.yDigits;
+  return <SignalPlot {...props} xDigits={xDigits} yDigits={yDigits} formatNumber={d2?d2Number:props.formatNumber} locale="de" missingLabel="—" width={1760} description={props.title}
     xLabel={props.xLabel??'t [s]'} yLabel={props.yLabel??props.unit} legendWidth={props.legendWidth??600}/>;
 }
 export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalPhase=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;resolveAnalyticalPhase?:boolean;height?:number}){

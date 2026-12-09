@@ -38,6 +38,7 @@ export const extraPhrases:Readonly<Record<string,readonly string[]>> = {
   'S05.15':['die Begrenzung','Die lineare Rechnung'],
   'S06.05':['Die zusätzliche Last bleibt'],
   'S06.07':['Zwei Prozent des Sollwerts'],
+  'S06.10':['Schnelles Einschwingen'],
   'S07.01':['fünfundzwanzig Millisekunden','fünfzig Millisekunden'],
   'S07.05':['Ein Tacho-Flankeninterrupt'],
   'S07.06':['schreibt den Tastgrad','Anzeige langsamer'],

@@ -1,10 +1,13 @@
+import {useContext} from 'react';
 import {controllerStep,scenarios} from '../../models/fan-control/index';
 import {revealStage} from './review-regie';
 import {episodeSnapshots} from './adapter';
-import {Shell,Panel,Formula,Cards,Plot,Line,fmt,percent,col} from './visuals';
+import {D2Notation,Shell,Panel,Formula,Cards,Plot,Line,fmt as legacyNumber,percent,col} from './visuals';
 import type {SceneProps} from './visuals';
+import {fmt as d2Number} from './d2/notation';
 const labels=['Ohne AW','Mit AW'];
 export function Scene08(props:SceneProps){
+  const fmt=useContext(D2Notation)?d2Number:legacyNumber;
   const c=props.cursor,ss=episodeSnapshots(c),s=ss[0].state,t=s.relativeSeconds;
   const number=ss.map((snap,i)=>({label:labels[i],value:fmt(snap.state.n)+' rpm',note:<>
     I = {fmt(snap.state.I,3)} · v = {fmt(snap.state.v,3)}<br/>u = {percent(snap.state.u)} · eₖ = {fmt(snap.state.e)} rpm

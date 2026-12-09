@@ -1,10 +1,12 @@
 import {episodeSnapshots} from './adapter';
 import {Shell,Rig,Cards,Plot,Line,Formula,Scope,Panel,fmt,percent,col} from './visuals';
 import type {SceneProps} from './visuals';
+import {scenarios} from '../../models/fan-control/index';
 
-export function Scene02(props:SceneProps){
+export function Scene02(props:SceneProps & {d2?:boolean}){
   const c=props.cursor,snap=episodeSnapshots(c)[0],s=snap.state;
   const clock=s.relativeSeconds;
+  const target=scenarios.M1.K*s.u-s.d;
   const stepPlot=<Plot id="s02-step" title="M1 · Antwort auf einen Tastgradsprung" unit="rpm" xDomain={[0,4]} yDomain={[1000,1900]} xDivisions={4} yDivisions={3} cursor={clock} height={278}
     series={[Line(snap.history.n,'n','Drehzahl n','closed')]}/>;
   return <Shell {...props} title="Vom PWM-Signal zur mechanischen Bewegung">
@@ -42,8 +44,11 @@ export function Scene02(props:SceneProps){
     </>:<>
       {stepPlot}
       <Cards items={[{label:'Physikalische Drehzahl',value:fmt(s.n)+' rpm'},{label:'Tastgrad u',value:percent(s.u)},{label:'Modellzeit t',value:fmt(clock,2)+' s'}]}/>
-      {c.beat==='tau'?<Formula note="Die Zeitkonstante beträgt im Lehrmodell 0,8 s.">Δn / 600 rpm ≈ {percent((s.n-1200)/600)}</Formula>:
-        <Panel><div data-fit style={{fontSize:40}}>τ · dn/dt = N − n</div><div data-fit style={{fontSize:32,color:col.muted}}>Mechanik reagiert allmählich; das digitale Signal läuft viel schneller.</div></Panel>}
+      {c.beat==='tau'&&props.d2?<Formula note="Bei t = τ = 0,8 s sind rund 63,2 % des Sprungs auf N = 1800 rpm erreicht.">
+        Δn / (600 rpm) ≈ 63,2 %<br/>
+        n(τ) ≈ 1200 rpm + 0,632 · 600 rpm ≈ {fmt(s.n)} rpm
+      </Formula>:c.beat==='tau'?<Formula note="Die Zeitkonstante beträgt im Lehrmodell 0,8 s.">Δn / 600 rpm ≈ {percent((s.n-1200)/600)}</Formula>:
+        <Panel><div data-fit style={{fontSize:40}}>τ · dn/dt = N − n</div><div data-fit style={{fontSize:32,color:col.muted}}>{props.d2?<>N = K · u − d = {fmt(target)} rpm, die Zieldrehzahl bei festem Tastgrad und fester Last.</>:'Mechanik reagiert allmählich; das digitale Signal läuft viel schneller.'}</div></Panel>}
     </>}
   </Shell>;
 }

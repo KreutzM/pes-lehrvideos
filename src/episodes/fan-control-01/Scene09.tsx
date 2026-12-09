@@ -1,15 +1,17 @@
+import {useContext} from 'react';
 import {episodeSnapshots} from './adapter';
 import {revealStage} from './review-regie';
 import {normalizedResponse} from './metrics';
-import {Shell,Rig,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,col} from './visuals';
+import {D2Notation,Shell,Rig,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,col} from './visuals';
 import type {SceneProps} from './visuals';
 const names=['r = 1900 rpm','r = 2000 rpm'];
 export function Scene09(props:SceneProps){
+  const d2=useContext(D2Notation);
   const c=props.cursor,ss=episodeSnapshots(c),snap=ss[0];
   const transfer=c.beat.startsWith('setpoint')||c.beat==='normalized';
   return <Shell {...props} title="Transfer: selbst vorhersagen und begründen" foot={transfer?'M4-R · gleicher PI, d = 0 · normierte Änderung nur im linearen ungesättigten Lehrmodell':'Lehrmodell · Kennlinie, Signale und Dynamik am realen Aufbau getrennt prüfen'}>
     {c.beat==='tach-question'?<Question detail="Zwei Perioden pro Umdrehung; nur gleiche Flanken zählen.">Zwischen zwei steigenden Flanken liegen 15 ms. Welche Drehzahl ergibt sich?</Question>:
-      c.beat==='tach-answer'?<Formula note="15 ms = 0,015 s.">n = 60 / (2·0,015 s) = 2000 rpm</Formula>:
+      c.beat==='tach-answer'?<Formula note="15 ms = 0,015 s.">{d2?'n = (1 U / (2 · 0,015 s)) · 60 s/min = 2000 rpm':'n = 60 / (2·0,015 s) = 2000 rpm'}</Formula>:
       c.beat==='aw-question'?<Question detail="Stellgröße liegt an der oberen Grenze.">Ist-Drehzahl größer als Sollwert: Darf der I-Anteil sinken?</Question>:
       c.beat==='aw-answer'?<Formula note="Der Fehler zeigt in die innere Richtung der Stellgrößengrenze.">Ja: eₖ = r − yₖ &lt; 0</Formula>:
       transfer?<>

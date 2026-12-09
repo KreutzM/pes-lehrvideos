@@ -35,9 +35,22 @@ export function Tacho({id,stage,...props}:SceneProps & {id:string;stage:number})
         {c.T===.325&&<div data-fit style={{fontSize:34,marginTop:12}}>Bei 325 ms ist ein neues Intervall von 25 ms vollständig. Das Medianfenster füllt sich erneut.</div>}</Panel>
     </Shell>;
   }
-  if (id==='S03.08') return <Board {...props} title="Median und abgetasteter Messwert" foot="Synthetische Messwerte · drei sortierte Einträge"
-    rows={['1199 rpm     ·     '+fmt(median([1199,1200,2400]))+' rpm     ·     2400 rpm','y{k} = gültiger Wert am Reglertick']}
-    note="Der Median wählt den mittleren Wert. Er unterdrückt einzelne Ausreißer und kann die Messung verzögern. Der Regler hält seinen Wert bis zum nächsten Tick."/>;
+  if (id==='S03.08') {
+    const values=[1199,1200,2400];
+    const mid=median(values);
+    return <Shell {...props} title="Median und abgetasteter Messwert" foot="Synthetische Messwerte · drei sortierte Einträge">
+      <ol aria-label="Sortierte Messwerte" style={{display:'grid',gridTemplateColumns:'repeat(3, 1fr)',gap:16,
+        listStyle:'none',padding:0,margin:0}}>
+        {values.map((value,i)=><li key={value}><Panel style={{borderTop:'4px solid '+(value===mid?col.accent:col.grid)}}>
+          <div data-fit style={{fontSize:34,color:value===mid?col.accent:col.muted}}>{value===mid?'2. Wert (Median)':(i+1)+'. Wert'}</div>
+          <div data-fit style={{fontSize:46,marginTop:8,fontWeight:700}}>{value} rpm</div>
+        </Panel></li>)}
+      </ol>
+      <Formula note="Der Median kann einzelne Ausreißer unterdrücken und die Messung verzögern. Der Regler hält seinen Wert bis zum nächsten Tick.">
+        {math('y{k} = gültiger Wert am Reglertick')}
+      </Formula>
+    </Shell>;
+  }
 
   const snap=episodeSnapshots(c)[0], measure=snap.state.currentMeasurement;
   const scope=<Scope cursor={c} snapshot={snap} kind="tacho" start={0} end={.1} unit="ms" title="Tacho · zwei Perioden pro Umdrehung" height={205} edgeBracket/>;
@@ -56,11 +69,11 @@ export function Tacho({id,stage,...props}:SceneProps & {id:string;stage:number})
     note="Nur ein eindeutig begrenzter Abstand erlaubt die Rekonstruktion aus zwei Zeitstempeln."/>;
   return <Shell {...props} title={title} foot={foot}>
     {scope}
-    {id==='S03.03'&&['2 · Δt = 50 ms = 0,05 s','1 / 0,05 s = 20 U/s','60 · 20 U/s = '+fmt(measure.y)+' rpm'].slice(0,Math.max(1,stage))
+    {id==='S03.03'&&['2 · Δt = 50 ms = 0,05 s','1 U / (0,05 s) = 20 U/s','20 U/s · 60 s/min = '+fmt(measure.y)+' rpm'].slice(0,Math.max(1,stage))
       .map(row=><Formula key={row}>{row}</Formula>)}
-    {id==='S03.04'&&<Formula note="p ist die Periodenzahl pro Umdrehung, Δt der Abstand gleicher Flanken in Sekunden. Quantisierte Ticks schätzen das Intervallmittel.">n̄ = 60 / (p · Δt)</Formula>}
+    {id==='S03.04'&&<Formula note="p ist die Periodenzahl pro Umdrehung, Δt der Abstand gleicher Flanken in Sekunden. Quantisierte Ticks schätzen das Intervallmittel.">n̄ = (1 U / (p · Δt)) · 60 s/min</Formula>}
     {id==='S03.05'&&<Formula note="Hardware-Capture speichert den Zählerstand zur Flanke. EXTI mit einem frei laufenden Timer ist die andere Variante. Dabei wirkt die Interruptlatenz.">
-      {math('Δc = f{cnt} · Δt = 1 MHz · 25 ms = '+fmt(measure.deltaTicks)+' Ticks')}
+      {math('Δc = f{cnt} · Δt = 10⁶ Ticks/s · 0,025 s = '+fmt(measure.deltaTicks)+' Ticks')}
     </Formula>}
   </Shell>;
 }

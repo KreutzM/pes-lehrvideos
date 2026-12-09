@@ -5,7 +5,7 @@ import {col,roles} from './visuals';
 const gains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
 /** Retrospective plot; only accepts a completed experiment. No live cursor or
  * fabricated value at the right boundary of the detail window. */
-export function M4ReviewPlot({snapshots,zoom,stage,markers}:{snapshots:readonly Snapshot[];zoom:boolean;stage:number;markers?:readonly number[]}){
+export function M4ReviewPlot({snapshots,zoom,stage,markers,d2=false}:{snapshots:readonly Snapshot[];zoom:boolean;stage:number;markers?:readonly number[];d2?:boolean}){
   const ms=snapshots.map(kiMetrics),end=zoom?3:20;
   const x=(t:number)=>135+t/end*1070,y=(n:number)=>308-(n-1500)/400*230;
   return <svg width="1760" height="385" role="img" aria-label="Abgeschlossenes M4-Experiment, Band- und Spitzenwertmarkierungen" style={{background:col.panel,borderRadius:12,flexShrink:0}}>
@@ -31,13 +31,13 @@ export function M4ReviewPlot({snapshots,zoom,stage,markers}:{snapshots:readonly 
           {showTicks&&m.inside<=end&&<g><line x1={x(m.inside)} x2={x(m.inside)} y1={y(m.insidePoint.value!)} y2="308" stroke={style.color} strokeDasharray="3 7" strokeWidth="2"/><circle cx={x(m.inside)} cy={y(m.insidePoint.value!)} r="9" stroke={style.color} strokeWidth="4" fill={col.panel}/></g>}
           {zoom&&stage>=2&&<path d={'M '+x(m.peak.time)+' '+(y(m.maxN)-11)+' l11 11 -11 11 -11 -11 Z'} stroke={style.color} strokeWidth="4" fill={col.panel}/>}
           <line x1="1240" x2="1305" y1={110+i*55} y2={110+i*55} stroke={style.color} strokeWidth="5" strokeDasharray={style.dash}/>
-          <text x="1320" y={120+i*55}>{gains[i]}</text>
+          <text x="1320" y={120+i*55}>{d2?gains[i].replace('Ki','Kᵢ'):gains[i]}</text>
         </g>;
       })}
       <text x="1240" y="66" fill={col.muted}>Band: 1764–1836 rpm</text>
       <text x="1240" y="293" fill={col.muted}>{stage>=1?'× außen · ○ im Band':'Soll: 1800 rpm'}</text>
       {zoom&&stage>=2&&<text x="1240" y="339" fill={col.muted}>◇ Maximum (Tick)</text>}
-      <text x="135" y="377" fill={col.muted}>{zoom?'Kleines Ki: Eintritt erst bei 16,90 s (außerhalb des Zooms).':'Band inkl. Grenzen · letzter Außentick / nächster Innentick · bis t = 20 s'}</text>
+      <text x="135" y="377" fill={col.muted}>{zoom?'Kleines '+(d2?'Kᵢ':'Ki')+': Eintritt erst bei 16,90 s (außerhalb des Zooms).':'Band inkl. Grenzen · letzter Außentick / nächster Innentick · bis t = 20 s'}</text>
     </g>
   </svg>;
 }

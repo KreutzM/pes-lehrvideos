@@ -1,9 +1,10 @@
-import {useLayoutEffect,useRef} from 'react';
+import {useContext,useLayoutEffect,useRef} from 'react';
 import {mcuNodes,mcuEdges,mcuLegendTop,mcuGeometryValid} from './review-regie';
-import {col} from './visuals';
+import {D2Notation,col} from './visuals';
 const captions=['Sollwert: Poti und ADC','Tacho / EXTI: Zeitstempel','Reglertick: Fehler, PI und PWM','Anzeige: unabhängig von der Regelrechnung'];
 export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
   const root=useRef<SVGSVGElement>(null);
+  const d2=useContext(D2Notation);
   if(!mcuGeometryValid())throw new RangeError('MCU geometry');
   useLayoutEffect(()=>{
     for(const t of Array.from(root.current?.querySelectorAll<SVGTextElement>('text[data-box]')??[])){
@@ -29,7 +30,7 @@ export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
     })}
     {mcuNodes.map(n=><g key={n.id}>
       <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="8" fill={col.background} stroke={n.phase===stage?col.accent:col.border} strokeWidth={n.phase===stage?5:2}/>
-      {n.labels.map((label,i)=><text key={label} data-box={[n.x+6,n.y+4,n.w-12,n.h-8].join(',')} x={n.x+n.w/2} y={n.y+n.h/2+(i-(n.labels.length-1)/2)*36+10} textAnchor="middle" fontSize="30" fill={col.text}>{label}</text>)}
+      {n.labels.map((label,i)=><text key={label} data-box={[n.x+6,n.y+4,n.w-12,n.h-8].join(',')} x={n.x+n.w/2} y={n.y+n.h/2+(i-(n.labels.length-1)/2)*36+10} textAnchor="middle" fontSize="30" fill={col.text}>{d2&&label==='+ Status'?'und Status':label}</text>)}
     </g>)}
     <rect x="0" y={mcuLegendTop} width="1760" height="70" fill={col.background}/>
     <g fontSize="30" fill={col.text}>

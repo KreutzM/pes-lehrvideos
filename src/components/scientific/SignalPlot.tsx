@@ -16,6 +16,9 @@ export type SignalPlotProps = {
   locale: ScientificLocale;
   width?: number; height?: number; legendWidth?: number; xDivisions?: number; yDivisions?: number;
   xDigits?: number; yDigits?: number; valueDigits?: number;
+  /** Use the plotted horizon for history and values, with no live marker. */
+  retrospective?: boolean;
+  formatNumber?: (value: number, digits: number) => string;
   events?: readonly PlotEvent[];
   band?: {low: number; high: number; label: string};
   signedIntervals?: readonly SignedInterval[];
@@ -64,6 +67,7 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
   id, title, description, xLabel, yLabel, unit, xDomain, yDomain, cursor, series, locale,
   width = 1760, height = 300, legendWidth = 660, xDivisions = 5, yDivisions = 2,
   xDigits = 0, yDigits = 0, valueDigits = 0, events = [], band, signedIntervals = [], difference, missingLabel,
+  retrospective = false, formatNumber,
 }) => {
   const bounds = plotLegendGeometry(width, legendWidth);
   const {left, right, labelX, annotationX} = bounds;
@@ -97,12 +101,13 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
   const wrapLabel = (text: string) => wrapLegendText(text, bounds.labelWidth, bold);
   const wrapValue = (text: string) => wrapLegendText(text, bounds.labelWidth, regular);
   const wrapAnnotation = (text: string) => wrapLegendText(text, bounds.annotationWidth, regular);
+  const number = formatNumber ?? ((value: number, digits: number) => formatValue(value, locale, digits));
   const displayValue = (value: number | null) =>
-    value === null ? missingLabel : formatValue(value, locale, valueDigits) + (unit ? ' ' + unit : '');
+    value === null ? missingLabel : number(value, valueDigits) + (unit ? ' ' + unit : '');
   const labels = series.map(line => wrapLabel(line.label));
   const valueCounts = series.map(line => legendValueLines(
     [missingLabel, ...line.samples.map(sample => displayValue(sample.value))], wrapValue));
-  const eventLabels = events.map(event => wrapAnnotation(event.label + ' @ ' + formatValue(event.time, locale, xDigits)));
+  const eventLabels = events.map(event => wrapAnnotation(event.label + ' @ ' + number(event.time, xDigits)));
   const bandLabel = band ? wrapAnnotation(band.label) : [];
   // Bound difference width without enumerating every cross-product of samples.
   // Include sign, integer digits and the full configured fractional precision.
@@ -153,11 +158,11 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
       <text x={left} y="67" fill={c.muted}>{yLabel}</text>
       {ticks(yDomain, yDivisions).map((v, i) => <g key={i}>
         <line x1={left} x2={right} y1={y(v)} y2={y(v)} stroke={c.border} strokeWidth={s.stroke.axis}/>
-        <text x={left-12} y={y(v)+10} textAnchor="end" fill={c.muted}>{formatValue(v, locale, yDigits)}</text>
+        <text x={left-12} y={y(v)+10} textAnchor="end" fill={c.muted}>{number(v, yDigits)}</text>
       </g>)}
       {ticks(xDomain, xDivisions).map((v, i) => <g key={i}>
         <line x1={x(v)} x2={x(v)} y1={top} y2={bottom} stroke={c.grid} strokeWidth="2"/>
-        <text x={x(v)} y={bottom+34} textAnchor="middle" fill={c.muted}>{formatValue(v, locale, xDigits)}</text>
+        <text x={x(v)} y={bottom+34} textAnchor="middle" fill={c.muted}>{number(v, xDigits)}</text>
       </g>)}
       <text x={right} y="67" textAnchor="end" fill={c.muted}>{xLabel}</text>
     </g>
@@ -177,12 +182,12 @@ export const SignalPlot: React.FC<SignalPlotProps> = ({
           strokeDasharray={signalStyles[line.role].dash} strokeWidth={s.stroke.data} strokeLinejoin="round"/>
         {segments.filter(segment => segment.length === 1).map((segment, i) =>
           <circle key={i} cx={x(segment[0][0])} cy={y(segment[0][1])} r="3" fill={signalStyles[line.role].color}/>)}
-        {value !== null && inX(cursor) && inY(value) && <Marker x={x(cursor)} y={y(value)} role={line.role}/>}
+        {!retrospective && value !== null && inX(cursor) && inY(value) && <Marker x={x(cursor)} y={y(value)} role={line.role}/>}
       </g>)}
       {delta !== null && typeof a==='number' && typeof b==='number' && <g stroke={c.text} strokeWidth="3" fill="none">
         <path d={`M ${bracketX-8} ${y(a)} H ${bracketX+8} M ${bracketX} ${y(a)} V ${y(b)} M ${bracketX-8} ${y(b)} H ${bracketX+8}`}/>
       </g>}
-      {inX(cursor) && <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={bottom} stroke={c.text} strokeWidth="2" strokeDasharray="3 7"/>}
+      {!retrospective && inX(cursor) && <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={bottom} stroke={c.text} strokeWidth="2" strokeDasharray="3 7"/>}
     </g>
     <line x1={left} x2={right} y1={bottom} y2={bottom} stroke={c.muted} strokeWidth="2"/>
     <line x1={left} x2={left} y1={top} y2={bottom} stroke={c.muted} strokeWidth="2"/>
