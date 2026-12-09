@@ -147,9 +147,10 @@ export function WindupView({id,stage,...props}:SceneProps & {id:string;stage:num
 export function TransferView({id,stage,...props}:SceneProps & {id:string;stage:number}) {
   const c=props.cursor;
   if(id==='S09.08') return <Board {...props} title="Der geschlossene Regelkreis" rows={[
-    'Stellgröße → Trägheit → Drehzahl → Tacho → Messwert',
-    'r − y{k} → P-Beitrag und I-Speicher → begrenzter Tastgrad',
+    'Stellgröße → mechanische Trägheit → Drehzahl',
+    'Drehzahl → Tacho → Messwert y{k}',
     'PWM-Periode · Tachoabstand · Rechentakt',
+    'r − y{k} → P-Beitrag und I-Speicher → begrenzter Tastgrad',
     'Im Versuch jeweils einen Parameter variieren.',
   ].slice(0,stage+1)} note="Der Messwert schließt die Rückkopplung. Signale, Kennlinie und Dynamik am realen Aufbau getrennt prüfen." />;
   if(c.beat==='normalize-calc') {
