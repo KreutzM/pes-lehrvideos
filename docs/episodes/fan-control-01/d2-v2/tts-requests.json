@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "postLimit": 15,
+  "model": "google/gemini-3.8-flash-tts",
+  "route": "google-ai-studio",
+  "voice": "Charon",
+  "language": "de",
+  "responseFormat": "pcm",
+  "instructionsSha256": "092e368f232a7124a5c1ce52210ad086064f156a957e0a53fd67d608be852280",
+  "passages": [
+    {
+      "id": "d2v2-s01-gesamt",
+      "beats": [
+        "S01.00",
+        "S01.01",
+        "S01.02",
+        "S01.03",
+        "S01.04"
+      ],
+      "words": 131,
+      "characters": 914,
+      "textSha256": "4030a4be9d1054611dd534766e266946cfc485ef920ef4f809f8f2cd778a320c",
+      "bodySha256": "af4325e7321d7cb24fa14d278518627bdc9dda447cad9eab655974da8043e6e2"
+    },
+    {
+      "id": "d2v2-s02",
+      "beats": [
+        "S02.01",
+        "S02.02",
+        "S02.03",
+        "S02.04",
+        "S02.05",
+        "S02.06"
+      ],
+      "words": 139,
+      "characters": 1120,
+      "textSha256": "87dd55db1c8ed0f85677baca6cbd4a8efb5017cd38deb1069864f70ea168b02c",
+      "bodySha256": "a5749ff46f6ac6ca748b796f8ba9f71417c8b0dd2a9f97292870abed76a65c91"
+    },
+    {
+      "id": "d2v2-s03-frage",
+      "beats": [
+        "S03.01",
+        "S03.02"
+      ],
+      "words": 47,
+      "characters": 358,
+      "textSha256": "54b1c74089155fdd8e5a0653c480a6f8e242a0d9a0f23e152da5bb59c3be80f2",
+      "bodySha256": "6efa8c64e7e0b48be8d17ac81bad7a11eba440bd6e83366ae26c6569d3a7c6ee"
+    },
+    {
+      "id": "d2v2-s03-messung",
+      "beats": [
+        "S03.03",
+        "S03.04",
+        "S03.05",
+        "S03.06",
+        "S03.07",
+        "S03.08"
+      ],
+      "words": 177,
+      "characters": 1508,
+      "textSha256": "417489181ff346830c1586e21101cac6e352cde357958bf56a9ae843b0d72576",
+      "bodySha256": "096996b4f040009853abb2797103f6d386e0618583af80296a72cf0f6069666c"
+    },
+    {
+      "id": "d2v2-s05-gesetz",
+      "beats": [
+        "S05.01",
+        "S05.02",
+        "S05.03",
+        "S05.04"
+      ],
+      "words": 128,
+      "characters": 844,
+      "textSha256": "069a9c812d848f839d59f1b05c4b4aa785c8c213ba537e3caf7c2caea39e6032",
+      "bodySha256": "00effa10e481a906b2cf8320bc6102ed7f8b86c44835076f6593c9c6b0781dba"
+    },
+    {
+      "id": "d2v2-s05-fehler",
+      "beats": [
+        "S05.05",
+        "S05.06",
+        "S05.07",
+        "S05.07a",
+        "S05.08",
+        "S05.09",
+        "S05.10"
+      ],
+      "words": 235,
+      "characters": 1595,
+      "textSha256": "74e79d994ecd3afbc31ecb801fe36ce0705d88337f411c4b313decc219e41960",
+      "bodySha256": "7089a5d873cb8f730bf93bbbebdb3df8feeaab8be2b2e1b492426d53df8925a8"
+    },
+    {
+      "id": "d2v2-s05-gain",
+      "beats": [
+        "S05.11",
+        "S05.12"
+      ],
+      "words": 80,
+      "characters": 583,
+      "textSha256": "9495bba5c02138cd359eacc95b806606c5c05ebb5533e76ec1abc0a8856d284c",
+      "bodySha256": "739facf26b74740844eaab7f4a0b488d969ff9247d5410f10ba14627abc62682"
+    },
+    {
+      "id": "d2v2-s05-abtastung",
+      "beats": [
+        "S05.13",
+        "S05.14",
+        "S05.15",
+        "S05.16"
+      ],
+      "words": 140,
+      "characters": 992,
+      "textSha256": "3a91ea7001b0ee0280e03cfa72366fb4103936591cd4a7cc12ff5790970404a1",
+      "bodySha256": "2c8b6e3940443c777e9e91e8f8550e9bca3750a24bdb92d95fa3f5820c446de2"
+    },
+    {
+      "id": "d2v2-s06-speicher",
+      "beats": [
+        "S06.01",
+        "S06.02",
+        "S06.03",
+        "S06.04",
+        "S06.05"
+      ],
+      "words": 134,
+      "characters": 915,
+      "textSha256": "881796e2fb2aeb43541e4f1acdd3c941d11548eafbb02019a388b757294cfe4a",
+      "bodySha256": "027c83f270d5c3a3460640da42138480936f603ff701c20798dd2e33bb1a8992"
+    },
+    {
+      "id": "d2v2-s06-vergleich",
+      "beats": [
+        "S06.06",
+        "S06.07",
+        "S06.08",
+        "S06.09",
+        "S06.10"
+      ],
+      "words": 165,
+      "characters": 1216,
+      "textSha256": "2cacfa06924c09261c12db72b12e89ef15a366837c73368dd0509acb1a7e9f2c",
+      "bodySha256": "858552f9a757ad55227cef1548b9aab2370ac028d7bfa7fd2867496c9dece334"
+    },
+    {
+      "id": "d2v2-s07",
+      "beats": [
+        "S07.01",
+        "S07.02",
+        "S07.03",
+        "S07.04",
+        "S07.05",
+        "S07.06",
+        "S07.07"
+      ],
+      "words": 247,
+      "characters": 1825,
+      "textSha256": "757d4a14c46b4865211b37eb34951184e01c11aa03fe8c85911d06e01ee618f6",
+      "bodySha256": "eafcc7324ad549688d4105a507b240ad60a61797125add1b95e5aa349047a35b"
+    },
+    {
+      "id": "d2v2-s08-versuch",
+      "beats": [
+        "S08.01",
+        "S08.02",
+        "S08.03",
+        "S08.04",
+        "S08.05",
+        "S08.05a",
+        "S08.05b"
+      ],
+      "words": 162,
+      "characters": 1163,
+      "textSha256": "bf19520fd86396e32f0a31293f01fcf035283090f24e6639d6e8683f872d2309",
+      "bodySha256": "7a3ba097dda2d1b46646ff21ee2e10b2c213d2df4ad5c0a8b3473b433e9e2135"
+    },
+    {
+      "id": "d2v2-s08-regel",
+      "beats": [
+        "S08.06",
+        "S08.07"
+      ],
+      "words": 53,
+      "characters": 375,
+      "textSha256": "d02d8071adfb4fd15fd13053f35bc98c1eaee214d6eb99b20b17407b8cc9a05e",
+      "bodySha256": "029360f59d05e085a6103529c457600674b66bf2faed9558f2bf8c732fe8ce68"
+    },
+    {
+      "id": "d2v2-s09-fragen",
+      "beats": [
+        "S09.01",
+        "S09.02",
+        "S09.03"
+      ],
+      "words": 37,
+      "characters": 279,
+      "textSha256": "83ec4e9cf05024532f61b30b84c15e01a3afed0d28a66c5cbb963cfb6d327045",
+      "bodySha256": "c928d979de0e136912599669f903e4ab4e16ba9a90efcb722bc7a2484de9c016"
+    },
+    {
+      "id": "d2v2-s09-transfer",
+      "beats": [
+        "S09.04",
+        "S09.05",
+        "S09.06",
+        "S09.07",
+        "S09.08"
+      ],
+      "words": 154,
+      "characters": 1209,
+      "textSha256": "ff92644786559c2ce3fbeae649a772f8e7543d53cc023f2e1517d97621084492",
+      "bodySha256": "788d1e162f5dfcea5c229045a5ecde7f595cfb95b7e1c95e0aac94ecd4c59d0e"
+    }
+  ]
+}
