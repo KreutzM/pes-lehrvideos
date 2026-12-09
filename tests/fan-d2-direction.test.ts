@@ -4,6 +4,9 @@ import {test} from 'node:test';
 import {productionRequests} from '../scripts/audio/fan-d2-requests.ts';
 import {makeJob,parseArgs} from '../scripts/render/job.ts';
 import {direction} from '../src/episodes/fan-control-01/d2/direction.ts';
+import {fmt,signed,tickPrecision} from '../src/episodes/fan-control-01/d2/notation.ts';
+import {formatValue,ticks,valueAtCursor} from '../src/design/geometry.ts';
+import {normalizedResponse} from '../src/episodes/fan-control-01/metrics.ts';
 import {score} from '../src/episodes/fan-control-01/d2/score.ts';
 import {buildD2,phraseIndices} from '../src/episodes/fan-control-01/d2/timing.ts';
 import type {D2Input,Take} from '../src/episodes/fan-control-01/d2/timing.ts';
@@ -110,4 +113,73 @@ test('D2 rejects missing/ambiguous speech anchors, cuts and unsafe render paths'
   assert.throws(()=>makeJob({...opts,props:'../../secret.json'},props));
   assert.throws(()=>makeJob({...opts,srt:'../../secret.srt'},props));
   assert.throws(()=>makeJob(opts,{...props,narration:{...props.narration,synthetic:false}}),/S04/);
+});
+
+test('D2 final review uses precise decimal ticks and preserves the sign of real deviations',()=>{
+  const cases=[
+    {domain:[0,1.2] as const,divisions:3,labels:['0','0,4','0,8','1,2']},
+    {domain:[77,80] as const,divisions:2,labels:['77','78,5','80']},
+    {domain:[1,1.05] as const,divisions:2,labels:['1','1,025','1,05']},
+    {domain:[2.4,5] as const,divisions:4,labels:['2,4','3,05','3,7','4,35','5']},
+    {domain:[-15,0] as const,divisions:3,labels:['−15','−10','−5','0']},
+  ];
+  for(const {domain,divisions,labels} of cases) {
+    const digits=tickPrecision(domain,divisions);
+    assert.deepEqual(ticks(domain,divisions).map(value=>fmt(value,digits)),labels);
+  }
+  assert.equal(fmt(-0),'0');
+  assert.equal(fmt(-0.00001,4),'≈0');
+  assert.equal(fmt(0.00001,4),'≈0');
+  assert.equal(fmt(-0.00006,4),'−0,0001');
+  assert.equal(signed(4),'+4');
+  assert.equal(signed(-2.06),'−2,06');
+  assert.equal(signed(.0001),'≈0');
+  assert.equal(formatValue(-0.00001,'de',4),'-0'); // legacy formatter is unchanged
+});
+
+test('D2 final review has a valid state on both sides of each beat and reveal boundary',()=>{
+  const plan=buildD2(fixture());
+  const get=(id:string)=>plan.beats.find(b=>b.id===id)!;
+  for(const beat of plan.beats){
+    const cuts=[beat.start,beat.end,...beat.fine.flatMap(f=>[f.start,f.end]),...Object.values(beat.phrases)];
+    for(const frame of new Set(cuts.flatMap(f=>[f-1,f,f+1]))){
+      const onFrame=plan.beats.filter(b=>frame>=b.start&&frame<b.end);
+      if(!onFrame.length){
+        assert.ok(plan.sections.some(s=>frame>=s.start&&frame<s.end));
+        continue;
+      }
+      assert.equal(onFrame.length,1);
+      const directed=direction(onFrame[0],frame);
+      assert.ok(Number.isFinite(directed.cursor.T));
+      for(const {state} of episodeSnapshots(directed.cursor)) {
+        assert.equal(state.globalSeconds,directed.cursor.T);
+        assert.equal(state.side,directed.cursor.side);
+        assert.ok(state.u>=0&&state.u<=1);
+      }
+    }
+  }
+  const ordinary=plan.sections.filter(s=>s.id==='GAP'&&!s.label);
+  assert.equal(ordinary.length,6);
+  for(const gap of ordinary) {
+    assert.equal(gap.end-gap.start,75);
+    assert.ok(plan.beats.some(b=>b.end===gap.start));
+  }
+  const start=get('S08.01');
+  for(const f of [start.start,start.start+1]) {
+    const c=direction(start,f).cursor;
+    assert.equal(c.T,1);
+    assert.equal(c.side,'right');
+    for(const {state:s} of episodeSnapshots(c)) {
+      assert.equal(s.r,3600);
+      assert.ok(Math.abs(s.v-1.2)<1e-12);
+      assert.equal(s.u,1);
+    }
+  }
+  const transfer=get('S09.06');
+  const end=episodeSnapshots(direction(transfer,transfer.end-1).cursor);
+  const traces=end.map(normalizedResponse);
+  const last=traces.map(line=>valueAtCursor(line,4));
+  assert.deepEqual(last.map(value=>fmt(value,3)),['0,995','0,995']);
+  assert.ok(Math.abs(last[0]!-last[1]!)<1e-10);
+  assert.equal(valueAtCursor(traces[0],5),null);
 });
