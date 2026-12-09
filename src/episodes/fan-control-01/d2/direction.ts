@@ -47,7 +47,7 @@ export function direction(beat:TimedBeat, frame:number):Direction {
       // for 1:100. If the spoken reference comes late, show the first edge
       // earlier so the hold and the second half-turn fit before the question.
       const last=beat.end-1;
-      const first=Math.max(beat.start+75,Math.min(phrase('Die erste liefert'),last-105));
+      const first=Math.max(beat.start+76,Math.min(phrase('Die erste liefert'),last-106));
       if(frame<first) return move('first-edge',m6,0,.025,beat.start,first);
       const resume=first+30;
       if(frame<resume) return position('first-reference',m6,.025);
