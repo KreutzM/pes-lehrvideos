@@ -4,6 +4,7 @@ import {sha256} from '../../src/audio/pipeline.ts';
 import {pcmToWav,PCM_SAMPLE_RATE} from '../../src/audio/wav.ts';
 import {buildD2,d2AssetDirectory} from '../../src/episodes/fan-control-01/d2/timing.ts';
 import type {D2Input,Take,Word,Silence} from '../../src/episodes/fan-control-01/d2/timing.ts';
+import {syntheticNarration} from '../../tests/fixtures/fan-narration.ts';
 import {productionRequests} from './fan-d2-requests.ts';
 
 const docs='docs/episodes/fan-control-01/d2-v2';
@@ -35,7 +36,24 @@ async function main(){
     await writeFile(join('public',d2AssetDirectory,audioHash+'.wav'),wav);
     passages.push({id:request.id,audioHash,duration:sample/PCM_SAMPLE_RATE,gainDb:0,words,silence});
   }
-  const {narration:s04}=JSON.parse(await readFile('out/d2-v2/s04/props.de.json','utf8'));
+  let s04:D2Input['s04'];
+  if(process.argv[2]==='--ci'){
+    const protectedFixture=syntheticNarration();
+    s04=protectedFixture.props.narration;
+    const directory='public/tts-generated/s04-narrated';
+    await mkdir(directory,{recursive:true});
+    for(const [index,passage] of s04.passages.entries()){
+      const duration=[22.56,48.18][index];
+      const audio=Buffer.alloc(Math.round(duration*PCM_SAMPLE_RATE)*2);
+      protectedFixture.sources[index].wav.copy(audio,0,44);
+      const wav=pcmToWav(audio);
+      passage.audioHash=sha256(wav);
+      passage.duration=duration;
+      await writeFile(join(directory,passage.audioHash+'.wav'),wav);
+    }
+  } else {
+    ({narration:s04}=JSON.parse(await readFile('out/d2-v2/s04/props.de.json','utf8')));
+  }
   const narration:D2Input={passages,s04,synthetic:true};
   const plan=buildD2(narration);
   await writeFile(join(out,'props.json'),JSON.stringify({longText:false,narration}));
