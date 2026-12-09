@@ -43,11 +43,15 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S02.05': return frame<beat.pauseStart+90 ? position('tau',m1,1.8) : move('approach',m1,1.8,5,beat.pauseStart+90,beat.end-1);
     case 'S02.06': return position('handoff',m1,5);
     case 'S03.01': {
-      const first=phrase('Die erste liefert');
-      if(frame<first) return move('first-edge',m6,0,.025,beat.start,first-1);
-      const resume=Math.min(first+30,beat.end-90);
+      // A 25 ms half-turn needs at least 75 intervals at native 30 fps
+      // for 1:100. If the spoken reference comes late, show the first edge
+      // earlier so the hold and the second half-turn fit before the question.
+      const last=beat.end-1;
+      const first=Math.max(beat.start+75,Math.min(phrase('Die erste liefert'),last-105));
+      if(frame<first) return move('first-edge',m6,0,.025,beat.start,first);
+      const resume=first+30;
       if(frame<resume) return position('first-reference',m6,.025);
-      return move('second-edge',m6,.025,.05,resume,beat.end-1);
+      return move('second-edge',m6,.025,.05,resume,last);
     }
     case 'S03.02': return position('predict-rpm',m6,.05,'right','question');
     case 'S03.03':
