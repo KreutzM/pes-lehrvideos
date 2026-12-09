@@ -88,7 +88,7 @@ export function Plot(props:Omit<SignalPlotProps,'locale'|'missingLabel'|'width'|
   return <SignalPlot {...props} locale="de" missingLabel="—" width={1760} description={props.title}
     xLabel={props.xLabel??'t [s]'} yLabel={props.yLabel??props.unit} legendWidth={props.legendWidth??600}/>;
 }
-export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;height?:number}){
+export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalPhase=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;resolveAnalyticalPhase?:boolean;height?:number}){
   const sideRef=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const panel=sideRef.current;
@@ -103,7 +103,7 @@ export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{curso
   const perspective=phaseMark?0:1-smooth(cursor.localFrame/240);
   const framing={height,zoom:(height-42)/4.3,pitch:.29*perspective,yaw:-.38*perspective,clockTop:0,infoTop:0,infoHeight:0};
   const initialPose=rotorPose(cursor,snapshot.id,snapshot.state);
-  const pose=phaseMark&&cursor.localFrame===0?{theta:initialPose.theta,resolved:true}:initialPose;
+  const pose=phaseMark&&(resolveAnalyticalPhase||cursor.localFrame===0)?{theta:initialPose.theta,resolved:true}:initialPose;
   const radius=framing.zoom*1.12,cx=440,cy=height/2;
   const px=cx+radius*Math.cos(pose.theta),py=cy-radius*Math.sin(pose.theta);
   return <div style={{height,position:'relative',flexShrink:0}}>

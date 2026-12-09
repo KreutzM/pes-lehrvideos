@@ -7,25 +7,25 @@ import type {SceneProps} from './visuals';
 
 const highLabels=['Kp = 0,008','Kp = 0,012'];
 const gains=['Kp = 1/6000','Kp = 1/3000','Kp = 1/1500'];
-function HighTicks({snapshots}:{snapshots:readonly Snapshot[]}){
+export function HighTicks({snapshots,fixpoint=false,tickCounts}:{snapshots:readonly Snapshot[];fixpoint?:boolean;tickCounts?:readonly number[]}){
   const values=snapshots.map(highGain);
   const x=(t:number)=>160+t/.2*1010;
   const y=(n:number)=>220-n/10*135;
   return <svg width="1760" height="400" role="img" aria-label="Erste fünf Abtastwerte relativ zum jeweiligen Gleichgewicht; gemeinsamer Maßstab"
     style={{background:col.panel,borderRadius:12}}>
     <g fontSize="30" fill={col.text}>
-      <text x="24" y="36" fontWeight="700">δn = n − n∞ [rpm] · nur die ersten fünf Ticks</text>
+      <text x="24" y="36" fontWeight="700">δn = n − {fixpoint?'n_eq':'n∞'} [rpm] · nur die ersten fünf Ticks</text>
       {[-10,-5,0,5,10].map(v=><g key={v}><text x="142" y={y(v)+10} textAnchor="end">{v}</text>
         <line x1="160" x2="1170" y1={y(v)} y2={y(v)} stroke={v===0?col.text:col.grid} strokeWidth={v===0?3:2}/></g>)}
       {[0,.05,.1,.15,.2].map((t,i)=><g key={t}><line x1={x(t)} x2={x(t)} y1="85" y2="355" stroke={col.grid} strokeWidth="2"/>
         <text x={x(t)} y="388" textAnchor="middle">{i}</text></g>)}
       <text x="1170" y="70" textAnchor="end">k (Tₐ = 50 ms)</text>
       {values.map((v,i)=><g key={i} stroke={i===0?col.text:col.accent}>
-        <polyline points={v.ticks.map(t=>x(t.time)+','+y(t.value!)).join(' ')} fill="none" strokeWidth="3" strokeDasharray={i===0?'10 8':'3 7'}/>
-        {v.ticks.map(t=>i===0?<circle key={t.time} cx={x(t.time)} cy={y(t.value!)} r="9" strokeWidth="3" fill={col.panel}/>:
+        <polyline points={v.ticks.slice(0,tickCounts?.[i]).map(t=>x(t.time)+','+y(t.value!)).join(' ')} fill="none" strokeWidth="3" strokeDasharray={i===0?'10 8':'3 7'}/>
+        {v.ticks.slice(0,tickCounts?.[i]).map(t=>i===0?<circle key={t.time} cx={x(t.time)} cy={y(t.value!)} r="9" strokeWidth="3" fill={col.panel}/>:
           <rect key={t.time} x={x(t.time)-8} y={y(t.value!)-8} width="16" height="16" strokeWidth="3" fill={col.panel}/>)}
         <text x="1210" y={120+i*115} fill={i===0?col.text:col.accent} stroke="none">{highLabels[i]}</text>
-        <text x="1210" y={165+i*115} fill={col.muted} stroke="none">n∞ = {fmt(v.equilibrium,2)} rpm</text>
+        <text x="1210" y={165+i*115} fill={col.muted} stroke="none">{fixpoint?'n_eq':'n∞'} = {fmt(v.equilibrium,2)} rpm</text>
       </g>)}
     </g>
   </svg>;

@@ -16,11 +16,15 @@ import {buildNarration} from './episodes/fan-control-demo/narration';
 import type {NarratedProps} from './episodes/fan-control-demo/narration';
 import {demoFrames,demoFps} from './episodes/fan-control-demo/timeline';
 import {FanControlEpisode01Animatic} from './episodes/fan-control-01/FanControlEpisode01Animatic';
+import {FanControlEpisode01D2} from './episodes/fan-control-01/d2/FanControlEpisode01D2';
+import {buildD2} from './episodes/fan-control-01/d2/timing';
+import type {D2Props} from './episodes/fan-control-01/d2/timing';
 import {FanControlEpisode01Narrated} from './episodes/fan-control-01/FanControlEpisode01Narrated';
 import {buildEpisodeNarration} from './episodes/fan-control-01/narration';
 import type {EpisodeNarratedProps} from './episodes/fan-control-01/narration';
 import {episodeFrames,episodeFps} from './episodes/fan-control-01/timeline';
 export const RemotionRoot: React.FC = () => <>
+  <Composition id="FanControlEpisode01D2" component={FanControlEpisode01D2} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false,narration:null} as D2Props} calculateMetadata={({props})=>({durationInFrames:props.narration?buildD2(props.narration).durationInFrames:episodeFrames})}/>
   <Composition id="FanControlEpisode01Narrated" component={FanControlEpisode01Narrated} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false,narration:null} as EpisodeNarratedProps} calculateMetadata={({props})=>({durationInFrames:props.narration?buildEpisodeNarration(props.narration).durationInFrames:episodeFrames})}/>
   <Composition id="FanControlEpisode01Animatic" component={FanControlEpisode01Animatic} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false}}/>
   <Composition id="FanControlDemoS04" component={FanControlDemoS04} width={1920} height={1080} fps={demoFps} durationInFrames={demoFrames} defaultProps={{longText:false}}/>
