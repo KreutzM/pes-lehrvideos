@@ -250,9 +250,13 @@ jobs:
           - name: group-1
             samples: "title-s01:148-151 s01-s02:1648-1651 s02-s03:3598-3601 s03-s04:6298-6301 s04-s05:8548-8551 s05-s06:11398-11401 s06-s07:14698-14701 s07-s08:17398-17401 s08-s09:19798-19801 s09-sources:21748-21751 s01-predict:450-452 s05-predict:10320-10322 s06-predict:12780-12782"
           - name: group-2
-            samples: "s01-load:598-602 s02-pwm:2010-2012 s02-tau:3060-3062 s03-edge:4648-4651 s03-rpm:4800-4802 s03-wrap:5340-5342 s03-timeout:5880-5882 s05-m3:9960-9962 s05-high:10740-10742 s05-clip:10978-10982 s03-median:5640-5642 s06-area:11800-11802 s06-integral:11880-11882"
+            samples: "s01-load:598-602 s02-pwm:2010-2012 s02-tau:3060-3062 s03-edge:4648-4651 s03-rpm:4800-4802 s03-wrap:5340-5342 s03-timeout:5640-5642 s05-m3:9960-9962 s05-high:10740-10742 s05-clip:10978-10982 s03-median:5880-5882 s06-area:11800-11802 s06-integral:11880-11882"
           - name: group-3
             samples: "s06-band:13680-13682 s06-zoom:14040-14042 s07-clocks:14700-14702 s07-zoh:16020-16022 s07-mcu:16410-16412 s08-return:18388-18391 s08-undershoot:19020-19022 s09-normalized:20910-20912 s09-rig:21360-21362 s07-step:15600-15602 s08-windup:18100-18102 s09-aw-question:20190-20192 s09-setpoint-one:20670-20672"
+          - name: c34-reveals-a
+            samples: "c34-s01-rig-hd-long:150-152 c34-s02-wiring-fhd-long:1800-1802 c34-s02-moment-fhd-long:2370-2372 c34-s03-first-before:4048-4051 c34-s03-first-freeze-fhd-long:4050-4052 c34-s03-ask-fhd-long:4650-4652 c34-s03-phase:6120-6122 c34-s06-negative-fhd-long:12600-12602 c34-s06-band-reveal:13769-13771 c34-s06-peaks-fhd-long:14219-14221 c34-s06-tradeoff-fhd-long:14400-14402 c34-s05-equilibrium:9210-9212"
+          - name: c34-reveals-b
+            samples: "c34-s07-old-hd-long:15240-15242 c34-s07-delta-fhd-long:15419-15421 c34-s07-new-fhd-long:15600-15602 c34-s07-mcu-hd:16559-16561 c34-s07-mcu-fhd-long:16709-16711 c34-s07-mcu-hd-long:16859-16861 c34-s07-mcu-fhd:16980-16982 c34-s08-return-fhd-long:18390-18392 c34-s08-aw:19409-19411 c34-s08-limit:19560-19562 c34-s09-summary-fhd-long:21449-21451 c34-s09-summary-final:21630-21632"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

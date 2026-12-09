@@ -1,6 +1,6 @@
 import {episodeSnapshots} from './adapter';
 import {kiMetrics,errorRectangles} from './metrics';
-import {Shell,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,roles} from './visuals';
+import {Shell,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,roles,col} from './visuals';
 import {M4ReviewPlot} from './M4ReviewPlot';
 import {revealStage} from './review-regie';
 import type {SceneProps} from './visuals';

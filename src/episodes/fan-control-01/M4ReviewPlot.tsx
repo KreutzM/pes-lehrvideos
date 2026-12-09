@@ -1,7 +1,7 @@
 import {signalStyles} from '../../design/scientific-style';
 import {kiMetrics,response} from './metrics';
 import type {Snapshot} from './metrics';
-import {col,fmt,roles} from './visuals';
+import {col,roles} from './visuals';
 const gains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
 /** Retrospective plot; only accepts a completed experiment. No live cursor or
  * fabricated value at the right boundary of the detail window. */

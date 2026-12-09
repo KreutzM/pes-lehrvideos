@@ -35,8 +35,8 @@ L = linke, R = rechte Ereignisseite. Bei einem bewegten Beat mit L gilt R für a
 | S03 | 4800–5099 | 10 s | rpm (formula) | 1200–1499 | .05 R | M6 |
 | S03 | 5100–5339 | 8 s | ticks (formula) | 1500–1739 | .05 R | M6 |
 | S03 | 5340–5639 | 10 s | wrap (formula) | 1740–2039 | .05 R | M6 |
-| S03 | 5640–5879 | 8 s | median (hold) | 2040–2279 | .05 R | M6 |
-| S03 | 5880–6119 | 8 s | timeout (hold) | 2280–2519 | .05 R | M6 |
+| S03 | 5640–5879 | 8 s | timeout (hold) | 2040–2279 | .05 R | M6 |
+| S03 | 5880–6119 | 8 s | median (hold) | 2280–2519 | .05 R | M6 |
 | S03 | 6120–6299 | 6 s | rotation (move) | 2520–2699 | .05 → .1 R | M6 |
 | S04 | 6300–6599 | 10 s | intro | 0–299 | f/300 R | M2-open / M2-PI |
 | S04 | 6600–6929 | 11 s | predict | 300–629 | 1 L | M2-open / M2-PI |
@@ -138,3 +138,9 @@ Der sichere Wrapper erstellt/verifiziert die Sidecars, erlaubt keine Überschrei
 `sprecher.animatic.de.json`: 14 vorbereitete Charon-Passagen aus dem freigegebenen Sprechertext, ausschließlich S01–03/S05–09. `sync.animatic.de.json`: 51 eindeutige Textphrasen als redaktionelle Anker, ohne Wortzeitmarken. Sprechertext unverändert bis auf Whitespace, Regiepausen getrennt. Bestehende S04-Sprecher-/Sync-Dateien bleiben unverändert und werden später aus den tatsächlich vorhandenen Aufnahmen wiederverwendet (2 WAVs 22.56/48.18 s, 2273 Frames, 158 Wortzeiten, tatsächliche SHA256 vor Übernahme prüfen). Keine neue S04-Anfrage. Kostenplan: maximal 14 initiale neue Passagenanfragen, keine Retries ohne gesonderte Freigabe; tatsächliche Preise/Tokenbudget vor D ermitteln und genehmigen. Keine Anfrage jetzt. Nach realem Alignment Filmzeit neu planen, nie die Modellzeit oder Audio beschleunigen.
 
 Gate C bleibt bis unabhängiger Prüfung und vollständiger menschlicher Abnahme offen. D/E separat. Kein Merge/Close/Publishing.
+
+## C34-Nacharbeit (09.12.2026) – Re-Review erforderlich
+
+Review: https://github.com/KreutzM/pes-lehrvideos/pull/34#pullrequestreview-6255625167, geprüfter Ausgangshead `4b5371910b475a68e30f9500ccedf2581005078b`. Keine Freigabe. Unveränderte 22050 Frames, Modell und S04 unverändert. C34-1: eigenes MCU-SVG mit Block-/Pfadzone bis y=435, Legende ab y=455; Reglertimer oben; keine sich kreuzenden Signalpfade; DOM-BBox-Guards für Block- und Legendentext sowie Kantenlabels. C34-2: M4-Abschlussansicht ohne Live-Cursor, statische Legende, 0–20 s / 0–3 s eindeutig getrennt, letzte Außen-/nächste Innenticks und Peak aus vorhandenen Samples. Tradeoff-Balken mit getrennten Skalen; keine allgemeine Optimalität. Negativer Fehler als explizite Vergrößerung derselben kausalen Historie. C34-3: größere Einzelansichten, vektorieller Phase-Overlay mit zwei Modell-Winkelreferenzen, schematische Momentrichtungen, S07 alte I-Ausgabe / Rechteck / Kandidat, Pfadhervorhebung in vier Phasen, S08 v/u/I-Rücksprungvergleich und Entladung, S09 geschlossene Rückkopplung mit schrittweiser Fokussierung. C34-4: Freeze-Kennzeichnung, beobachtete Δt-Klammer, getrennte PWM-Beispiele (M1 60 %, M6 40 %), M1-Reset, analytisches P-Gleichgewicht, Timeout vor Median wie freigegebener Sprechertext. Keine neuen Sprachzeitmarken, kein TTS.
+
+Redaktionelle Reveals (lokaler Beatframe, 30 fps): S06 Band ab 90, Zoom-Maxima ab 180; S07 Tickzustand ΔI ab 180, Kandidat im folgenden 12-s-Beat; MCU Fokus ab 0/150/300/450; S08 AW-Grenzfallwechsel ab 150; S09 Zusammenfassung Fokus ab 0/90/180/270. Modellcursor bleibt in diesen Beats eingefroren. S03 Timeout/Median tauschen nur ihre gleich langen Beats, keine Änderung der folgenden Frames. Neue gezielte CI-Proben ergänzen die 39 bisherigen Proben, einschließlich HD/FHD normal/lang, Anfang/Ende und Graustufen. Tatsächlicher CI-Stand wird im PR dokumentiert, nicht aus Workflowdefinition abgeleitet.

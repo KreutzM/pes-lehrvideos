@@ -12,6 +12,7 @@ import {smooth} from '../fan-control-demo/layout';
 import {episodeSignals,rotorPose} from './adapter';
 import type {EpisodeCursor} from './timeline';
 import type {Snapshot} from './metrics';
+import {observedRisingPair} from './review-regie';
 import {response,scaleSeries} from './metrics';
 import {fanModel} from '../../models/fan-control/index';
 export const col=s.color;
@@ -104,14 +105,14 @@ export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{curso
       <circle cx={px} cy={py} r="9" fill={col.accent} stroke={col.background} strokeWidth="3"/>
     </svg>}
     <div style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
-    <div data-fit style={{position:'absolute',left:16,top:10,width:245,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':<>Rotorunschärfe<br/>(schematisch)</>}</div>
+    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':<>Unschärfe<br/>schematisch</>}</div>
   </div>;
 }
 
 /** Exact event edges, not video-frame samples. Separate local window units. */
 export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4,edgeBracket=false}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number;edgeBracket?:boolean}){
   const x=(T:number)=>126+(T-start)/(end-start)*(width-210);
-  const top=edgeBracket?105:70,bottom=height-45;
+  const top=edgeBracket?115:70,bottom=height-45;
   const model=fanModel(snapshot.id);
   const through=Math.min(snapshot.state.globalSeconds,end);
   const active=through>=start;
@@ -121,7 +122,7 @@ export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,heig
     (through===snapshot.state.globalSeconds?episodeSignals(cursor,snapshot.id,start):model.signalWindow(start,through,side)).pwm:
     model.eventWindow(start,through,side).tacho.map(e=>({time:e.time,level:e.kind==='rising'?1:0}))):[];
   const rising=kind==='tacho'?events.filter(e=>e.level===1):[];
-  const pair=edgeBracket&&rising.length>=2?rising.slice(0,2):null;
+  const pair=edgeBracket?observedRisingPair(events):null;
   let level:number=initial?(kind==='pwm'?initial.pwmLevel:initial.tachoLevel):0;
   let path=active?'M '+x(start)+' '+(level?top:bottom):'';
   for(const event of events){level=event.level;path+=' H '+x(event.time)+' V '+(level?top:bottom);}
@@ -143,8 +144,8 @@ export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,heig
         <path d={path} fill="none" stroke={col.accent} strokeWidth="5"/>}
       {rising.map(e=><circle key={e.time} cx={x(e.time)} cy={top} r="7" fill={col.text}/>)}
       {pair&&<g stroke={col.text} strokeWidth="3" fill="none">
-        <path d={'M '+x(pair[0].time)+' '+(top-8)+' V 70 H '+x(pair[1].time)+' V '+(top-8)}/>
-        <text x={(x(pair[0].time)+x(pair[1].time))/2} y="62" textAnchor="middle" stroke="none" fill={col.text}>Δt = {fmt((pair[1].time-pair[0].time)*1000)} ms</text>
+        <path d={'M '+x(pair[0].time)+' '+(top-8)+' V 84 H '+x(pair[1].time)+' V '+(top-8)}/>
+        <text x={(x(pair[0].time)+x(pair[1].time))/2} y="76" textAnchor="middle" stroke="none" fill={col.text}>Δt = {fmt((pair[1].time-pair[0].time)*1000)} ms</text>
       </g>}
       {active&&<line x1={x(through)} x2={x(through)} y1={top-13} y2={bottom} stroke={col.text} strokeDasharray="3 7" strokeWidth="2"/>}
     </g>

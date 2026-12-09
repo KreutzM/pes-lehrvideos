@@ -44,5 +44,19 @@ export function mcuGeometryValid(){
       if(y===Y&&y>n.y&&y<n.y+n.h&&Math.min(x,X)<n.x+n.w&&Math.max(x,X)>n.x)return false;
     }
   }
+  // Every path is rectilinear; reject unintended intersections (including
+  // collinear overlap). Adjacent segments of the same path are intentional.
+  const segments=mcuEdges.flatMap(e=>e.points.slice(1).map((b,i)=>({id:e.id,a:e.points[i],b})));
+  for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){
+    const a=segments[i],b=segments[j];
+    if(a.id===b.id)continue;
+    const overlap=(i:number,j:number,k:number,l:number)=>Math.max(Math.min(i,j),Math.min(k,l))<=Math.min(Math.max(i,j),Math.max(k,l));
+    if(overlap(a.a[0],a.b[0],b.a[0],b.b[0])&&overlap(a.a[1],a.b[1],b.a[1],b.b[1]))return false;
+  }
   return true;
 }
+export function observedRisingPair(events:readonly {time:number;level:number}[]){
+  const rising=events.filter(e=>e.level===1);
+  return rising.length>=2?[rising[0],rising[1]] as const:null;
+}
+

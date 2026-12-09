@@ -11,6 +11,11 @@ export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
       if(b.x<x-1||b.y<y-1||b.x+b.width>x+w+1||b.y+b.height>y+h+1)
         throw new RangeError('MCU SVG text outside reserved box: '+t.textContent);
     }
+    for(const t of Array.from(root.current?.querySelectorAll<SVGTextElement>('text[data-edge-label]')??[])){
+      const b=t.getBBox();
+      if(b.x<0||b.x+b.width>1760||b.y<0||b.y+b.height>mcuLegendTop||mcuNodes.some(n=>b.x<n.x+n.w&&b.x+b.width>n.x&&b.y<n.y+n.h&&b.y+b.height>n.y))
+        throw new RangeError('MCU edge label intersects block or legend: '+t.textContent);
+    }
   });
   return <svg ref={root} width="1760" height="525" role="img" aria-label="Geführte Mikrocontroller-Signalpfade mit eigener Legendenzone" style={{background:col.panel,borderRadius:12}}>
     <defs>{['accent','muted'].map((k,i)=><marker key={k} id={'mcu-arrow-'+i} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill={i===0?col.accent:col.muted}/></marker>)}</defs>
@@ -18,7 +23,7 @@ export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
       const active=e.phase===stage, color=active?col.accent:col.muted;
       return <g key={e.id}>
         <polyline points={e.points.map(pt=>pt.join(',')).join(' ')} fill="none" stroke={color} strokeWidth={active?6:3} strokeDasharray={active?undefined:'9 6'} markerEnd={'url(#mcu-arrow-'+(active?0:1)+')'}/>
-        {e.labelAt&&<text x={e.labelAt[0]} y={e.labelAt[1]} textAnchor="middle" fontSize="30" fill={color}
+        {e.labelAt&&<text data-edge-label x={e.labelAt[0]} y={e.labelAt[1]} textAnchor="middle" fontSize="30" fill={color}
           stroke={col.panel} strokeWidth="5" paintOrder="stroke">{e.label}</text>}
       </g>;
     })}

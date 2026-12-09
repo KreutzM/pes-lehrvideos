@@ -34,7 +34,7 @@ export function Scene02(props:SceneProps){
           <circle cx="440" cy="112" r="44" fill={col.background} stroke={col.muted} strokeWidth="4"/>
           <circle cx="440" cy="112" r="9" fill={col.text}/>
           <path d="M440 35 A77 77 0 0 1 517 112 L502 92 M517 112 L532 92" fill="none" stroke={col.accent} strokeWidth="7"/>
-          <path d="M440 189 A77 77 0 0 1 363 112 L348 132 M363 112 L378 132" fill="none" stroke={col.amber} strokeWidth="7"/>
+          <path d="M440 35 A77 77 0 0 0 363 112 L348 92 M363 112 L378 92" fill="none" stroke={col.amber} strokeWidth="7"/>
           <g fontSize="30" fill={col.text}><text x="550" y="85">Motormoment</text><text x="20" y="155">Lastmoment</text><text x="440" y="217" textAnchor="middle" fill={col.muted}>Richtungen schematisch · keine Momentwerte</text></g>
         </svg>
       </Rig>
