@@ -32,7 +32,7 @@ export function Scene06(props:SceneProps){
       <Panel style={{padding:20}}><div data-fit style={{fontSize:40,fontWeight:700}}>Zwei Kriterien, keine universelle Einstellung</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:8}}>Band-Eintritt im beobachteten Horizont und Überschwingen sind verschiedene Größen.</div></Panel>
       <svg width="1760" height="340" role="img" aria-label="Vergleich der Eintrittszeit und des Überschwingens" style={{background:col.panel,borderRadius:12}}>
         <g fontSize="30" fill={col.text}>
-          <text x="330" y="42">Band-Eintritt [s] · kleiner = früher</text><text x="1040" y="42">Überschwingen [rpm]</text>
+          <text x="330" y="42">Band-Eintritt [s] · Skala 0–20</text><text x="1040" y="42">Überschwingen [rpm] · Skala 0–70</text>
           {metrics.map((m,i)=><g key={i}>
             <text x="24" y={116+i*94}>{gains[i]}</text>
             <rect x="330" y={83+i*94} width="540" height="38" fill={col.grid}/>
@@ -45,8 +45,8 @@ export function Scene06(props:SceneProps){
       <Panel><div data-fit style={{fontSize:34}}>Größeres Ki: hier schneller im Band, aber stärkeres Überschwingen. Keine Aussage über ein allgemeines Optimum.</div></Panel>
     </>:<>
       <M4ReviewPlot snapshots={ss} zoom={zoom} stage={zoom?Math.max(1,stage):Math.min(1,stage)}/>
-      <Cards items={metrics.map((m,i)=>({label:gains[i],value:zoom?'+'+fmt(m.overshoot,2)+' rpm':fmt(m.inside,2)+' s',
-        note:zoom?<>Überschwingen<br/>Maximum: {fmt(m.maxN,2)} rpm<br/>max. u: {fmt(m.maxU*100,2)} % · {m.clipped?'Clip':'kein Clip'}</>:<>Letzter Außentick: {fmt(m.lastOutside,2)} s<br/>Nächster Tick: im Band</>}))}/>
+      <Cards items={metrics.map((m,i)=>({label:zoom?gains[i]+' · Überschwingen':gains[i],value:zoom?'+'+fmt(m.overshoot,2)+' rpm':fmt(m.inside,2)+' s',
+        note:zoom?<>Maximum: {fmt(m.maxN,2)} rpm<br/>max. u: {fmt(m.maxU*100,2)} % · {m.clipped?'Clip':'kein Clip'}</>:<>Letzter Außentick: {fmt(m.lastOutside,2)} s<br/>Nächster Tick: im Band</>}))}/>
     </>:<>
       <Plot id="s06-m4" title="M4 · drei Integralkonstanten" unit="rpm" xDomain={[0,20]} yDomain={[1500,1900]} cursor={t}
         height={385} xDivisions={4} yDivisions={4} band={{low:1764,high:1836,label:'Band: 1764–1836 rpm'}}

@@ -9,7 +9,7 @@ export function Scene02(props:SceneProps){
     series={[Line(snap.history.n,'n','Drehzahl n','closed')]}/>;
   return <Shell {...props} title="Vom PWM-Signal zur mechanischen Bewegung">
     {c.beat==='wiring'?<>
-      <Rig cursor={c} snapshot={snap} height={500}>
+      <Rig cursor={c} snapshot={snap} height={540}>
         <Panel><div data-fit style={{fontSize:36,fontWeight:700}}>Motorelektronik · Blackbox</div><div data-fit style={{marginTop:8,fontSize:32,color:col.muted}}>{props.longText?'Schematische Leitungsrollen, kein nachgebildeter elektrischer Innenaufbau.':'Vier getrennte Leitungsrollen'}</div></Panel>
         <svg width="880" height="330" role="img" aria-label="Versorgung und Bezugspotential separat von PWM-Eingang und Tachoausgang" style={{background:col.panel,borderRadius:12}}>
           <g fontSize="30" fill={col.text}>
@@ -28,7 +28,7 @@ export function Scene02(props:SceneProps){
       <Scope cursor={c} snapshot={snap} kind="pwm" start={1} end={1.00004} unit="µs" title="M1 · Beispiel u = 60 % · 24 µs HIGH / 16 µs LOW" height={260}/>
       <Formula note="Versorgung bleibt getrennt. Das Signal ist keine Messung des Motorstroms.">24 µs HIGH + 16 µs LOW = 40 µs</Formula>
     </>:c.beat==='inertia'?<>
-      <Rig cursor={c} snapshot={snap} height={410}>
+      <Rig cursor={c} snapshot={snap} height={420}>
         <Panel style={{padding:18}}><div data-fit style={{fontSize:34,color:col.accent}}>Neustart M1 · T = 1 s links</div><div data-fit style={{fontSize:38,marginTop:6}}>{fmt(s.n)} rpm · {percent(s.u)}</div><div data-fit style={{fontSize:30,color:col.muted}}>Vor dem neuen Tastgradsprung</div></Panel>
         <svg width="880" height="226" role="img" aria-label="Schematische entgegengesetzte Momentenrichtungen um die Welle" style={{background:col.panel,borderRadius:12}}>
           <circle cx="440" cy="112" r="44" fill={col.background} stroke={col.muted} strokeWidth="4"/>

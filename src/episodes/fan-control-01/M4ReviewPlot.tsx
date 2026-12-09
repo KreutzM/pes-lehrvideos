@@ -8,7 +8,7 @@ const gains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
 export function M4ReviewPlot({snapshots,zoom,stage}:{snapshots:readonly Snapshot[];zoom:boolean;stage:number}){
   const ms=snapshots.map(kiMetrics),end=zoom?3:20;
   const x=(t:number)=>135+t/end*1070,y=(n:number)=>308-(n-1500)/400*230;
-  return <svg width="1760" height="385" role="img" aria-label="Abgeschlossenes M4-Experiment, Band- und Spitzenwertmarkierungen" style={{background:col.panel,borderRadius:12}}>
+  return <svg width="1760" height="385" role="img" aria-label="Abgeschlossenes M4-Experiment, Band- und Spitzenwertmarkierungen" style={{background:col.panel,borderRadius:12,flexShrink:0}}>
     <g fill={col.text} fontSize="30">
       <text x="24" y="37" fontWeight="700">{zoom?'Rückblick · Detail 0–3 s (Versuch bei t = 20 s beendet)':'Abgeschlossen · gesamtes Experiment 0–20 s'}</text>
       <rect x="135" y={y(1836)} width="1070" height={y(1764)-y(1836)} fill={col.grid} opacity=".55"/>
@@ -22,7 +22,11 @@ export function M4ReviewPlot({snapshots,zoom,stage}:{snapshots:readonly Snapshot
         const pts=response(s.history.n).samples.filter(p=>p.time<=end);
         return <g key={s.id}>
           <polyline points={pts.map(p=>x(p.time)+','+y(p.value!)).join(' ')} fill="none" stroke={style.color} strokeWidth="5" strokeDasharray={style.dash}/>
-          {stage>=1&&m.outsidePoint&&m.outsidePoint.time<=end&&<path d={'M '+(x(m.outsidePoint.time)-7)+' '+(y(m.outsidePoint.value!)-7)+' l14 14 m-14 0 l14 -14'} fill="none" stroke={style.color} strokeWidth="4"/>}
+          {stage>=1&&m.outsidePoint&&m.outsidePoint.time<=end&&(()=>{
+            const a=x(m.outsidePoint.time),b=y(m.outsidePoint.value!),crossY=zoom?b:b+(m.outsidePoint.value!>1836?-22:22);
+            return <g><line x1={a} y1={b} x2={a} y2={crossY} stroke={style.color} strokeWidth="2"/>
+              <path d={'M '+(a-7)+' '+(crossY-7)+' l14 14 m-14 0 l14 -14'} fill="none" stroke={style.color} strokeWidth="4"/></g>;
+          })()}
           {stage>=1&&m.inside<=end&&<g><line x1={x(m.inside)} x2={x(m.inside)} y1={y(m.insidePoint.value!)} y2="308" stroke={style.color} strokeDasharray="3 7" strokeWidth="2"/><circle cx={x(m.inside)} cy={y(m.insidePoint.value!)} r="9" stroke={style.color} strokeWidth="4" fill={col.panel}/></g>}
           {zoom&&stage>=2&&<path d={'M '+x(m.peak.time)+' '+(y(m.maxN)-11)+' l11 11 -11 11 -11 -11 Z'} stroke={style.color} strokeWidth="4" fill={col.panel}/>}
           <line x1="1240" x2="1305" y1={110+i*55} y2={110+i*55} stroke={style.color} strokeWidth="5" strokeDasharray={style.dash}/>

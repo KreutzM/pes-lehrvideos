@@ -89,6 +89,17 @@ export function Plot(props:Omit<SignalPlotProps,'locale'|'missingLabel'|'width'|
     xLabel={props.xLabel??'t [s]'} yLabel={props.yLabel??props.unit} legendWidth={props.legendWidth??600}/>;
 }
 export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;height?:number}){
+  const sideRef=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const panel=sideRef.current;
+    if(!panel)return;
+    const p=panel.getBoundingClientRect();
+    for(const child of Array.from(panel.children)){
+      const b=child.getBoundingClientRect();
+      if(b.left<p.left-1||b.right>p.right+1||b.top<p.top-1||b.bottom>p.bottom+1)
+        throw new RangeError('Rig detail bounds: '+cursor.segment.id+'/'+cursor.beat+' bottom='+b.bottom+' limit='+p.bottom);
+    }
+  });
   const perspective=phaseMark?0:1-smooth(cursor.localFrame/240);
   const framing={height,zoom:(height-42)/4.3,pitch:.29*perspective,yaw:-.38*perspective,clockTop:0,infoTop:0,infoHeight:0};
   const initialPose=rotorPose(cursor,snapshot.id,snapshot.state);
@@ -104,8 +115,8 @@ export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{curso
       <line x1={cx} y1={cy} x2={px} y2={py} stroke={col.accent} strokeWidth="7"/>
       <circle cx={px} cy={py} r="9" fill={col.accent} stroke={col.background} strokeWidth="3"/>
     </svg>}
-    <div style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
-    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':<>Unschärfe<br/>schematisch</>}</div>
+    <div ref={sideRef} style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'grid',gridAutoRows:'max-content',alignContent:'start',gap:12}}>{children}</div>
+    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?'Phase θ':<>Unschärfe<br/>schematisch</>}</div>
   </div>;
 }
 
