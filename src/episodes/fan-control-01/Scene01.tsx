@@ -7,7 +7,7 @@ export function Scene01(props:SceneProps){
   const before=s.d===0;
   const time=s.relativeSeconds;
   return <Shell {...props} title="Warum hält der Lüfter seine Drehzahl nicht?" foot="Offene Steuerung · Last d als äquivalente Drehzahlstörung">
-    <Rig cursor={c} snapshot={snap} height={c.beat==='predict'?380:400}>
+    <Rig cursor={c} snapshot={snap} height={c.beat==='predict'?340:400}>
       <Cards items={[{label:'Drehzahl n',value:fmt(s.n)+' rpm'},{label:'Tastgrad u',value:percent(s.u)}]}/>
       <Panel style={{display:'flex',alignItems:'center',gap:20}}>
         <svg width="100" height="62" viewBox="0 0 100 62" role="img" aria-label="Schematische Belastungsrichtung">

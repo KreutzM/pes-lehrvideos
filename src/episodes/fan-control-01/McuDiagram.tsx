@@ -1,7 +1,7 @@
 import {useLayoutEffect,useRef} from 'react';
 import {mcuNodes,mcuEdges,mcuLegendTop,mcuGeometryValid} from './review-regie';
 import {col} from './visuals';
-const captions=['Sollwert: Poti und ADC','Tacho: Zeitstempel im Interrupt','Reglertick: Fehler, PI und PWM','Anzeige: unabhängig von der Regelrechnung'];
+const captions=['Sollwert: Poti und ADC','Tacho / EXTI: Zeitstempel','Reglertick: Fehler, PI und PWM','Anzeige: unabhängig von der Regelrechnung'];
 export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
   const root=useRef<SVGSVGElement>(null);
   if(!mcuGeometryValid())throw new RangeError('MCU geometry');
@@ -9,7 +9,7 @@ export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
     for(const t of Array.from(root.current?.querySelectorAll<SVGTextElement>('text[data-box]')??[])){
       const [x,y,w,h]=t.dataset.box!.split(',').map(Number),b=t.getBBox();
       if(b.x<x-1||b.y<y-1||b.x+b.width>x+w+1||b.y+b.height>y+h+1)
-        throw new RangeError('MCU SVG text outside reserved box: '+t.textContent);
+        throw new RangeError('MCU SVG text outside reserved box: '+t.textContent+' '+JSON.stringify({x:b.x,y:b.y,w:b.width,h:b.height,box:t.dataset.box}));
     }
     for(const t of Array.from(root.current?.querySelectorAll<SVGTextElement>('text[data-edge-label]')??[])){
       const b=t.getBBox();
@@ -34,8 +34,8 @@ export function McuDiagram({stage,longText}:{stage:number;longText:boolean}){
     <rect x="0" y={mcuLegendTop} width="1760" height="70" fill={col.background}/>
     <g fontSize="30" fill={col.text}>
       <line x1="24" x2="78" y1="490" y2="490" stroke={col.accent} strokeWidth="6"/>
-      <text data-box="90,460,890,60" x="90" y="500">{captions[stage]}</text>
-      <text data-box="1000,460,735,60" x="1000" y="500" fill={col.muted}>{longText?'Versorgung außerhalb der Signalpfade':'Versorgung separat (nicht gezeigt)'}</text>
+      <text data-box="84,455,900,70" x="90" y="496">{captions[stage]}</text>
+      <text data-box="990,455,758,70" x="1000" y="496" fill={col.muted}>{longText?'Versorgung außerhalb der Signalpfade':'Versorgung separat (nicht gezeigt)'}</text>
     </g>
   </svg>;
 }

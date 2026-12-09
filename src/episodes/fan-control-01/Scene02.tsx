@@ -28,7 +28,7 @@ export function Scene02(props:SceneProps){
       <Scope cursor={c} snapshot={snap} kind="pwm" start={1} end={1.00004} unit="µs" title="M1 · Beispiel u = 60 % · 24 µs HIGH / 16 µs LOW" height={260}/>
       <Formula note="Versorgung bleibt getrennt. Das Signal ist keine Messung des Motorstroms.">24 µs HIGH + 16 µs LOW = 40 µs</Formula>
     </>:c.beat==='inertia'?<>
-      <Rig cursor={c} snapshot={snap} height={420}>
+      <Rig cursor={c} snapshot={snap} height={410}>
         <Panel style={{padding:18}}><div data-fit style={{fontSize:34,color:col.accent}}>Neustart M1 · T = 1 s links</div><div data-fit style={{fontSize:38,marginTop:6}}>{fmt(s.n)} rpm · {percent(s.u)}</div><div data-fit style={{fontSize:30,color:col.muted}}>Vor dem neuen Tastgradsprung</div></Panel>
         <svg width="880" height="226" role="img" aria-label="Schematische entgegengesetzte Momentenrichtungen um die Welle" style={{background:col.panel,borderRadius:12}}>
           <circle cx="440" cy="112" r="44" fill={col.background} stroke={col.muted} strokeWidth="4"/>
@@ -38,7 +38,7 @@ export function Scene02(props:SceneProps){
           <g fontSize="30" fill={col.text}><text x="550" y="85">Motormoment</text><text x="20" y="155">Lastmoment</text><text x="440" y="217" textAnchor="middle" fill={col.muted}>Richtungen schematisch · keine Momentwerte</text></g>
         </svg>
       </Rig>
-      <Formula note="Drehmomentüberschuss beschleunigt; Trägheit verhindert einen Drehzahlsprung. Keine Momentwerte vorgegeben.">J · dω/dt = M<sub>Motor</sub> − M<sub>Last</sub></Formula>
+      <Formula note="Drehmomentüberschuss beschleunigt. Trägheit verhindert einen Drehzahlsprung.">J · dω/dt = M<sub>Motor</sub> − M<sub>Last</sub></Formula>
     </>:<>
       {stepPlot}
       <Cards items={[{label:'Physikalische Drehzahl',value:fmt(s.n)+' rpm'},{label:'Tastgrad u',value:percent(s.u)},{label:'Modellzeit t',value:fmt(clock,2)+' s'}]}/>
