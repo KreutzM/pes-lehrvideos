@@ -54,7 +54,7 @@ export function Scene08(props:SceneProps){
         series={ss.map((snap,i)=>Line(snap.history.u,'u'+i,labels[i],i===0?'open':'closed',v=>v*100))}/>
     </>:c.beat==='limitations'?<>
       {current}
-      <Panel><div data-fit style={{fontSize:42,fontWeight:700}}>Anti-Windup begrenzt das Aufladen, nicht die Dynamik.</div><div data-fit style={{fontSize:34,marginTop:20}}>Unterschiedliche Erholung nach dem gleichen Sollwertrücksprung. Kein Ersatz für Stabilitätsprüfung oder Parametrierung.</div></Panel>
+      <Panel><div data-fit style={{fontSize:42,fontWeight:700}}>Anti-Windup verhindert hier weiteres Aufladen in Sättigungsrichtung.</div><div data-fit style={{fontSize:34,marginTop:20}}>Es garantiert keine Stabilität. Unterschiedliche Erholung nach dem gleichen Sollwertrücksprung.</div></Panel>
     </>:<>
       {current}
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
