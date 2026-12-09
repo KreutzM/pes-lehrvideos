@@ -54,7 +54,7 @@ export function PBoard({id, stage, ...props}:SceneProps & {id:string;stage:numbe
       rows={['e{k} = 1800 rpm − 1500 rpm = 300 rpm','P{k} = (1/3000) · 300 = 0,1'].slice(0,Math.max(1,stage))}
       note="Gerundete Drehzahlen des Lehrbeispiels. 0,1 entspricht zehn Prozentpunkten Tastgrad." />;
     case 'S05.07': return <Board {...props} title="Vom P-Beitrag zur Ausgabe" foot={foot}
-      rows={['v{k} = 0,6 + 0,1 = 0,7','u{k} = clip(0,7, 0, 1) = 0,7 = 70 %'].slice(0,Math.max(1,stage))}
+      rows={['v{k} = 0,6 + 0,1 = 0,7','u{k} = clip(0,7; 0; 1) = 0,7 = 70 %'].slice(0,Math.max(1,stage))}
       note="Sechzig Prozent Grundtastgrad plus zehn Prozentpunkte P-Beitrag."/>;
     case 'S05.07a': return <Board {...props} title="Gedankenexperiment bei gleicher Last" foot={foot}
       rows={['Angenommen: n = r','e{k} = 0 ⇒ P{k} = 0','u{k} = u{0} = 60 %'].slice(0,stage+1)}

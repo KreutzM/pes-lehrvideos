@@ -23,7 +23,10 @@ export function IntegralView({id,...props}:SceneProps & {id:string}) {
       yDomain={[-100,400]} cursor={t} xDivisions={c.T<=3?3:5} height={230} series={[Line(snap.history.e,'e','Fehler eₖ','closed')]} signedIntervals={errorRectangles(snap)}/>
     <Cards items={[{label:'Fehler eₖ',value:fmt(s.e,2)+' rpm'},{label:'P-Beitrag',value:fmt(part,4)},
       {label:'I-Speicher',value:fmt(s.I,4)},{label:'Tastgrad u',value:percent(s.u)}]}/>
-    {id==='S06.02'?<Formula note="Flächenprinzip · A in rpm·s · Kᵢ in Duty/(rpm·s). Die digitale Rechnung folgt in der nächsten Szene.">{math('A = ∫ e(t) dt      ·      I = I{start} + K{i} · A')}</Formula>
+    {id==='S06.02'?<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+      <Formula note="Vorzeichenbehaftete Fläche seit Versuchsbeginn, in rpm·s.">{math('A(t) = ∫₀ᵗ e(s) ds')}</Formula>
+      <Formula note="Kᵢ in Duty/(rpm·s). Die diskrete Rechnung folgt in S07.">{math('I(t) = I{start} + K{i} · A(t)')}</Formula>
+    </div>
       :id==='S06.03'?<><Formula>{math('v{k} = u{0} + P{k} + I{k}')}</Formula><Formula>{math('u{k} = clip(v{k}, 0, 1)')}</Formula></>
       :id==='S06.05'?<Formula note="d = 600 rpm bleibt bestehen. Der I-Speicher liefert rund 20 Prozentpunkte zum Grundtastgrad.">{math('I{k} ≈ 80 % − 60 % = 20 Prozentpunkte')}</Formula>
       :<Formula note="Bei positiver Regelabweichung wächst die Fläche mit der Zeit.">{math('e{k} = r − y{k}')}</Formula>}
@@ -66,7 +69,7 @@ export function TickView({id,stage,...props}:SceneProps & {id:string;stage:numbe
     <Plot id="d2-zoh-u" title="Tastgrad uₖ im Intervall 2,00 s ≤ T < 2,05 s" unit="%" xDomain={[1,1.05]}
       yDomain={[77,80]} xDivisions={2} xDigits={3} cursor={s.relativeSeconds} height={220}
       series={[Line(snap.history.u,'u','uₖ','duty',x=>100*x)]}/>
-    <Formula>{math('u{k} = '+fmt(s.u,6)+'    ·    I{k} = '+fmt(s.I,6))}</Formula>
+    <Cards items={[{label:'Gehaltener Tastgrad uₖ',value:fmt(s.u,6)},{label:'Alter Speicher Iₖ',value:fmt(s.I,6)}]}/>
   </Shell>;
   if(c.beat==='next-tick') return <Board {...props} title="Erst der nächste Tick übernimmt den Zuwachs" foot={foot}
     rows={['T = 2,05 s','I{k+1} = 0,129227 + 0,007047 ≈ '+fmt(s.I,6),
@@ -85,7 +88,7 @@ export function TickView({id,stage,...props}:SceneProps & {id:string;stage:numbe
         </g>
       </svg>
       {stage>=1&&<Formula>{math('ΔA{k} = T{a} · e{k}'+(stage>=2?' = '+fmt(cfg.Ta*s.e!,3)+' rpm·s':''))}</Formula>}
-      {stage>=3&&<Formula>{math('ΔI{k} = K{i} · ΔA{k} = '+fmt(next-s.I,6)+'    ·    Kandidat für k+1')}</Formula>}
+      {stage>=3&&<Formula>{math('ΔI{k} = K{i} · ΔA{k} = '+fmt(next-s.I,6))}<span style={{fontSize:32,marginLeft:48,color:col.muted}}>Vorschau für k+1</span></Formula>}
     </>:<>
       <Formula note="Mit dem gehaltenen Messwert: eₖ = r − yₖ. Der Speicher enthält abgeschlossene Intervalle.">{math('P{k} = K{p} · e{k}')}</Formula>
       <Formula>{math('v{k} = u{0} + P{k} + I{k}')}</Formula>
