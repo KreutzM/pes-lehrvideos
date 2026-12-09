@@ -135,11 +135,14 @@ export function WindupView({id,stage,...props}:SceneProps & {id:string;stage:num
     <Plot id="d2-aw-vu" title="Forderung v und Ausgabe u" unit="Duty" xDomain={[0,12]} yDomain={[0,4]} cursor={t} height={258} xDivisions={6} yDivisions={4} valueDigits={3}
       series={[Line(ss[0].history.v,'v0','v ohne AW','demand'),
         ...ss.map((q,i)=>Line(q.history.u,'u'+i,i===0?'u ohne AW':'u mit AW',roles[i]))]}/>
-    <Panel style={{padding:3,display:'grid',gridTemplateColumns:'1fr 1fr',gap:24}}>
-      {ss.map((q,i)=><div key={q.id} data-fit style={{fontSize:30,lineHeight:'37px'}}>
-        {labels[i]} · t = {fmt(t,2)} s · n = {fmt(q.state.n,t===12?4:2)} rpm<br/>
-        I = {fmt(q.state.I,4)} · v = {fmt(q.state.v,3)} · u = {percent(q.state.u)}
-      </div>)}
+    <Panel style={{padding:'3px 14px',display:'grid',gridTemplateColumns:'1fr 1fr',gap:24}}>
+      {ss.map((q,i)=>{
+        const memory=fmt(q.state.I,4);
+        return <div key={q.id} data-fit style={{fontSize:30,lineHeight:'37px'}}>
+          {labels[i]} · t = {fmt(t,2)} s · n = {fmt(q.state.n,t===12?4:2)} rpm<br/>
+          I {memory==='≈0'?'≈ 0':'= '+memory} · v = {fmt(q.state.v,3)} · u = {percent(q.state.u)}
+        </div>;
+      })}
     </Panel>
   </Shell>;
 }
