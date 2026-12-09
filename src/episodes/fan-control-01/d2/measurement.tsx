@@ -14,7 +14,10 @@ export function PwmPreview({stage,...props}:SceneProps & {stage:number}) {
       ...(stage>=2?[{label:'Tastgrad u',value:'60 %'}]:[])]}/>
     {stage>=2&&<Scope cursor={props.cursor} snapshot={snapshot} kind="pwm" start={1} end={1.00004} unit="µs" title="Eine Periode · 24 µs HIGH und 16 µs LOW" height={240}/>}
     {stage>=1&&<Formula>{math('T{PWM} = 1 / f{PWM} = 40 µs')}</Formula>}
-    {stage>=2&&<Formula>{math('t{HIGH} = u · T{PWM} = 24 µs     ·     t{LOW} = 16 µs')}</Formula>}
+    {stage>=2&&<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+      <Formula>{math('t{HIGH} = u · T{PWM} = 24 µs')}</Formula>
+      <Formula>{math('t{LOW} = T{PWM} − t{HIGH} = 16 µs')}</Formula>
+    </div>}
   </Shell>;
 }
 

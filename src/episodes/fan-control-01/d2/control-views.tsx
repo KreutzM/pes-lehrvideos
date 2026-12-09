@@ -20,12 +20,12 @@ export function IntegralView({id,...props}:SceneProps & {id:string}) {
   </Shell>;
   return <Shell {...props} title="Fehlerfläche und I-Speicher" foot="M2-PI · idealer Messwert am Tick · bleibende Last im Lehrversuch">
     <Plot id="d2-i-area" title="Aufsummierte Fehlerfläche" unit="rpm" xDomain={[0,c.T<=3?3:10]}
-      yDomain={[-100,400]} cursor={t} height={230} series={[Line(snap.history.e,'e','Fehler eₖ','closed')]} signedIntervals={errorRectangles(snap)}/>
+      yDomain={[-100,400]} cursor={t} xDivisions={c.T<=3?3:5} height={230} series={[Line(snap.history.e,'e','Fehler eₖ','closed')]} signedIntervals={errorRectangles(snap)}/>
     <Cards items={[{label:'Fehler eₖ',value:fmt(s.e,2)+' rpm'},{label:'P-Beitrag',value:fmt(part,4)},
       {label:'I-Speicher',value:fmt(s.I,4)},{label:'Tastgrad u',value:percent(s.u)}]}/>
     {id==='S06.02'?<Formula note="Flächenprinzip · A in rpm·s · Kᵢ in Duty/(rpm·s). Die digitale Rechnung folgt in der nächsten Szene.">{math('A = ∫ e(t) dt      ·      I = I{start} + K{i} · A')}</Formula>
       :id==='S06.03'?<><Formula>{math('v{k} = u{0} + P{k} + I{k}')}</Formula><Formula>{math('u{k} = clip(v{k}, 0, 1)')}</Formula></>
-      :id==='S06.05'?<Formula note="d = 600 rpm bleibt bestehen. Der I-Speicher liefert rund 20 Prozentpunkte zum Grundtastgrad.">{math('e{k} ≈ 0    ·    80 % − 60 % ≈ I{k} ≈ 0,2')}</Formula>
+      :id==='S06.05'?<Formula note="d = 600 rpm bleibt bestehen. Der I-Speicher liefert rund 20 Prozentpunkte zum Grundtastgrad.">{math('I{k} ≈ 80 % − 60 % = 20 Prozentpunkte')}</Formula>
       :<Formula note="Bei positiver Regelabweichung wächst die Fläche mit der Zeit.">{math('e{k} = r − y{k}')}</Formula>}
   </Shell>;
 }
@@ -87,8 +87,9 @@ export function TickView({id,stage,...props}:SceneProps & {id:string;stage:numbe
       {stage>=1&&<Formula>{math('ΔA{k} = T{a} · e{k}'+(stage>=2?' = '+fmt(cfg.Ta*s.e!,3)+' rpm·s':''))}</Formula>}
       {stage>=3&&<Formula>{math('ΔI{k} = K{i} · ΔA{k} = '+fmt(next-s.I,6)+'    ·    Kandidat für k+1')}</Formula>}
     </>:<>
-      <Formula note="Die bisherige Summe enthält nur abgeschlossene Intervalle.">{math('r = '+fmt(s.r)+' rpm    ·    e{k} = r − y{k}    ·    P{k} = K{p} · e{k}')}</Formula>
-      <Formula>{math('v{k} = u{0} + P{k} + I{k}    ·    u{k} = clip(v{k}, 0, 1)')}</Formula>
+      <Formula note="Mit dem gehaltenen Messwert: eₖ = r − yₖ. Der Speicher enthält abgeschlossene Intervalle.">{math('P{k} = K{p} · e{k}')}</Formula>
+      <Formula>{math('v{k} = u{0} + P{k} + I{k}')}</Formula>
+      <Formula>{math('u{k} = clip(v{k}, 0, 1)')}</Formula>
     </>}
   </Shell>;
 }
@@ -109,7 +110,7 @@ export function WindupView({id,stage,...props}:SceneProps & {id:string;stage:num
   const roles=['open','closed'] as const;
   const t=s.relativeSeconds;
   return <Shell {...props} title="Entladung nach dem Sollwertrücksprung" foot="M5 · v ist die Forderung, u der begrenzte Tastgrad · t ab Beginn des Versuchs">
-    <Plot id="d2-aw-n" title="Drehzahl n nach dem Sollwertrücksprung" unit="rpm" xDomain={[0,12]} yDomain={[1500,3700]} cursor={t} height={210} xDivisions={6} yDivisions={4}
+    <Plot id="d2-aw-n" title="Drehzahl n nach dem Sollwertrücksprung" unit="rpm" xDomain={[0,12]} yDomain={[1500,3700]} cursor={t} height={210} xDivisions={6} yDivisions={2}
       series={ss.map((q,i)=>Line(q.history.n,'n'+i,labels[i],roles[i]))}/>
     <Plot id="d2-aw-vu" title="Forderung v und Ausgabe u" unit="Duty" xDomain={[0,12]} yDomain={[0,4]} cursor={t} height={266} xDivisions={6} yDivisions={4} valueDigits={3}
       series={[Line(ss[0].history.v,'v0','v ohne AW','demand'),
