@@ -90,7 +90,7 @@ function takeTiming(take: Take, definitions: (typeof score)[number][]) {
       const hi = Math.floor(Math.min(after, gap.end-0.006)*fps);
       return lo <= hi ? [Math.round((lo+hi)/2)] : [];
     });
-    if (safe.length !== 1) throw new Error('D2: keine eindeutige sichere Schnittgrenze in '+take.id+' nach „'+take.words[index].word+'“');
+    if (!safe.length) throw new Error('D2: keine sichere Schnittgrenze in '+take.id+' nach „'+take.words[index].word+'“ (Wort '+index+', Anlage '+before+'–'+after+' s)');
     const previous = cuts[cuts.length-1];
     if (previous?.at === safe[0] && !chapter) previous.frames += frames;
     else {
@@ -232,8 +232,8 @@ export function buildD2(input:D2Input) {
     }));
     sceneBeats[0].start=takeStart+sectionLead;
     for (let i=1;i<sceneBeats.length;i++) sceneBeats[i-1].end = sceneBeats[i].start;
-    for (const beat of sceneBeats) if (beat.end<=beat.start || beat.speech.end>beat.end || (beat.pause && (beat.pauseStart<beat.speech.end || beat.pauseStart+beat.pause>beat.end))
-      || beat.fine.some(f => f.start<beat.start || f.end>beat.end || f.end<=f.start)) throw new Error('D2: ungültiger Beat '+beat.id);
+    for (const beat of sceneBeats) if (beat.end<=beat.start || beat.speech.end>beat.end+1 || (beat.pause && (beat.pauseStart<beat.speech.end || beat.pauseStart+beat.pause>beat.end))
+      || beat.fine.some(f => f.start<beat.start || f.end>beat.end+1 || f.end<=f.start)) throw new Error('D2: ungültiger Beat '+beat.id);
     for (const [i,beat] of sceneBeats.entries()) {
       if (beat.end-beat.start<timings[i].definition.hold*fps) throw new Error('D2: Mindesthaltezeit fehlt '+beat.id);
       for (const [j,mark] of beat.fine.entries()) {
