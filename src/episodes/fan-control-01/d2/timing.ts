@@ -231,7 +231,11 @@ export function buildD2(input:D2Input) {
       phrases:Object.fromEntries((extraPhrases[definition.id]??[]).map(phrase => [phrase,takeStart+startWord(words[phraseIndices(words,phrase)[0]])])),
     }));
     sceneBeats[0].start=takeStart+sectionLead;
-    for (let i=1;i<sceneBeats.length;i++) sceneBeats[i-1].end = sceneBeats[i].start;
+    for (let i=1;i<sceneBeats.length;i++) {
+      const current=sceneBeats[i],previous=sceneBeats[i-1];
+      if(current.id==='S09.03') current.start=previous.pauseStart+previous.pause;
+      previous.end=current.start;
+    }
     for (const beat of sceneBeats) if (beat.end<=beat.start || beat.speech.end>beat.end+1 || (beat.pause && (beat.pauseStart<beat.speech.end || beat.pauseStart+beat.pause>beat.end))
       || beat.fine.some(f => f.start<beat.start || f.end>beat.end+1 || f.end<=f.start)) throw new Error('D2: ungültiger Beat '+beat.id);
     for (const [i,beat] of sceneBeats.entries()) {

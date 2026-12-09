@@ -11,7 +11,7 @@ import type {SegmentId} from '../timeline';
 import {Cards,Panel,Shell,col,fmt} from '../visuals';
 import type {SceneProps} from '../visuals';
 import {Board,PBoard} from './boards';
-import {IntegralView,ThreeClocks,TickView,TransferView,WindupView} from './control-views';
+import {BandReview,IntegralView,ThreeClocks,TickView,TransferView,WindupView} from './control-views';
 import {direction} from './direction';
 import {PwmPreview,Tacho} from './measurement';
 import {buildD2} from './timing';
@@ -47,7 +47,9 @@ function BeatScene({beat,longText}:{beat:TimedBeat;longText:boolean}) {
       if(cursor.beat==='high-ticks'||cursor.beat==='high-poles') return <HighGain {...props} poles={cursor.beat==='high-poles'}
         stage={frame>=beat.phrases['Beide wechseln das Vorzeichen']?3:stage}/>;
       return <LegacyScene {...props}/>;
-    case 'S06': return cursor.beat.startsWith('m4-')?<LegacyScene {...props}/>:<IntegralView {...props} id={id}/>;
+    case 'S06':
+      if (id==='S06.08') return <BandReview {...props} stage={stage}/>;
+      return cursor.beat.startsWith('m4-')?<LegacyScene {...props}/>:<IntegralView {...props} id={id}/>;
     case 'S07':
       if(id==='S07.01') return <ThreeClocks {...props} stage={['fünfundzwanzig Millisekunden','fünfzig Millisekunden'].filter(x=>frame>=beat.phrases[x]).length}/>;
       if(id==='S07.07') return <Board {...props} title="Vorzeichen und kohärenter Messwert"

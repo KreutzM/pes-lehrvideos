@@ -1,6 +1,7 @@
 import {controllerStep, scenarios} from '../../../models/fan-control/index';
 import {episodeSnapshots} from '../adapter';
-import {errorRectangles, normalizedResponse} from '../metrics';
+import {M4ReviewPlot} from '../M4ReviewPlot';
+import {errorRectangles, kiMetrics, normalizedResponse} from '../metrics';
 import {Cards, Formula, Line, Panel, Plot, Scope, Shell, col, fmt, percent} from '../visuals';
 import type {SceneProps} from '../visuals';
 import {Board, math} from './boards';
@@ -26,6 +27,21 @@ export function IntegralView({id,...props}:SceneProps & {id:string}) {
       :id==='S06.03'?<><Formula>{math('v{k} = u{0} + P{k} + I{k}')}</Formula><Formula>{math('u{k} = clip(v{k}, 0, 1)')}</Formula></>
       :id==='S06.05'?<Formula note="d = 600 rpm bleibt bestehen. Der I-Speicher liefert rund 20 Prozentpunkte zum Grundtastgrad.">{math('e{k} ≈ 0    ·    80 % − 60 % ≈ I{k} ≈ 0,2')}</Formula>
       :<Formula note="Bei positiver Regelabweichung wächst die Fläche mit der Zeit.">{math('e{k} = r − y{k}')}</Formula>}
+  </Shell>;
+}
+
+export function BandReview({stage,...props}:SceneProps & {stage:number}) {
+  const snapshots=episodeSnapshots(props.cursor);
+  const selected=stage===0?[]:stage===1?[1]:[0,1,2];
+  return <Shell {...props} title="Vom letzten Außentick zum Verbleib im Band"
+    foot="M4 · diskrete Abtastwerte bis 20 s · Bandgrenzen 1764 und 1836 rpm">
+    <M4ReviewPlot snapshots={snapshots} zoom={false} stage={stage} markers={selected}/>
+    <Cards items={snapshots.map((s,i)=>{
+      const m=kiMetrics(s);
+      return {label:['Kᵢ = 1/12000','Kᵢ = 1/1200','Kᵢ = 1/300'][i],
+        value:selected.includes(i)?fmt(m.inside,2)+' s':'—',
+        note:selected.includes(i)?'Letzter Außentick: '+fmt(m.lastOutside,2)+' s':'Tickpaar folgt'};
+    })}/>
   </Shell>;
 }
 
@@ -68,7 +84,7 @@ export function TickView({id,stage,...props}:SceneProps & {id:string;stage:numbe
           <text x="270" y="209">k</text><text x="1080" y="209">k+1</text>
         </g>
       </svg>
-      {stage>=1&&<Formula>{math('ΔA{k} = T{a} · e{k} = '+fmt(cfg.Ta*s.e!,3)+' rpm·s')}</Formula>}
+      {stage>=1&&<Formula>{math('ΔA{k} = T{a} · e{k}'+(stage>=2?' = '+fmt(cfg.Ta*s.e!,3)+' rpm·s':''))}</Formula>}
       {stage>=3&&<Formula>{math('ΔI{k} = K{i} · ΔA{k} = '+fmt(next-s.I,6)+'    ·    Kandidat für k+1')}</Formula>}
     </>:<>
       <Formula note="Die bisherige Summe enthält nur abgeschlossene Intervalle.">{math('r = '+fmt(s.r)+' rpm    ·    e{k} = r − y{k}    ·    P{k} = K{p} · e{k}')}</Formula>

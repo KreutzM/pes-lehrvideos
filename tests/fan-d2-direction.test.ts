@@ -86,6 +86,7 @@ test('D2 preserves causal tacho, I-memory, clipping and question boundaries',()=
   assert.equal(episodeSnapshots(at('S08.05a',endClip))[0].state.u.toFixed(6),'0.975039');
   assert.equal(at('S08.05b',get('S08.05b').end-1).T,13);
   assert.equal(at('S09.03').beat,'aw-question');
+  assert.ok(get('S09.03').start < get('S09.03').speech.start);
   assert.equal(at('S09.03',get('S09.03').end-1).beat,'aw-question');
   assert.equal(at('S09.04').beat,'aw-answer');
 });
