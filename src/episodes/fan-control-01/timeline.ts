@@ -33,7 +33,7 @@ export const beats:Readonly<Record<SegmentId,readonly Beat[]>>=Object.freeze({
   S03:[b('first-edge',15,'move',m6,0,.025),b('first-reference',5,'hold',m6,.025),
     b('second-edge',15,'move',m6,.025,.05,'left'),b('predict-rpm',5,'question',m6,.05),
     b('rpm',10,'formula',m6,.05),b('ticks',8,'formula',m6,.05),b('wrap',10,'formula',m6,.05),
-    b('median',8,'hold',m6,.05),b('timeout',8,'hold',m6,.05),b('rotation',6,'move',m6,.05,.1)],
+    b('timeout',8,'hold',m6,.05),b('median',8,'hold',m6,.05),b('rotation',6,'move',m6,.05,.1)],
   // All S04 sub-beats and cursor values are delegated to the accepted timeline.
   S04:[],
   S05:[b('p-formula',10,'formula',p,1,1,'left'),b('p-response',12,'move',p,1,11),

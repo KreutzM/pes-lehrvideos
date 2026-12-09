@@ -1,4 +1,5 @@
 import {episodeSnapshots} from './adapter';
+import {scenarios} from '../../models/fan-control/index';
 import {highGain} from './metrics';
 import type {Snapshot} from './metrics';
 import {Shell,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,roles,col} from './visuals';
@@ -32,6 +33,8 @@ function HighTicks({snapshots}:{snapshots:readonly Snapshot[]}){
 export function Scene05(props:SceneProps){
   const c=props.cursor,ss=episodeSnapshots(c),s=ss[0].state,t=s.relativeSeconds;
   const high=c.beat.startsWith('high-');
+  const pcfg=scenarios['M2-P'];
+  const eInf=ss.length>1?ss[1].state.d/(1+pcfg.K*pcfg.kp):0;
   const compare=c.beat==='m3'||c.beat==='m3-end';
   const lines=ss.map((snap,i)=>Line(snap.history.n,'n'+i,high?highLabels[i]:compare?gains[i]:i===0?'Offen':'P-Regler',high||compare?roles[i]:i===0?'open':'proportional'));
   return <Shell {...props} title="P-Regler: Fehlerhöhe wird Stellgröße" foot={high?'M3-H · eigener Versuch · d = 100 rpm · Tₐ = 50 ms · Ki = 0':'M2 / M3 · ideale, am Reglertick gehaltene Istwerte · Ki = 0'}>
@@ -42,11 +45,11 @@ export function Scene05(props:SceneProps){
     </>:c.beat==='p-response'||c.beat==='equilibrium'?<>
       <Plot id="s05-p" title="Gleiche Störung · offene Steuerung und P-Regler" unit="rpm" xDomain={[0,10]} yDomain={[1100,1900]} cursor={t} height={300}
         series={[...lines,Line(ss[1].history.r,'r','Soll r','target')]}/>
-      {c.beat==='equilibrium'?<Formula note="Im ungesättigten Gleichgewicht mit r = K·u₀. Hier verbleibt ein Fehler.">e∞ = d / (1 + K·Kp) = {fmt(ss[1].state.e)} rpm</Formula>:
+      {c.beat==='equilibrium'?<Formula note="Im ungesättigten Gleichgewicht mit r = K·u₀. Hier verbleibt ein Fehler.">e∞ = d / (1 + K·Kp) = {fmt(eInf)} rpm</Formula>:
         <Cards items={[{label:'P-Regler · Drehzahl',value:fmt(ss[1].state.n)+' rpm'},{label:'Fehler eₖ',value:fmt(ss[1].state.e)+' rpm'},{label:'u',value:percent(ss[1].state.u)}]}/>}
-      {c.beat==='equilibrium'&&<Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>n∞ = K·(u₀ + Kp·e∞) − d · u ≈ {percent(ss[1].state.u)} · n ≈ {fmt(ss[1].state.n)} rpm</div></Panel>}
+      {c.beat==='equilibrium'&&<Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>Analytisch: n∞ = {fmt(pcfg.initialR-eInf)} rpm · bei t = 10 s: eₖ ≈ {fmt(ss[1].state.e)} rpm, u ≈ {percent(ss[1].state.u)}</div></Panel>}
     </>:compare?<>
-      <Plot id="s05-m3" title="M3 · nur Kp wird verändert" unit="rpm" xDomain={[0,10]} yDomain={[1100,1900]} cursor={t} height={350} series={[...lines,Line(ss[0].history.r,'r','Soll r','target')]}/>
+      <Plot id="s05-m3" title="M3 · neuer Versuch: nur Kp verändert" unit="rpm" xDomain={[0,10]} yDomain={[1100,1900]} cursor={t} height={350} series={[...lines,Line(ss[0].history.r,'r','Soll r','target')]}/>
       <Cards items={ss.map((snap,i)=>({label:gains[i],value:fmt(snap.state.e)+' rpm',note:c.beat==='m3-end'?'Verbleibender Fehler':'Aktueller Fehler eₖ'}))}/>
       <Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>Gleiche Last d = {fmt(s.d)} rpm · gleiche Skala · keine Änderung von Ki.</div></Panel>
     </>:c.beat==='high-reset'||c.beat==='high-predict'?<>

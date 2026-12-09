@@ -7,23 +7,23 @@ export function Scene03(props:SceneProps){
   const c=props.cursor,snap=episodeSnapshots(c)[0],s=snap.state;
   const measure=s.currentMeasurement;
   const ms=fmt(s.globalSeconds*1000,2);
-  const scope=<Scope cursor={c} snapshot={snap} kind="tacho" start={0} end={.1} unit="ms" title="Tacho · zwei Perioden pro Umdrehung" height={215}/>;
+  const scope=<Scope cursor={c} snapshot={snap} kind="tacho" start={0} end={.1} unit="ms" title="Tacho · zwei Perioden pro Umdrehung" height={215} edgeBracket/>;
   const rig=['first-edge','first-reference','second-edge','predict-rpm','rotation'].includes(c.beat);
   const count=timerDelta(65000,24464,65536,25000);
   const stale=c.beat==='timeout'?measurementAt(measurementTimeline([{time:.025},{time:.05}],.3),.3):null;
   return <Shell {...props} title="Tacho: von zwei Flanken zur Drehzahl" foot="Idealisierter Winkel-Tacho · kein realer Sensorinnenaufbau">
     {rig?<>
-      <Rig cursor={c} snapshot={snap} phaseMark height={280}>
+      <Rig cursor={c} snapshot={snap} phaseMark height={380}>
         {c.beat==='predict-rpm'?<Panel style={{borderLeft:'6px solid '+col.accent}}>
           <div data-fit style={{fontSize:30,color:col.accent}}>Denkpause · zwei Perioden pro Umdrehung</div>
           <div data-fit style={{fontSize:40,marginTop:16}}>25 ms zwischen gleichen Flanken: welche Drehzahl?</div>
         </Panel>:
-          <Panel><div data-fit style={{fontSize:34}}>Modellzeit T = {ms} ms</div><div data-fit style={{fontSize:34,marginTop:14}}>{c.beat==='rotation'?'Zeitlupe ≈ 1:120':'Zeitlupe ≈ 1:600'}</div>
-            <div data-fit style={{fontSize:32,color:col.muted,marginTop:14}}>{c.beat==='first-reference'?'Erste steigende Flanke: nur Referenz.':'Jede halbe Umdrehung: eine steigende Flanke.'}</div>
+          <Panel><div data-fit style={{fontSize:34}}>Modellzeit T = {ms} ms</div><div data-fit style={{fontSize:34,marginTop:14}}>{c.mode!=='move'?'Freeze · keine Modellzeitänderung':c.beat==='rotation'?'Zeitlupe ≈ 1:120':'Zeitlupe ≈ 1:600'}</div>
+            <div data-fit style={{fontSize:32,color:col.muted,marginTop:14}}>{c.beat==='first-reference'?'Erste beobachtete steigende Flanke: nur Referenz.':'Jede halbe Umdrehung: eine steigende Flanke.'}</div>
           </Panel>}
+        <Panel style={{padding:16}}><div data-fit style={{fontSize:32}}>Tacho: {s.tachoLevel?'HIGH':'LOW'} · θ = {fmt(((s.theta*180/Math.PI)%360+360)%360,1)}°</div><div data-fit style={{fontSize:30,color:col.muted,marginTop:8}}>{props.longText?'Offene Kreise: feste Winkelreferenzen der steigenden Flanken. Fallende Flanken sind keine weiteren Perioden.':'○ Winkelreferenzen: steigende Flanken. Fallende zählen nicht.'}</div></Panel>
       </Rig>
       {scope}
-      <Panel style={{padding:14}}><div data-fit style={{fontSize:30}}>Nur steigende Flanken zählen. Fallende Flanken sind keine zusätzlichen Perioden.</div></Panel>
     </>:c.beat==='rpm'?<>
       {scope}
       <Formula note="Δt ist die Zeit zwischen gleichgerichteten Flanken. Bei veränderlichem n ergibt sich das Zeitmittel des Intervalls.">n = 60 / (2 · 0,025 s) = {fmt(measure.y)} rpm</Formula>

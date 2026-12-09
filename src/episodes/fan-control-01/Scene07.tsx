@@ -32,13 +32,13 @@ export function Scene07(props:SceneProps){
     </>:<>
       <Cards items={[{label:'Soll r',value:fmt(s.r)+' rpm'},{label:'Gehaltenes yₖ',value:fmt(s.y)+' rpm'},{label:'Fehler eₖ',value:fmt(s.e)+' rpm'}]}/>
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
-        <Panel height={260}>
+        <Panel height={285}>
           <div data-fit style={{fontSize:34,color:col.accent}}>1 · Alter Speicher Iₖ = {fmt(s.I,4)}</div>
           <div data-fit style={{fontSize:42,marginTop:16}}>uₖ = {percent(s.u)}</div>
           <div data-fit style={{fontSize:32,marginTop:12}}>uₖ = clip(u₀ + Pₖ + Iₖ, 0, 1)</div>
           <div data-fit style={{fontSize:30,color:col.muted,marginTop:12}}>{props.longText?'Aktuelle Ausgabe verwendet ausschließlich den alten Integratorspeicher.':'Ausgabe nutzt den alten Speicher.'}</div>
         </Panel>
-        <Panel height={260} style={{border:'3px solid '+(stage===1?col.accent:col.border)}}>
+        <Panel height={285} style={{border:'3px solid '+(stage===1?col.accent:col.border)}}>
           {stage>=1?<svg width="810" height="210" role="img" aria-label="Rechteck des gehaltenen Fehlers über einen Reglerzeitschritt">
             <g fontSize="30" fill={col.text}>
               <text x="20" y="32">2 · Rechteck: eₖ · Tₐ</text>

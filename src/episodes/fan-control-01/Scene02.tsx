@@ -9,26 +9,34 @@ export function Scene02(props:SceneProps){
     series={[Line(snap.history.n,'n','Drehzahl n','closed')]}/>;
   return <Shell {...props} title="Vom PWM-Signal zur mechanischen Bewegung">
     {c.beat==='wiring'?<>
-      <Rig cursor={c} snapshot={snap} height={320}>
-        <Panel><div data-fit style={{fontSize:36,fontWeight:700}}>Motorelektronik · Blackbox</div><div data-fit style={{marginTop:16,fontSize:32,color:col.muted}}>Keine Rekonstruktion des Innenaufbaus.</div></Panel>
-        <Panel><div data-fit style={{fontSize:34}}>Vier getrennte Leitungsrollen</div></Panel>
+      <Rig cursor={c} snapshot={snap} height={500}>
+        <Panel><div data-fit style={{fontSize:36,fontWeight:700}}>Motorelektronik · Blackbox</div><div data-fit style={{marginTop:8,fontSize:32,color:col.muted}}>{props.longText?'Schematische Leitungsrollen, kein nachgebildeter elektrischer Innenaufbau.':'Vier getrennte Leitungsrollen'}</div></Panel>
+        <svg width="880" height="330" role="img" aria-label="Versorgung und Bezugspotential separat von PWM-Eingang und Tachoausgang" style={{background:col.panel,borderRadius:12}}>
+          <g fontSize="30" fill={col.text}>
+            {['Versorgung','Bezugspotential','PWM-Eingang','Tachoausgang'].map((label,i)=><g key={label}>
+              <text x="20" y={65+i*74}>{label}</text>
+              <path d={'M320 '+(54+i*74)+' H680'} fill="none" stroke={i<2?col.amber:col.accent} strokeDasharray={i<2?'4 9':undefined} strokeWidth="5"/>
+              {i>=2&&<path d={i===2?'M660 190 L680 202 L660 214':'M340 264 L320 276 L340 288'} stroke={col.accent} strokeWidth="4" fill="none"/>}
+            </g>)}
+            <rect x="680" y="12" width="188" height="308" rx="8" fill={col.background} stroke={col.border}/>
+            <text x="774" y="170" textAnchor="middle">Lüfter</text>
+          </g>
+        </svg>
       </Rig>
-      <svg width="1760" height="242" role="img" aria-label="Vier schematische Leitungsrollen, Versorgung und Signal getrennt" style={{background:col.panel,borderRadius:12}}>
-        <g fontSize="32" fill={col.text}>
-          {['Versorgung','Bezugspotential','PWM-Steuereingang','Tachoausgang'].map((label,i)=><g key={label}>
-            <text x="42" y={42+i*52}>{label}</text><path d={'M 490 '+(30+i*52)+' H 1240'} fill="none" stroke={i<2?col.amber:col.accent} strokeDasharray={i<2?'4 9':undefined} strokeWidth="5"/>
-            {i>=2&&<path d={i===2?'M1220 122 L1240 134 L1220 146':'M510 174 L490 186 L510 198'} stroke={col.accent} strokeWidth="4" fill="none"/>}
-          </g>)}
-          <rect x="1240" y="12" width="490" height="218" rx="12" fill={col.background} stroke={col.border}/><text x="1485" y="111" textAnchor="middle">Lüfter</text><text x="1485" y="157" textAnchor="middle">schematisch</text>
-        </g>
-      </svg>
     </>:c.beat==='pwm'?<>
       <Cards items={[{label:'PWM-Frequenz',value:'25 kHz'},{label:'Periode',value:'40 µs'},{label:'Tastgrad u',value:percent(s.u)}]}/>
-      <Scope cursor={c} snapshot={snap} kind="pwm" start={1} end={1.00004} unit="µs" title="Idealisierter logischer PWM-Eingang" height={260}/>
+      <Scope cursor={c} snapshot={snap} kind="pwm" start={1} end={1.00004} unit="µs" title="M1 · Beispiel u = 60 % · 24 µs HIGH / 16 µs LOW" height={260}/>
       <Formula note="Versorgung bleibt getrennt. Das Signal ist keine Messung des Motorstroms.">24 µs HIGH + 16 µs LOW = 40 µs</Formula>
     </>:c.beat==='inertia'?<>
-      <Rig cursor={c} snapshot={snap} height={320}>
-        <Panel><div data-fit style={{fontSize:34}}>M1 · neuer Versuch, linksseitiger Startzustand</div><div data-fit style={{fontSize:42,marginTop:12}}>{fmt(s.n)} rpm · {percent(s.u)}</div></Panel>
+      <Rig cursor={c} snapshot={snap} height={420}>
+        <Panel style={{padding:18}}><div data-fit style={{fontSize:34,color:col.accent}}>Neustart M1 · T = 1 s links</div><div data-fit style={{fontSize:38,marginTop:6}}>{fmt(s.n)} rpm · {percent(s.u)}</div><div data-fit style={{fontSize:30,color:col.muted}}>Vor dem neuen Tastgradsprung</div></Panel>
+        <svg width="880" height="226" role="img" aria-label="Schematische entgegengesetzte Momentenrichtungen um die Welle" style={{background:col.panel,borderRadius:12}}>
+          <circle cx="440" cy="112" r="44" fill={col.background} stroke={col.muted} strokeWidth="4"/>
+          <circle cx="440" cy="112" r="9" fill={col.text}/>
+          <path d="M440 35 A77 77 0 0 1 517 112 L502 92 M517 112 L532 92" fill="none" stroke={col.accent} strokeWidth="7"/>
+          <path d="M440 189 A77 77 0 0 1 363 112 L348 132 M363 112 L378 132" fill="none" stroke={col.amber} strokeWidth="7"/>
+          <g fontSize="30" fill={col.text}><text x="550" y="85">Motormoment</text><text x="20" y="155">Lastmoment</text><text x="440" y="217" textAnchor="middle" fill={col.muted}>Richtungen schematisch · keine Momentwerte</text></g>
+        </svg>
       </Rig>
       <Formula note="Drehmomentüberschuss beschleunigt; Trägheit verhindert einen Drehzahlsprung. Keine Momentwerte vorgegeben.">J · dω/dt = M<sub>Motor</sub> − M<sub>Last</sub></Formula>
     </>:<>

@@ -1,4 +1,5 @@
 import {episodeSnapshots} from './adapter';
+import {revealStage} from './review-regie';
 import {normalizedResponse} from './metrics';
 import {Shell,Rig,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,col} from './visuals';
 import type {SceneProps} from './visuals';
@@ -21,13 +22,22 @@ export function Scene09(props:SceneProps){
         <Formula note="Gegenbeispiel M5: absichtlich unerreichbares Ziel im Lehrmodell; die lineare Skalierung gilt nicht bei Sättigung.">v = {fmt(snap.state.v,2)} → u = {fmt(snap.state.u,2)}</Formula>
         <Cards items={[{label:'Sollwert r',value:fmt(snap.state.r)+' rpm'},{label:'Physikalische Stellgröße',value:percent(snap.state.u)}]}/>
       </>:<>
-        <Rig cursor={c} snapshot={snap} height={300}>
+        <Rig cursor={c} snapshot={snap} height={410}>
           <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>Drei Uhren, drei Aufgaben</div><div data-fit style={{fontSize:34,marginTop:12}}>PWM: Steuersignal<br/>Tacho: Bewegung erfassen<br/>Tₐ: Regelrechnung ausführen</div></Panel>
         </Rig>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16}}>
-          {['Stellgröße u','Mechanische Trägheit','Messwert yₖ','Fehlergedächtnis I'].map((label,i)=><Panel key={label} height={175} style={{borderTop:'4px solid '+(i===3?col.amber:col.accent)}}><div data-fit style={{fontSize:30,color:col.muted}}>{i+1}</div><div data-fit style={{fontSize:38,marginTop:12}}>{label}</div></Panel>)}
-        </div>
-        <Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>Rückkopplung verbindet diese vier Schritte.</div></Panel>
+        <svg width="1760" height="200" role="img" aria-label="Stellgröße, Trägheit, Messwert und Fehlergedächtnis als geschlossene Rückkopplung" style={{background:col.panel,borderRadius:12}}>
+          <defs><marker id="s09-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill={col.accent}/></marker></defs>
+          {['Stellgröße u','Mechanische Trägheit','Messwert yₖ','Fehlergedächtnis I'].map((label,i)=>{
+            const x=20+i*445,active=revealStage(c.beatFrame,[90,180,270])===i;
+            return <g key={label}>
+              <rect x={x} y="14" width="385" height="82" rx="8" stroke={active?col.accent:col.border} strokeWidth={active?5:2} fill={col.background}/>
+              <text x={x+192.5} y="65" textAnchor="middle" fontSize="32" fill={col.text}>{label}</text>
+              {i<3&&<path d={'M'+(x+385)+' 55 H'+(x+445)} stroke={col.accent} strokeWidth="4" markerEnd="url(#s09-arrow)"/>}
+            </g>;
+          })}
+          <path d="M1547.5 96 V165 H212.5 V96" fill="none" stroke={col.accent} strokeWidth="4" markerEnd="url(#s09-arrow)"/>
+          <text x="880" y="153" textAnchor="middle" fill={col.text} fontSize="30">Rückkopplung · r − yₖ bestimmt den neuen Reglerbeitrag</text>
+        </svg>
       </>}
   </Shell>;
 }

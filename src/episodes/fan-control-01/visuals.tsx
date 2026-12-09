@@ -51,7 +51,7 @@ export function Shell({cursor,title,children,foot,longText}:SceneProps&{title:st
   });
   return <ScientificCanvas width={width} height={height}>
     <div ref={content} style={{width:1760,height:790,position:'relative',flexShrink:0}}>
-      <ScientificTitle eyebrow={cursor.segment.id==='TITLE'||cursor.segment.id==='SOURCES'?'Lüfterregelung verstehen':cursor.segment.id+' · '+(longText?'Illustratives, nicht kalibriertes Lehrmodell':'Illustratives Lehrmodell')} title={title}/>
+      <ScientificTitle eyebrow={cursor.segment.id==='TITLE'||cursor.segment.id==='SOURCES'?'Lüfterregelung verstehen':cursor.segment.id+' · '+(longText?'Illustratives, nicht kalibriertes Lehrmodell':'Illustratives Lehrmodell')+(cursor.scenarios.length&&cursor.mode!=='move'?' · Modellzeit eingefroren':'')} title={title}/>
       <div data-stage style={{position:'absolute',top:118,left:0,width:1760,height:610,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
       <div data-fit data-foot style={{position:'absolute',top:744,left:0,right:0,height:46,fontSize:30,color:col.muted,borderTop:'2px solid '+col.grid,paddingTop:6,boxSizing:'border-box'}}>{foot??'Simulation · keine Messung an einem realen Lüfter'}</div>
     </div>
@@ -90,18 +90,28 @@ export function Plot(props:Omit<SignalPlotProps,'locale'|'missingLabel'|'width'|
 export function Rig({cursor,snapshot,children,phaseMark=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;height?:number}){
   const perspective=phaseMark?0:1-smooth(cursor.localFrame/240);
   const framing={height,zoom:(height-42)/4.3,pitch:.29*perspective,yaw:-.38*perspective,clockTop:0,infoTop:0,infoHeight:0};
-  const pose=rotorPose(cursor,snapshot.id,snapshot.state);
+  const initialPose=rotorPose(cursor,snapshot.id,snapshot.state);
+  const pose=phaseMark&&cursor.localFrame===0?{theta:initialPose.theta,resolved:true}:initialPose;
+  const radius=framing.zoom*1.12,cx=440,cy=height/2;
+  const px=cx+radius*Math.cos(pose.theta),py=cy-radius*Math.sin(pose.theta);
   return <div style={{height,position:'relative',flexShrink:0}}>
     <FanRigSingle pose={pose} framing={framing} phaseMark={phaseMark}/>
+    {phaseMark&&pose.resolved&&<svg width="880" height={height} style={{position:'absolute',left:0,top:0}} role="img" aria-label="Modellphase und feste Winkelreferenzen für steigende Flanken">
+      <circle cx={cx} cy={cy} r={radius} fill="none" stroke={col.text} strokeWidth="2" strokeDasharray="5 8"/>
+      {[cx-radius,cx+radius].map(x=><circle key={x} cx={x} cy={cy} r="12" stroke={col.text} strokeWidth="3" fill={col.background}/>)}
+      <line x1={cx} y1={cy} x2={px} y2={py} stroke={col.background} strokeWidth="13"/>
+      <line x1={cx} y1={cy} x2={px} y2={py} stroke={col.accent} strokeWidth="7"/>
+      <circle cx={px} cy={py} r="9" fill={col.accent} stroke={col.background} strokeWidth="3"/>
+    </svg>}
     <div style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
     <div data-fit style={{position:'absolute',left:16,top:10,width:245,fontSize:30,color:col.muted}}>{pose.resolved?'Modellphase θ':<>Rotorunschärfe<br/>(schematisch)</>}</div>
   </div>;
 }
 
 /** Exact event edges, not video-frame samples. Separate local window units. */
-export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number}){
+export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4,edgeBracket=false}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number;edgeBracket?:boolean}){
   const x=(T:number)=>126+(T-start)/(end-start)*(width-210);
-  const top=70,bottom=height-45;
+  const top=edgeBracket?105:70,bottom=height-45;
   const model=fanModel(snapshot.id);
   const through=Math.min(snapshot.state.globalSeconds,end);
   const active=through>=start;
@@ -110,6 +120,8 @@ export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,heig
   const events=active&&kind!=='sample'?(kind==='pwm'?
     (through===snapshot.state.globalSeconds?episodeSignals(cursor,snapshot.id,start):model.signalWindow(start,through,side)).pwm:
     model.eventWindow(start,through,side).tacho.map(e=>({time:e.time,level:e.kind==='rising'?1:0}))):[];
+  const rising=kind==='tacho'?events.filter(e=>e.level===1):[];
+  const pair=edgeBracket&&rising.length>=2?rising.slice(0,2):null;
   let level:number=initial?(kind==='pwm'?initial.pwmLevel:initial.tachoLevel):0;
   let path=active?'M '+x(start)+' '+(level?top:bottom):'';
   for(const event of events){level=event.level;path+=' H '+x(event.time)+' V '+(level?top:bottom);}
@@ -129,7 +141,11 @@ export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,heig
       <path d={'M '+x(start)+' '+bottom+' H '+x(end)} stroke={col.muted} fill="none" strokeWidth="2"/>
       {kind==='sample'?sampleTicks.map(T=><g key={T}><line x1={x(T)} x2={x(T)} y1={top} y2={bottom} stroke={col.accent} strokeWidth="5"/><circle cx={x(T)} cy={top} r="7" fill={col.accent}/></g>):
         <path d={path} fill="none" stroke={col.accent} strokeWidth="5"/>}
-      {kind==='tacho'&&events.filter(e=>e.level===1).map(e=><circle key={e.time} cx={x(e.time)} cy={top} r="7" fill={col.text}/>)}
+      {rising.map(e=><circle key={e.time} cx={x(e.time)} cy={top} r="7" fill={col.text}/>)}
+      {pair&&<g stroke={col.text} strokeWidth="3" fill="none">
+        <path d={'M '+x(pair[0].time)+' '+(top-8)+' V 70 H '+x(pair[1].time)+' V '+(top-8)}/>
+        <text x={(x(pair[0].time)+x(pair[1].time))/2} y="62" textAnchor="middle" stroke="none" fill={col.text}>Δt = {fmt((pair[1].time-pair[0].time)*1000)} ms</text>
+      </g>}
       {active&&<line x1={x(through)} x2={x(through)} y1={top-13} y2={bottom} stroke={col.text} strokeDasharray="3 7" strokeWidth="2"/>}
     </g>
   </svg>;
