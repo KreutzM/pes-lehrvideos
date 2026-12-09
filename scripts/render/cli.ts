@@ -53,12 +53,20 @@ async function main() {
     if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
     const probe = JSON.parse(command('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output]));
     verifyStreams(job, probe.streams);
-    if (job.s04Narration) {
+    if (job.s04Narration || job.episodeNarration) {
       const meter = spawnSync('ffmpeg', ['-nostdin', '-hide_banner', '-nostats', '-i', output,
         '-map', '0:a:0', '-af', 'ebur128=framelog=verbose:peak=true', '-f', 'null', '-'],
       {cwd: root, encoding: 'utf8'});
       if (meter.error || meter.status !== 0) throw new Error('S04-AAC-Pegelmessung fehlgeschlagen.');
       verifyNarratedPeak(meter.stderr);
+      if(job.episodeNarration && job.frameStart===0 && job.frameEnd===job.durationInFrames-1){
+        if(/True peak:\s+Peak:\s+-inf dBFS/.test(meter.stderr))throw new Error('Vollständige Episode ist stumm.');
+        for(const interval of job.episodeNarration.intervals){
+          const scan=spawnSync('ffmpeg',['-nostdin','-hide_banner','-ss',String(interval.start/job.fps),'-t',String((interval.end-interval.start)/job.fps),'-i',output,'-map','0:a:0','-af','volumedetect','-f','null','-'],{cwd:root,encoding:'utf8'});
+          const peak=/max_volume:\s*(-?\d+(?:\.\d+)?) dB/.exec(scan.stderr);
+          if(scan.error||scan.status!==0||!peak||Number(peak[1]) < -60)throw new Error('Episode-Passage im Render stumm oder fehlt: '+interval.id);
+        }
+      }
     }
   }, snapshot);
   console.log((result.reused ? 'Verifiziert wiederverwendet: ' : 'Veröffentlicht: ') + options.out);

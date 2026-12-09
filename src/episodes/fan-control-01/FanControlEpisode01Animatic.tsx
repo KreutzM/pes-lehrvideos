@@ -15,8 +15,8 @@ import {Scene08} from './Scene08';
 import {Scene09} from './Scene09';
 
 export type AnimaticProps={longText:boolean};
-function Title(props:SceneProps){
-  return <Shell {...props} title="Lüfterregelung verstehen" foot="Stumme diagnostische Animatic · keine Publikationsfreigabe">
+export function Title(props:SceneProps&{narrated?:boolean}){
+  return <Shell {...props} title="Lüfterregelung verstehen" foot={props.narrated?"Vertonte diagnostische Reviewfassung · keine Publikationsfreigabe":"Stumme diagnostische Animatic · keine Publikationsfreigabe"}>
     <Panel height={470} style={{padding:64,display:'flex',flexDirection:'column',justifyContent:'center',borderLeft:'6px solid '+col.accent}}>
       <div data-fit style={{fontSize:76,fontWeight:700,lineHeight:1.3}}>Vom PWM-Signal<br/>zum digitalen PI-Regler</div>
       <div data-fit style={{fontSize:38,color:col.muted,marginTop:36}}>Virtueller Prüfstand · Signal, Messung und Regelung</div>
@@ -31,7 +31,7 @@ function Sources(props:SceneProps){
     <Panel><div data-fit style={{fontSize:32}}>Eigenständiges illustratives PT1-Lehrmodell; nicht aus Hardwaremessungen oder Moodle-Parametern identifiziert.</div></Panel>
   </Shell>;
 }
-const scenes:Record<Exclude<SegmentId,'S04'>,React.ComponentType<SceneProps>>={
+export const scenes:Record<Exclude<SegmentId,'S04'>,React.ComponentType<SceneProps>>={
   TITLE:Title,S01:Scene01,S02:Scene02,S03:Scene03,S05:Scene05,S06:Scene06,S07:Scene07,S08:Scene08,S09:Scene09,SOURCES:Sources,
 };
 function LocalScene({id,longText}:{id:Exclude<SegmentId,'S04'>;longText:boolean}){

@@ -14,11 +14,16 @@ import {demoFrames} from '../../src/episodes/fan-control-demo/timeline.ts';
 import {buildNarration, maxNarratedFrames, narrationGainDb, narrationSources} from '../../src/episodes/fan-control-demo/narration.ts';
 import type {NarrationInput} from '../../src/episodes/fan-control-demo/narration.ts';
 import {inspectWav, MAX_AUDIO_BYTES} from '../../src/audio/wav.ts';
+import {buildEpisodeNarration,episodeNarrationSources} from '../../src/episodes/fan-control-01/narration.ts';
+import type {EpisodeNarrationInput} from '../../src/episodes/fan-control-01/narration.ts';
+import {narratedEpisodeCursor} from '../../src/episodes/fan-control-01/narrated-timeline.ts';
+import type {SegmentId} from '../../src/episodes/fan-control-01/timeline.ts';
 
 // A diagnostic clip is at most four seconds, not the complete design preview.
 export const designMaxFrames = 120;
 
 export const profiles = {
+  'fan-audio-review-hd': {width: 1280, height: 720, scale: 2 / 3, fps: 30},
   'fan-animatic-hd': {width: 1280, height: 720, scale: 2 / 3, fps: 30},
   'fan-animatic-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
   'fan-reference-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
@@ -35,6 +40,7 @@ export const chromeMode = 'headless-shell' as const;
 // test this list when adding a composition; never silently guess its timebase.
 export const compositions = {
   FanControlEpisode01Animatic: episodeFrames,
+  FanControlEpisode01Narrated: episodeFrames,
   FanControlDemoS04: demoFrames,
   FanControlDemoS04Narrated: demoFrames,
   DesignPreview: previewDurationInFrames,
@@ -54,6 +60,13 @@ export type Options = {
 
 // Apply the diagnostic contract both at CLI parsing and at job construction.
 function diagnosticContract(options: Options) {
+  const narratedEpisode = options.composition === 'FanControlEpisode01Narrated';
+  if (narratedEpisode !== (options.profile === 'fan-audio-review-hd')) throw new Error('Audio-Reviewprofil nur für vertonte Episode.');
+  if (narratedEpisode) {
+    if (!options.frames || !options.gl || !options.srt || !Number.isSafeInteger(options.frames[0]) || !Number.isSafeInteger(options.frames[1]) || options.frames[0] < 0 || options.frames[1] < options.frames[0]) throw new Error('Vertonte Episode benötigt GL, explizite Frames und separate SRT.');
+    inputPath(options.srt, '.srt');
+    return;
+  }
   const episode = options.composition === 'FanControlEpisode01Animatic';
   const episodeProfile = options.profile === 'fan-animatic-hd' || options.profile === 'fan-animatic-fhd';
   if (episode !== episodeProfile) throw new Error('Animatic-Profile ausschließlich für FanControlEpisode01Animatic.');
@@ -125,7 +138,7 @@ function member<T extends string>(value: string, allowed: readonly T[], label: s
 function inputPath(path: string, extension: string) {
   safeRelative(path);
   if (!path.endsWith(extension) ||
-    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/', 'out/s04-narrated/'].some(prefix => path.startsWith(prefix))) {
+    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/', 'out/s04-narrated/', 'out/phase-d/'].some(prefix => path.startsWith(prefix))) {
     throw new Error('Props/SRT müssen in einem dokumentierten Eingabeverzeichnis liegen.');
   }
   return path;
@@ -318,12 +331,15 @@ export function makeJob(options: Options, raw: unknown) {
   const fan = options.composition === 'FanControlDemoS04';
   const fanNarrated = options.composition === 'FanControlDemoS04Narrated';
   const episode = options.composition === 'FanControlEpisode01Animatic';
-  const allowed = fanNarrated ? ['longText', 'narration'] : design || fan || episode ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
+  const narratedEpisode = options.composition === 'FanControlEpisode01Narrated';
+  const allowed = fanNarrated || narratedEpisode ? ['longText', 'narration'] : design || fan || episode ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
   if (Object.keys(props).some(key => !allowed.includes(key))) throw new Error('Nicht registrierte Props/Abhängigkeiten');
-  if ((design || fan || fanNarrated || episode) && typeof props.longText !== 'boolean') throw new Error('Diagnostische Design-/Fan-Szene benötigt explizit boolean longText.');
+  if ((design || fan || fanNarrated || episode || narratedEpisode) && typeof props.longText !== 'boolean') throw new Error('Diagnostische Design-/Fan-Szene benötigt explizit boolean longText.');
   if (props.fps !== undefined && props.fps !== 30) throw new Error('Framebasierte Legacy-Props benötigen 30 fps.');
   const narrationPlan = fanNarrated ? buildNarration(object(props.narration) as NarrationInput) : null;
-  const contentFrames = narrationPlan?.durationInFrames ?? frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
+  const episodeNarration = narratedEpisode ? buildEpisodeNarration(object(props.narration) as EpisodeNarrationInput) : null;
+  if(episodeNarration)for(const scene of episodeNarration.scenes)if(scene.id!=='S04'){const id=scene.id as Exclude<SegmentId,'TITLE'|'S04'|'SOURCES'>;narratedEpisodeCursor(id,scene.start,episodeNarration);narratedEpisodeCursor(id,scene.end-1,episodeNarration);}
+  const contentFrames = episodeNarration?.durationInFrames ?? narrationPlan?.durationInFrames ?? frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
   const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
   const intro = props.introSeconds === undefined ? 5 : props.introSeconds;
   const outro = props.outroSeconds === undefined ? 38 : props.outroSeconds;
@@ -333,7 +349,8 @@ export function makeJob(options: Options, raw: unknown) {
   const frameStart = options.frames?.[0] ?? 0;
   const frameEnd = options.frames?.[1] ?? duration - 1;
   if (frameEnd >= duration || frameStart > frameEnd) throw new Error('Framebereich außerhalb der Composition');
-  const audio = narrationPlan ? new Map(narrationPlan.clips.map(clip => ['public/' + clip.src, clip.endFrame - clip.startFrame])) :
+  const episodeAudio = episodeNarration ? [...episodeNarration.clips,...episodeNarration.s04.clips] : [];
+  const audio = episodeNarration ? new Map(episodeAudio.map(clip => ['public/' + clip.src, Math.ceil(clip.duration * 30)])) : narrationPlan ? new Map(narrationPlan.clips.map(clip => ['public/' + clip.src, clip.endFrame - clip.startFrame])) :
     validateTimeline(props, contentFrames, narratedMaster, pwm);
   const requiredAssets = [...audio.keys()];
   const narration = props.narrationSrc === undefined ? null : asset(props.narrationSrc);
@@ -351,7 +368,7 @@ export function makeJob(options: Options, raw: unknown) {
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
     gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
-    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design || fan || fanNarrated || episode ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
+    chromeMode, isProduction: false as const, artifactRole: options.composition === 'PesThreeSmoke' || design || fan || fanNarrated || episode || narratedEpisode ? 'diagnostic' : options.profile === 'master' ? 'master-candidate' : 'preview', publicationAuthorized: false as const,
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
     ...(narrationPlan ? {
       s04Narration: {
@@ -361,6 +378,11 @@ export function makeJob(options: Options, raw: unknown) {
         pause: narrationPlan.pause,
       },
     } : {}),
+    ...(episodeNarration ? {episodeNarration: {
+      gainDb:narrationGainDb, audio:episodeAudio.map(clip=>({path:'public/'+clip.src,sha256:clip.audioHash,duration:clip.duration})),
+      intervals:[...episodeNarration.clips.map(c=>({id:c.id,start:c.startFrame,end:c.endFrame})),...episodeNarration.s04.clips.map(c=>({id:c.id,start:c.startFrame+episodeNarration.s04Start,end:c.endFrame+episodeNarration.s04Start}))],
+      srtSha256:createHash('sha256').update(episodeNarration.srt).digest('hex'),
+    }} : {}),
     fundingNarration: narration && timing ? {path: narration, maxFrames: timing.outroFrames} : null,
     requiredAssets: [...new Set(requiredAssets)].sort(),
   };
@@ -375,7 +397,7 @@ export async function collectInputs(root: string, options: Options) {
   // a new reviewed dependency contract. SRT is optional and not muxed.
   const files = await fingerprintFiles(root, ['src', 'public', 'scripts/render'],
     ['package.json', 'package-lock.json', 'remotion.config.ts', 'tsconfig.json', options.props,
-      ...job.requiredAssets, ...(options.srt ? [options.srt] : []), ...(job.s04Narration ? narrationSources : [])]);
+      ...job.requiredAssets, ...(options.srt ? [options.srt] : []), ...(job.s04Narration ? narrationSources : []), ...(job.episodeNarration ? episodeNarrationSources : [])]);
   if (job.s04Narration) {
     const srt = files.find(file => file.path === options.srt);
     if (srt?.sha256 !== job.s04Narration.srtSha256) throw new Error('S04-SRT stimmt nicht mit Wortzeiten, Sprechertext und Audio-Offsets überein.');
@@ -388,6 +410,17 @@ export async function collectInputs(root: string, options: Options) {
           Math.abs(inspectWav(bytes).duration - requirement.duration) > 0.000001) {
         throw new Error('S04-Audiohash oder Sampledauer stimmt nicht: ' + requirement.path);
       }
+    }
+  }
+  if (job.episodeNarration) {
+    if(files.find(file=>file.path===options.srt)?.sha256!==job.episodeNarration.srtSha256)throw Error('Episode-SRT stimmt nicht mit Wortzeiten und Offsets überein.');
+    for(const requirement of job.episodeNarration.audio){
+      const file=await checkedPath(root,requirement.path,'file');
+      if((await stat(file)).size>MAX_AUDIO_BYTES)throw Error('Episode-Audioquelle zu groß.');
+      const bytes=await readFile(file);
+      if(createHash('sha256').update(bytes).digest('hex')!==requirement.sha256||files.find(x=>x.path===requirement.path)?.sha256!==requirement.sha256||Math.abs(inspectWav(bytes).duration-requirement.duration)>0.000001)throw Error('Episode-Audiohash oder Dauer stimmt nicht: '+requirement.path);
+      let at=12,nonzero=false;while(at+8<=bytes.length){const size=bytes.readUInt32LE(at+4),start=at+8;if(bytes.toString('ascii',at,at+4)==='data'){for(let i=start;i<start+size;i++){if(bytes[i]!==0){nonzero=true;break;}}break;}at=start+size+(size%2);}
+      if(!nonzero)throw Error('Episode-Audioquelle ist stumm: '+requirement.path);
     }
   }
   if (job.profile === 'master') {
@@ -426,7 +459,7 @@ export function renderArgs(job: RenderJob, output: string, browserPath: string) 
     '--env-file=' + join(dirname(output), 'environment.txt'),
     ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
     ...(job.gl ? ['--gl=' + job.gl] : []),
-    ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04' || job.composition === 'FanControlDemoS04Narrated' || job.composition === 'FanControlEpisode01Animatic') ? ['--log=verbose'] : []),
+    ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04' || job.composition === 'FanControlDemoS04Narrated' || job.composition === 'FanControlEpisode01Animatic' || job.composition === 'FanControlEpisode01Narrated') ? ['--log=verbose'] : []),
   ];
 }
 
