@@ -2,12 +2,13 @@ import {episodeSnapshots} from './adapter';
 import {Shell,Rig,Cards,Plot,Line,Formula,Scope,Panel,fmt,percent,col} from './visuals';
 import type {SceneProps} from './visuals';
 import {scenarios} from '../../models/fan-control/index';
+import {fmt as d2Number} from './d2/notation';
 
 export function Scene02(props:SceneProps & {d2?:boolean}){
   const c=props.cursor,snap=episodeSnapshots(c)[0],s=snap.state;
   const clock=s.relativeSeconds;
   const target=scenarios.M1.K*s.u-s.d;
-  const stepPlot=<Plot id="s02-step" title="M1 · Antwort auf einen Tastgradsprung" unit="rpm" xDomain={[0,4]} yDomain={[1000,1900]} xDivisions={4} yDivisions={3} cursor={clock} height={278}
+  const stepPlot=<Plot id="s02-step" title="M1 · Antwort auf einen Tastgradsprung" unit="rpm" xDomain={[0,4]} yDomain={[1000,1900]} xDivisions={4} yDivisions={3} cursor={clock} height={props.d2?236:278}
     series={[Line(snap.history.n,'n','Drehzahl n','closed')]}/>;
   return <Shell {...props} title="Vom PWM-Signal zur mechanischen Bewegung">
     {c.beat==='wiring'?<>
@@ -43,7 +44,7 @@ export function Scene02(props:SceneProps & {d2?:boolean}){
       <Formula note="Drehmomentüberschuss beschleunigt. Trägheit verhindert einen Drehzahlsprung.">J · dω/dt = M<sub>Motor</sub> − M<sub>Last</sub></Formula>
     </>:<>
       {stepPlot}
-      <Cards items={[{label:'Physikalische Drehzahl',value:fmt(s.n)+' rpm'},{label:'Tastgrad u',value:percent(s.u)},{label:'Modellzeit t',value:fmt(clock,2)+' s'}]}/>
+      <Cards items={[{label:'Physikalische Drehzahl',value:fmt(s.n)+' rpm'},{label:'Tastgrad u',value:percent(s.u)},{label:'Modellzeit t',value:(props.d2?d2Number(clock,3):fmt(clock,2))+' s'}]}/>
       {c.beat==='tau'&&props.d2?<Formula note="Bei t = τ = 0,8 s sind rund 63,2 % des Sprungs auf N = 1800 rpm erreicht.">
         Δn / (600 rpm) ≈ 63,2 %<br/>
         n(τ) ≈ 1200 rpm + 0,632 · 600 rpm ≈ {fmt(s.n)} rpm

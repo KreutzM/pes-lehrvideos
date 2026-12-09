@@ -94,6 +94,7 @@ export function Plot(props:Omit<SignalPlotProps,'locale'|'missingLabel'|'width'|
     xLabel={props.xLabel??'t [s]'} yLabel={props.yLabel??props.unit} legendWidth={props.legendWidth??600}/>;
 }
 export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalPhase=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;resolveAnalyticalPhase?:boolean;height?:number}){
+  const d2=useContext(D2Notation);
   const sideRef=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const panel=sideRef.current;
@@ -107,7 +108,9 @@ export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalP
   });
   const perspective=phaseMark?0:1-smooth(cursor.localFrame/240);
   const framing={height,zoom:(height-42)/4.3,pitch:.29*perspective,yaw:-.38*perspective,clockTop:0,infoTop:0,infoHeight:0};
-  const initialPose=rotorPose(cursor,snapshot.id,snapshot.state);
+  // D2 depicts normal-speed operation with schematic blur and resolves the
+  // requested analytical Tacho phase independently of the older cut timeline.
+  const initialPose=d2?{theta:snapshot.state.theta,resolved:cursor.beat==='wiring'}:rotorPose(cursor,snapshot.id,snapshot.state);
   const pose=phaseMark&&(resolveAnalyticalPhase||cursor.localFrame===0)?{theta:initialPose.theta,resolved:true}:initialPose;
   const radius=framing.zoom*1.12,cx=440,cy=height/2;
   const px=cx+radius*Math.cos(pose.theta),py=cy-radius*Math.sin(pose.theta);
@@ -121,12 +124,12 @@ export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalP
       <circle cx={px} cy={py} r="9" fill={col.accent} stroke={col.background} strokeWidth="3"/>
     </svg>}
     <div ref={sideRef} style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'grid',gridAutoRows:'max-content',alignContent:'start',gap:12}}>{children}</div>
-    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?'Phase θ':<>Unschärfe<br/>schematisch</>}</div>
+    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?(d2&&!phaseMark?'Rotoransicht':'Phase θ'):<>Unschärfe<br/>schematisch</>}</div>
   </div>;
 }
 
 /** Exact event edges, not video-frame samples. Separate local window units. */
-export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4,edgeBracket=false}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number;edgeBracket?:boolean}){
+export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4,edgeBracket=false,showCursor=true}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number;edgeBracket?:boolean;showCursor?:boolean}){
   const x=(T:number)=>126+(T-start)/(end-start)*(width-210);
   const top=edgeBracket?115:70,bottom=height-45;
   const model=fanModel(snapshot.id);
@@ -163,7 +166,7 @@ export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,heig
         <path d={'M '+x(pair[0].time)+' '+(top-8)+' V 84 H '+x(pair[1].time)+' V '+(top-8)}/>
         <text x={(x(pair[0].time)+x(pair[1].time))/2} y="76" textAnchor="middle" stroke="none" fill={col.text}>Δt = {fmt((pair[1].time-pair[0].time)*1000)} ms</text>
       </g>}
-      {active&&<line x1={x(through)} x2={x(through)} y1={top-13} y2={bottom} stroke={col.text} strokeDasharray="3 7" strokeWidth="2"/>}
+      {active&&showCursor&&<line x1={x(through)} x2={x(through)} y1={top-13} y2={bottom} stroke={col.text} strokeDasharray="3 7" strokeWidth="2"/>}
     </g>
   </svg>;
 }
