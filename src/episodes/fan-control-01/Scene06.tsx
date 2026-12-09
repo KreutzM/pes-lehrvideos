@@ -1,6 +1,8 @@
 import {episodeSnapshots} from './adapter';
 import {kiMetrics,errorRectangles} from './metrics';
-import {Shell,Formula,Question,Cards,Plot,Line,fmt,percent,roles} from './visuals';
+import {Shell,Panel,Formula,Question,Cards,Plot,Line,fmt,percent,roles} from './visuals';
+import {M4ReviewPlot} from './M4ReviewPlot';
+import {revealStage} from './review-regie';
 import type {SceneProps} from './visuals';
 
 const gains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
@@ -9,28 +11,47 @@ export function Scene06(props:SceneProps){
   const comparison=c.beat.startsWith('m4-');
   const complete=['m4-band','m4-zoom','m4-tradeoff'].includes(c.beat);
   const metrics=complete?ss.map(kiMetrics):null;
-  const zoom=c.beat==='m4-zoom'||c.beat==='m4-tradeoff';
+  const zoom=c.beat==='m4-zoom';
+  const stage=revealStage(c.beatFrame,[90,180]);
+  const negative=errorRectangles(snap).filter(r=>r.value<0);
+  const negativeView=!comparison&&(c.beat==='memory'||c.beat==='pi-end')&&negative.length>0;
   return <Shell {...props} title="I-Anteil: die vorzeichenbehaftete Fehlerfläche" foot={comparison?'M4 · Kp = 1/3000 · d = 600 rpm · Bandnachweis nur an Ticks bis t = 20 s':'M2-PI · yₖ und eₖ am Reglertick gehalten · I ist ein Tastgradbeitrag'}>
     {!comparison?<>
       <Plot id="s06-area" title="Fehlerfläche · positive und negative Rechtecke" unit="rpm" xDomain={[0,c.beat==='area'||c.beat==='integral'?3:10]} yDomain={[-100,400]}
-        cursor={t} xDivisions={c.beat==='area'||c.beat==='integral'?3:5} yDivisions={5} height={248}
+        cursor={t} xDivisions={c.beat==='area'||c.beat==='integral'?3:5} yDivisions={5} height={negativeView?240:248}
         series={[Line(snap.history.e,'e','Fehler eₖ','closed')]} signedIntervals={errorRectangles(snap)}/>
-      <Cards items={[{label:'Aktuelle Abweichung eₖ',value:fmt(s.e)+' rpm'},{label:'I-Speicher',value:fmt(s.I,3),note:'dimensionslos'},{label:'Tastgrad u',value:percent(s.u)}]}/>
-      <Formula note={c.beat==='integral'?'Fläche in rpm·s; Ki in Duty/(rpm·s).':c.beat==='pi-end'?'Bei e ≈ 0 bleibt der zusätzliche I-Beitrag erhalten.':'Positive Fehlerfläche lädt den Speicher; negative Fläche baut ihn ab.'}>
+      {negativeView?<Plot id="s06-negative" title="Vergrößerung · nur negative Fehlerfläche" unit="rpm" xDomain={[0,10]} yDomain={[-15,0]} cursor={t} height={240} xDivisions={5} yDivisions={3}
+        series={[Line(snap.history.e,'negative','min(eₖ, 0)','open',v=>Math.min(v,0))]} signedIntervals={negative}/>:<Cards items={[{label:'Aktuelle Abweichung eₖ',value:fmt(s.e)+' rpm'},{label:'I-Speicher',value:fmt(s.I,3),note:'dimensionslos'},{label:'Tastgrad u',value:percent(s.u)}]}/>}
+      {negativeView?<Panel style={{padding:14}}><div data-fit style={{fontSize:32}}>Negative Rechtecke entladen Iₖ = {fmt(s.I,4)} · eₖ = {fmt(s.e,2)} rpm</div></Panel>:<Formula note={c.beat==='integral'?'Kontinuierliches Integral als Konzept; digital: Iₖ₊₁ = Iₖ + Ki·Tₐ·eₖ. Fläche in rpm·s.':c.beat==='pi-end'?'Bei e ≈ 0 bleibt der zusätzliche I-Beitrag erhalten.':'Positive Fehlerfläche lädt den Speicher; negative Fläche baut ihn ab.'}>
         {c.beat==='integral'?<>I = Ki · ∫ e(t) dt</>:<>vₖ = u₀ + Pₖ + Iₖ</>}
-      </Formula>
+      </Formula>}
     </>:c.beat==='m4-predict'?<>
       <Cards items={ss.map((item,i)=>({label:gains[i],value:fmt(item.state.n)+' rpm',note:'Gemeinsamer Start'}))}/>
       <Question detail="Kp, Last und Startzustand bleiben gleich.">Welche Kurve reagiert schnell, welche überschwingt?</Question>
+    </>:metrics?c.beat==='m4-tradeoff'?<>
+      <Panel style={{padding:20}}><div data-fit style={{fontSize:40,fontWeight:700}}>Zwei Kriterien, keine universelle Einstellung</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:8}}>Band-Eintritt im beobachteten Horizont und Überschwingen sind verschiedene Größen.</div></Panel>
+      <svg width="1760" height="340" role="img" aria-label="Vergleich der Eintrittszeit und des Überschwingens" style={{background:col.panel,borderRadius:12}}>
+        <g fontSize="30" fill={col.text}>
+          <text x="330" y="42">Band-Eintritt [s] · kleiner = früher</text><text x="1040" y="42">Überschwingen [rpm]</text>
+          {metrics.map((m,i)=><g key={i}>
+            <text x="24" y={116+i*94}>{gains[i]}</text>
+            <rect x="330" y={83+i*94} width="540" height="38" fill={col.grid}/>
+            <rect x="330" y={83+i*94} width={m.inside/20*540} height="38" fill={col.accent}/><text x="890" y={115+i*94}>{fmt(m.inside,2)}</text>
+            <rect x="1040" y={83+i*94} width="530" height="38" fill={col.grid}/>
+            <rect x="1040" y={83+i*94} width={m.overshoot/70*530} height="38" fill={col.amber}/><text x="1590" y={115+i*94}>{fmt(m.overshoot,2)}</text>
+          </g>)}
+        </g>
+      </svg>
+      <Panel><div data-fit style={{fontSize:34}}>Größeres Ki: hier schneller im Band, aber stärkeres Überschwingen. Keine Aussage über ein allgemeines Optimum.</div></Panel>
     </>:<>
-      <Plot id={zoom?'s06-zoom':'s06-m4'} title={zoom?'M4 · gemeinsamer Detailmaßstab':'M4 · drei Integralkonstanten'} unit="rpm" xDomain={[0,zoom?3:20]} yDomain={[1500,1900]} cursor={t}
-        height={385} xDivisions={zoom?3:4} yDivisions={4}
-        band={{low:1764,high:1836,label:'Band: 1764–1836 rpm'}}
+      <M4ReviewPlot snapshots={ss} zoom={zoom} stage={zoom?Math.max(1,stage):Math.min(1,stage)}/>
+      <Cards items={metrics.map((m,i)=>({label:gains[i],value:zoom?'+'+fmt(m.overshoot,2)+' rpm':fmt(m.inside,2)+' s',
+        note:zoom?<>Überschwingen<br/>Maximum: {fmt(m.maxN,2)} rpm<br/>max. u: {fmt(m.maxU*100,2)} %</>:<>Letzter Außentick: {fmt(m.lastOutside,2)} s<br/>Nächster Tick: im Band</>}))}/>
+    </>:<>
+      <Plot id="s06-m4" title="M4 · drei Integralkonstanten" unit="rpm" xDomain={[0,20]} yDomain={[1500,1900]} cursor={t}
+        height={385} xDivisions={4} yDivisions={4} band={{low:1764,high:1836,label:'Band: 1764–1836 rpm'}}
         series={[...ss.map((item,i)=>Line(item.history.n,'n'+i,gains[i],roles[i])),Line(snap.history.r,'r','Soll r','target')]}/>
-      {metrics?<Cards items={metrics.map((m,i)=>({label:gains[i],
-        value:c.beat==='m4-band'?fmt(m.inside,2)+' s':fmt(m.overshoot,2)+' rpm',
-        note:c.beat==='m4-band'?<>Letzter Außentick: {fmt(m.lastOutside,2)} s<br/>Nächster Tick: im Band</>:<>nₘₐₓ {fmt(m.maxN,2)} rpm<br/>max. u {fmt(m.maxU*100,2)} % · {m.clipped?'Clip':'kein Clip'}</>}))}/>:
-        <Cards items={ss.map((item,i)=>({label:gains[i],value:fmt(item.state.n)+' rpm',note:'Aktueller Modellwert'}))}/>}
+      <Cards items={ss.map((item,i)=>({label:gains[i],value:fmt(item.state.n)+' rpm',note:'Aktueller Modellwert'}))}/>
     </>}
   </Shell>;
 }

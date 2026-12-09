@@ -32,8 +32,9 @@ export function kiMetrics(s:Snapshot){
   if(n.length!==401||u.length!==401)throw new RangeError('M4 tick coverage');
   const last=n.map(p=>Math.abs(p.value!-1800)>36).lastIndexOf(true);
   if(last>=n.length-1)throw new RangeError('M4 not in band at end');
-  const maxN=Math.max(...n.map(p=>p.value!));
-  return {lastOutside:last<0?null:n[last].time,inside:n[last+1].time,maxN,overshoot:maxN-1800,maxU:Math.max(...u.map(p=>p.value!)),
+  const peak=n.reduce((a,b)=>b.value!>a.value!?b:a);
+  const maxN=peak.value!;
+  return {lastOutside:last<0?null:n[last].time,inside:n[last+1].time,insidePoint:n[last+1],outsidePoint:last<0?null:n[last],peak,maxN,overshoot:maxN-1800,maxU:Math.max(...u.map(p=>p.value!)),
     clipped:response(s.history.v).samples.some(p=>p.value!>1||p.value!<0)};
 }
 export function normalizedResponse(s:Snapshot){
