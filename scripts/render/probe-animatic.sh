@@ -20,3 +20,23 @@ test -s "$target.provenance.json"
 node -e 'const fs=require("node:fs"),crypto=require("node:crypto"); const p=process.argv[1],j=JSON.parse(fs.readFileSync(p+".provenance.json")); if(j.schemaVersion!==1 || j.outputSha256!==crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex") || j.inputs.gitCommit!==process.argv[2] || j.inputs.job.publicationAuthorized!==false || j.inputs.job.artifactRole!=="diagnostic") process.exit(1)' "$target" "$(git rev-parse HEAD)"
 cp "$target" "$target.provenance.json" "$dest/"
 
+
+# Small preview evidence from ACTUAL generated PNGs, not extra renders.
+# Bound log volume; the untouched original/color/gray PNGs remain in artifacts.
+case "$name" in
+  c34-s01-rig-hd-long|c34-s02-wiring-fhd-long|c34-s02-moment-fhd-long|c34-s03-first-freeze-fhd-long|c34-s03-ask-fhd-long|c34-s06-negative-fhd-long|c34-s06-band-reveal|c34-s06-peaks-fhd-long|c34-s06-tradeoff-fhd-long|c34-s07-old-hd-long|c34-s07-delta-fhd-long|c34-s07-new-fhd-long|c34-s07-mcu-hd|c34-s07-mcu-fhd-long|c34-s07-mcu-hd-long|c34-s07-mcu-fhd|c34-s08-return-fhd-long|c34-s08-aw|c34-s09-summary-final)
+    # JPEG thumbnails are only a reading aid. Native-size PNG originals are retained.
+    for still in "$dest/still-02.png" "$dest/still-gray-02.png"; do
+      preview="$dest/$(basename "$still" .png)-preview.jpg"
+      ffmpeg -v error -i "$still" -vf "scale=960:-1" -frames:v 1 -q:v 5 "$preview"
+      label="$name/$(basename "$still")"
+      # Record only small images, as bounded line fragments suitable for log readers.
+      if [ "$(wc -c < "$preview")" -le 90000 ]; then
+        echo "C34_STILL_BEGIN:$label"
+        base64 -w 2048 "$preview" | sed 's/^/C34_STILL_DATA:/'
+        echo
+        echo "C34_STILL_END:$label"
+      fi
+    done
+    ;;
+esac
