@@ -80,7 +80,7 @@ function resources(){
   }};
 }
 type Resources=ReturnType<typeof resources>;
-const Fan=({center,pose,res,framing}:{center:number;pose:Pose;res:Resources;framing:Framing})=>{
+const Fan=({center,pose,res,framing,phaseMark=false}:{center:number;pose:Pose;res:Resources;framing:Framing;phaseMark?:boolean})=>{
   const {geom:g,mat:m}=res;
   const group=useRef<THREE.Group>(null);
   const x=(center-rigWidth/2)/framing.zoom;
@@ -110,6 +110,7 @@ const Fan=({center,pose,res,framing}:{center:number;pose:Pose;res:Resources;fram
     </group>
     <group name="rotor" rotation={[0,0,pose.theta]} visible={pose.resolved}>
       {Array.from({length:bladeCount},(_,i)=><mesh key={i} geometry={g.blade} material={m.blade} rotation={[0,0,i*2*Math.PI/bladeCount]}/>)}
+      {phaseMark&&<mesh position={[.36,0,.32]} scale={[1.5,2,2]} geometry={g.slot} material={m.screw}/>}
     </group>
     <group name="phase-averaged-illustration" visible={!pose.resolved}>
       {g.blur.map((geometry,i)=><mesh key={i} position={[0,0,.045]} geometry={geometry} material={m.blur[i]}/>)}
@@ -153,4 +154,23 @@ export const FanRigPair=({open,pi,framing}:{open:Pose;pi:Pose;framing:Framing})=
   <ThreeCanvas width={rigWidth} height={framing.height} dpr={1} orthographic camera={{zoom:framing.zoom,position:[0,0,20],near:.1,far:50}}> 
     <color attach="background" args={['#071728']}/>
     <Pair open={open} pi={pi} framing={framing}/>
+  </ThreeCanvas>;
+
+/** Single specimen for the episode; no changes to Pair or its camera mapping. */
+function Single({pose,framing,phaseMark}:{pose:Pose;framing:Framing;phaseMark:boolean}){
+  const res=useMemo(resources,[]);
+  useEffect(()=>()=>res.dispose(),[res]);
+  return <>
+    <Camera framing={framing}/><Report/>
+    <ambientLight intensity={1.05}/>
+    <directionalLight position={[3,6,8]} intensity={3.0}/>
+    <directionalLight position={[-5,2,3]} intensity={1.4}/>
+    <directionalLight position={[0,-4,-3]} intensity={1.1}/>
+    <Fan center={rigCenters[0]} pose={pose} res={res} framing={framing} phaseMark={phaseMark}/>
+  </>;
+}
+export const FanRigSingle=({pose,framing,phaseMark=false}:{pose:Pose;framing:Framing;phaseMark?:boolean})=>
+  <ThreeCanvas width={rigWidth} height={framing.height} dpr={1} orthographic camera={{zoom:framing.zoom,position:[0,0,20],near:.1,far:50}}>
+    <color attach="background" args={['#071728']}/>
+    <Single pose={pose} framing={framing} phaseMark={phaseMark}/>
   </ThreeCanvas>;
