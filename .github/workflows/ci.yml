@@ -21,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in FanControlEpisode01D2 FanControlEpisode01D2Master FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in FanPublishingIntro FanPublishingOutro FanPublishingThumbnail FanControlEpisode01D2 FanControlEpisode01D2Master FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       # Only the disposable GitHub runner; no production-host changes.
@@ -63,6 +63,8 @@ jobs:
       # A failed FFmpeg step remains fatal to the job and render checks are not bypassed.
       - run: npm test
         if: ${{ !cancelled() && (success() || steps.ffmpeg.conclusion == 'failure') }}
+      - name: Local publishing contract with synthetic clips
+        run: python3 -B tests/publishing_media_test.py
       - name: Short 2D PWM render and verified reuse
         run: |
           set -o pipefail

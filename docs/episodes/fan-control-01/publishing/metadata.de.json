@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "fan-control-01",
+  "language": "de",
+  "variant": "d2-v2-inklulearn",
+  "project": "pes",
+  "manifest": "docs/episodes/fan-control-01/d2-v2/tts-requests.json",
+  "title": "Lüfterregelung verstehen: Vom PWM-Signal zum digitalen PI-Regler | PES",
+  "openingChapter": "Einstieg und virtueller Prüfstand",
+  "chapterSceneIds": ["S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09"],
+  "outroChapter": "IncluLearn.ai und Förderung",
+  "playlists": ["Owli-AI Videocasts (DE) · Embedded Systems / PES"],
+  "hashtags": ["#EingebetteteSysteme", "#PWM", "#Regelungstechnik"],
+  "fundingReview": "Konkreten Zuwendungsbescheid, Förderzuordnung der Folge, Projektrollen, Rechte und Sichtbarkeitsregeln für Video, Thumbnail und Beschreibung bestätigen.",
+  "aiGeneratedAudio": true,
+  "aiGeneratedIllustrations": false,
+  "alteredContentReview": "required",
+  "category": "science-and-technology",
+  "audience": "general"
+}
