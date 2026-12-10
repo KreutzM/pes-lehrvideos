@@ -183,3 +183,30 @@ test('D2 final review has a valid state on both sides of each beat and reveal bo
   assert.ok(Math.abs(last[0]!-last[1]!)<1e-10);
   assert.equal(valueAtCursor(traces[0],5),null);
 });
+
+test('D2 master CLI admits only the dedicated composition, exact GPU profile and full timeline',()=>{
+  const flags=['--composition','FanControlEpisode01D2Master','--profile','master',
+    '--props','out/d2-v2/audio/props.json','--srt','out/d2-v2/audio/episode.de.srt',
+    '--out','out/render-jobs/master/d2.mp4','--gl','angle-egl','--concurrency','4'];
+  const options=parseArgs(flags);
+  assert.equal(options.frames,null);
+  for(const changed of [
+    [...flags,'--frames','0-36203'],
+    flags.map(value=>value==='FanControlEpisode01D2Master'?'FanControlEpisode01D2':value),
+    flags.map(value=>value==='master'?'fan-d2-detail-fhd':value.replace('/master/','/fan-d2-detail-fhd/')),
+    flags.filter((_,index)=>index!==6&&index!==7),
+    flags.map(value=>value==='angle-egl'?'swangle':value),
+    flags.map(value=>value==='4'?'3':value),
+    flags.map(value=>value==='out/render-jobs/master/d2.mp4'?'out/render-jobs/master/../d2.mp4':value),
+  ]) assert.throws(()=>parseArgs(changed));
+  assert.throws(()=>makeJob(options,{longText:false}),/Props/);
+  assert.throws(()=>makeJob(options,{longText:false,narration:fixture()}),/echte Narration/);
+  assert.throws(()=>makeJob({...options,frames:[0,36203]},{longText:false,narration:fixture()}),/ohne Framebereich/);
+  assert.throws(()=>makeJob(options,{longText:true,narration:{...fixture(),synthetic:false}}),/Textdarstellung/);
+  assert.throws(()=>makeJob(options,{longText:false,narration:{...fixture(),synthetic:false}}),/S04/);
+
+  const detail=parseArgs(flags.map(value=>value==='FanControlEpisode01D2Master'?'FanControlEpisode01D2':
+    value==='master'?'fan-d2-detail-fhd':value.replace('/master/','/fan-d2-detail-fhd/')).concat('--frames','0-119'));
+  assert.equal(makeJob(detail,{longText:false,narration:fixture()}).artifactRole,'diagnostic');
+  assert.throws(()=>makeJob({...detail,frames:[0,120]},{longText:false,narration:fixture()}),/120 Frames/);
+});

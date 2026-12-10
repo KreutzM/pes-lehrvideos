@@ -275,3 +275,31 @@ test('diagnostic job is full HD but never master or publishable', async () => {
   assert.equal(makeJob(review, {}).width, 1280);
   assert.equal(makeJob(review, {}).artifactRole, 'diagnostic');
 });
+
+test('D2 master rejects unapproved input bytes before opening the browser',async(t)=>{
+  const root=await mkdtemp(join(tmpdir(),'pes-master-contract-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const options={...master,composition:'FanControlEpisode01D2Master' as const,props:'out/d2-v2/props.json',
+    srt:'out/d2-v2/episode.de.srt',gl:'angle-egl' as const,concurrency:4};
+  await mkdir(join(root,'out/d2-v2'),{recursive:true});
+  await writeFile(join(root,options.props),'{"longText":false,"narration":{"synthetic":false}}\n');
+  await assert.rejects(collectInputs(root,options),/Props-SHA-256.*Freigabe D/);
+});
+
+test('D2 master requires native yuv420p, stereo AAC and precise stream starts',()=>{
+  const basic=makeJob({...master,composition:'Stm32TimerGrundlagen'},{});
+  const job={...basic,composition:'FanControlEpisode01D2Master' as const,frameCount:36204};
+  const video={codec_type:'video',codec_name:'h264',width:1920,height:1080,pix_fmt:'yuv420p',
+    avg_frame_rate:'30/1',r_frame_rate:'30/1',nb_frames:'36204',start_time:'0.000000',
+    duration:'1206.800000',time_base:'1/15360',start_pts:0,duration_ts:18536448};
+  const audio={codec_type:'audio',codec_name:'aac',sample_rate:'48000',channels:2,
+    start_time:'0.000000',duration:'1206.805000',time_base:'1/48000',start_pts:0,duration_ts:57926640};
+  verifyStreams(job,[video,audio]);
+  for(const streams of [
+    [{...video,pix_fmt:'yuv444p'},audio],
+    [video,{...audio,channels:1}],
+    [video,{...audio,sample_rate:'44100',time_base:'1/44100',duration_ts:53220101}],
+    [video,{...audio,start_time:'0.001000',start_pts:48}],
+    [video,audio,{codec_type:'subtitle'}],
+  ]) assert.throws(()=>verifyStreams(job,streams),/D2-Fachmaster/);
+});

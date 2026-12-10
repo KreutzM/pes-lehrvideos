@@ -21,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in FanControlEpisode01D2 FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in FanControlEpisode01D2 FanControlEpisode01D2Master FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       # Only the disposable GitHub runner; no production-host changes.
@@ -216,6 +216,23 @@ jobs:
             ffprobe -v error -show_streams -of json "$target" > "out/d2-ci/$mark.json"
             ffmpeg -nostdin -v error -i "$target" -frames:v 1 "out/d2-ci/$mark.png"
           done < out/d2-ci/ranges.tsv
+          formula_frame="$(awk '$1 == "S05.10" {split($2, range, "-"); print range[1]}' out/d2-ci/ranges.tsv)"
+          for id in FanControlEpisode01D2 FanControlEpisode01D2Master; do
+            npx --no-install remotion render "$id" "out/d2-ci/$id" --props "$fixture/props.json" --frames "0,$formula_frame" \
+              --image-format png --gl swangle --concurrency 2 </dev/null > "out/d2-ci/$id.log" 2>&1
+          done
+          review=out/d2-ci/FanControlEpisode01D2
+          master=out/d2-ci/FanControlEpisode01D2Master
+          formula="element-$(printf '%05d' "$formula_frame").png"
+          cmp "$review/$formula" "$master/$formula"
+          for variant in "$review" "$master"; do
+            ffmpeg -nostdin -v error -i "$variant/element-00000.png" -vf crop=1920:786:0:0 -f md5 - > "$variant/title-body.md5"
+          done
+          cmp "$review/title-body.md5" "$master/title-body.md5"
+          if cmp -s "$review/element-00000.png" "$master/element-00000.png"; then
+            echo "Die Master-Fußzeile fehlt."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

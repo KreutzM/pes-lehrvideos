@@ -82,10 +82,10 @@ function BeatScene({beat,longText,hold=false}:{beat:TimedBeat;longText:boolean;h
   }
 }
 
-function ChapterCard({label,title,longText}:{label?:string;title:boolean;longText:boolean}){
+function ChapterCard({label,title,longText,foot}:{label?:string;title:boolean;longText:boolean;foot:string}){
   return <Shell cursor={localCursor('TITLE',0)} longText={longText}
     title={title?'Vom PWM-Signal zum digitalen PI-Regler':label??'Lüfterregelung'}
-    foot="Virtueller Prüfstand · D2-v2 · diagnostische Reviewfassung">
+    foot={foot}>
     {title&&<Panel height={370} style={{padding:58,borderLeft:'6px solid '+col.accent}}>
       <div data-fit style={{fontSize:58,fontWeight:700}}>{label}</div>
       <div data-fit style={{fontSize:38,marginTop:30,color:col.muted}}>Lüfter-Drehzahlregelung · Praktikum Eingebettete Systeme</div>
@@ -93,7 +93,7 @@ function ChapterCard({label,title,longText}:{label?:string;title:boolean;longTex
   </Shell>;
 }
 
-export function FanControlEpisode01D2({narration,longText}:D2Props) {
+function D2Episode({narration,longText,chapterFoot}:D2Props & {chapterFoot:string}) {
   const plan=useMemo(()=>narration?buildD2(narration):null,[narration]);
   if(!plan||!narration) return <AbsoluteFill style={{background:col.background,color:col.text,padding:80,fontSize:42}}>D2-Narrationsprops laden.</AbsoluteFill>;
   const Sources=scenes.SOURCES;
@@ -105,11 +105,18 @@ export function FanControlEpisode01D2({narration,longText}:D2Props) {
     {plan.sections.map(section=><Sequence key={section.start} name={section.label??section.id} from={section.start} durationInFrames={section.end-section.start}>
       {section.id==='S04'?<FanControlDemoS04Narrated narration={narration.s04} longText={longText}/>
         :section.id==='SOURCES'?<Sources cursor={localCursor('SOURCES',0)} longText={longText}/>
-        :section.label?<ChapterCard title={section.id==='TITLE'} label={section.label} longText={longText}/>
+        :section.label?<ChapterCard title={section.id==='TITLE'} label={section.label} longText={longText} foot={chapterFoot}/>
         :<BeatScene beat={previousBeat.get(section.start)!} longText={longText} hold/>}
     </Sequence>)}
     {plan.audio.map(clip=><Sequence key={clip.start} from={clip.start} durationInFrames={clip.end-clip.start} name={clip.id} layout="none">
       <Audio src={staticFile(clip.src)} trimBefore={clip.trim} volume={10**(clip.gainDb/20)} />
     </Sequence>)}
   </D2Notation.Provider>;
+}
+export function FanControlEpisode01D2(props:D2Props) {
+  return <D2Episode {...props} chapterFoot="Virtueller Prüfstand · D2-v2 · diagnostische Reviewfassung"/>;
+}
+
+export function FanControlEpisode01D2Master(props:D2Props) {
+  return <D2Episode {...props} chapterFoot="Virtueller Prüfstand"/>;
 }
