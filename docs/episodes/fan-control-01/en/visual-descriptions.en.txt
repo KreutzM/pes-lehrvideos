@@ -14,7 +14,7 @@ S02.06 | After four model seconds the PWM step response is about 1,796 rpm at 60
 S03.01 | The marked rotor and tachometer waveform run in slow motion. The first rising edge sets a reference time. The speed answer is still hidden.
 S03.02 | A bracket marks 25 ms between consecutive rising edges. The rotor holds while the viewer works out the speed.
 S03.03 | The board converts two intervals to 50 ms, or 0.05 s per revolution. The speed is 20 revolutions per second or 1,200 rpm.
-S03.04 | The board gives average speed as 60 divided by p times Δt, where p is periods per revolution and Δt is the interval in seconds.
+S03.04 | The board gives average speed as 60 divided by the product of p and Δt, where p is periods per revolution and Δt is the interval in seconds.
 S03.05 | Under the waveform, Δc = f_cnt · Δt gives 25,000 ticks in 25 ms at the illustrative 1 MHz counter clock. Input capture records the count at the edge. Reading the timer in an EXTI handler introduces latency.
 S03.06 | A 16-bit example counts from 65,000 through zero to 24,464. The board sums 536 and 24,464 to get 25,000 ticks. The modulo-65,536 calculation requires an interval shorter than one counter cycle.
 S03.07 | In a separate synthetic timeline, the last valid edge is at 50 ms. After a 250 ms timeout the next edge at 300 ms only sets a reference. At 325 ms the new interval gives 1,200 rpm and starts refilling the median window.
