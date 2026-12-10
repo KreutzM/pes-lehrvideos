@@ -1,0 +1,84 @@
+INTRO | A silent dark-blue title card reads “Fan Speed Control” and “From PWM to Digital PI Control · Embedded Systems Lab.” The IncluLearn.ai and THM logos appear above the full university name.
+TITLE | “From PWM to Digital PI Control” introduces chapter I, “Physics and speed measurement,” and identifies the Embedded Systems Lab.
+S01.00 | The virtual test bench shows a fan on the left, live speed and duty cycle on the right, and a plot of speed n in rpm over model time in seconds.
+S01.01 | The fan starts at 1,800 rpm and 60% duty cycle. The speed trace remains level before the load step.
+S01.02 | Both the model clock and the speed readout hold just before the load changes. The card asks whether speed will stay the same at fixed duty cycle.
+S01.03 | After the pause, an arrow denotes the extra load d, a model disturbance expressed as 600 rpm. Speed falls continuously while duty cycle stays at 60%.
+S01.04 | The fixed duty cycle drives the fan as speed n leaves the block. The dashed, interrupted return path asks what is missing from this open-loop system.
+S02.01 | Four schematic wires separate energy and information. Power and ground form the supply circuit, with ground also a signal reference. PWM goes to the fan and the tachometer signal comes back. The motor electronics are shown as a black box.
+S02.02 | A separate PWM preview uses microseconds. The period is the reciprocal of 25 kHz, or 40 µs. At 60% duty cycle the trace is high for 24 µs and low for 16 µs.
+S02.03 | Opposing arrows show motor and load torques around the shaft. The equation sets inertia J times the rate of change of angular speed equal to motor torque minus load torque.
+S02.04 | In the restarted trial, duty cycle steps from 40% to 60%. The target speed N goes from 1,200 to 1,800 rpm while actual speed n rises continuously, following τ · dn/dt = N − n.
+S02.05 | The cursor pauses at one time constant, 0.8 s. The calculation 1,200 + 0.632 × 600 gives about 1,579 rpm. The curve then continues toward 1,800 rpm.
+S02.06 | After four model seconds the PWM step response is about 1,796 rpm at 60% duty cycle.
+S03.01 | The marked rotor and tachometer waveform run in slow motion. The first rising edge sets a reference time. The speed answer is still hidden.
+S03.02 | A bracket marks 25 ms between consecutive rising edges. The rotor holds while the viewer works out the speed.
+S03.03 | The board converts two intervals to 50 ms, or 0.05 s per revolution. The speed is 20 revolutions per second or 1,200 rpm.
+S03.04 | The board gives average speed as 60 divided by p times Δt, where p is periods per revolution and Δt is the interval in seconds.
+S03.05 | Under the waveform, Δc = f_cnt · Δt gives 25,000 ticks in 25 ms at the illustrative 1 MHz counter clock. Input capture records the count at the edge. Reading the timer in an EXTI handler introduces latency.
+S03.06 | A 16-bit example counts from 65,000 through zero to 24,464. The board sums 536 and 24,464 to get 25,000 ticks. The modulo-65,536 calculation requires an interval shorter than one counter cycle.
+S03.07 | In a separate synthetic timeline, the last valid edge is at 50 ms. After a 250 ms timeout the next edge at 300 ms only sets a reference. At 325 ms the new interval gives 1,200 rpm and starts refilling the median window.
+S03.08 | Three sorted readings are 1,199, 1,200, and 2,400 rpm. The middle reading is highlighted. The controller reads the valid estimate at the next tick and holds it through the interval.
+S04.01 | Two model fans start at about 1,800 rpm and 60% duty cycle. The left has a fixed command. The right uses PI feedback and idealized speed measurement.
+S04.02 | The question asks what the same extra load will do to each fan. Both rotors hold their initial states through the thinking pause.
+S04.03 | Both speeds initially fall after the load step. The left duty cycle stays at 60%. The right rises once the next controller tick has occurred.
+S04.04 | The right diagram closes the feedback path. A bracket shows setpoint minus held speed. The positive error raises the PI command and the speed recovers.
+S04.05 | At the end, the left fan is near 1,200 rpm at 60%. The right is near 1,800 rpm at 80%. The extra load remains on both fans.
+S04.06 | The summary explains that PI nearly offsets the effect of this constant load disturbance. The next card opens chapter II.
+S05.01 | A card introduces the proportional-only trial with ideal measurement and integral action turned off.
+S05.02 | The board shows T_k = k · T_a, T_a = 50 ms, and y_k = n(T_k). Speed changes continuously while the controller holds y_k between ticks.
+S05.03 | The first row subtracts measured speed y_k from setpoint r. The next multiplies the error e_k by gain K_p, in duty cycle per rpm, to get P_k.
+S05.04 | The baseline u_0 = 0.6 and P_k make up the request v_k. A separate row clamps it to u_k between 0 and 1, equivalent to 0% and 100%.
+S05.05 | On common axes, the open-loop and P-controlled speed traces advance to the cursor. The P curve recovers partway after the disturbance and remains below the setpoint.
+S05.06 | In the rounded equilibrium example, 1,800 minus 1,500 gives a 300 rpm error. Multiplying by the gain of 1/3,000 duty cycle per rpm gives 0.1.
+S05.07 | The board adds 0.6 and 0.1. The limiter leaves 0.7 unchanged, so the applied duty cycle is 70%, ten percentage points above baseline.
+S05.07a | Suppose the error were zero at the same extra load. The P term would disappear and the 60% baseline would be too low to hold the setpoint.
+S05.08 | At equilibrium dn/dt = 0 and n∞ = K · u∞ − d. The plant gain K is 3,000 rpm per unit duty cycle and d is a 600 rpm equivalent load disturbance. The trial assumes ideal measurement and unsaturated operation.
+S05.09 | The board substitutes r = K · u_0, u∞ = u_0 + K_p · e∞, and n∞ = r − e∞ into the plant equation.
+S05.10 | Expand and cancel r = K · u_0, then collect the error terms. This gives e∞ = d/(1 + K · K_p), or 600/(1 + 3,000/3,000) = 300 rpm.
+S05.11 | Three P gains are compared on shared speed and time axes with the same load step. Their steady-state errors are 400, 300, and 200 rpm.
+S05.12 | A smaller load step and two P gains, 0.008 and 0.012 duty cycle per rpm, start a separate trial. The question asks which deviation from equilibrium dies away.
+S05.13 | Over five ticks at 0, 0.05, 0.10, 0.15, and 0.20 s, the left deviations are about +4.00, −2.06, +1.06, −0.55, and +0.28 rpm. The right deviations are +2.70, −3.36, +4.17, −5.17, and +6.43 rpm.
+S05.14 | The deviation from each calculated equilibrium is multiplied by z each tick. Left z is about −0.515 and right z about −1.242. Both alternate in sign. The left magnitude shrinks while the right magnitude initially grows.
+S05.15 | The upper plot shows speed and the lower plot shows duty cycle. At 0.65 s, the larger gain first saturates: a request of about 1.174 becomes an applied duty cycle of 1.
+S05.16 | A board contrasts P_k = K_p · e_k with I, which stores the contribution of past error.
+S06.01 | The PI trial restarts before the load. After the step, the shaded positive area grows between the error curve and the zero line. The plot uses model seconds and rpm.
+S06.02 | The shaded area A is the integral of error over time in rpm·s. The board evaluates I_k = I_start + K_i · A(t_k) at a controller tick and holds I_k between ticks.
+S06.03 | Cards show error, the P term, integral state and duty cycle. The board adds baseline, P, and I to get v_k and clamps the request to u_k between 0 and 1.
+S06.04 | A close-up shows negative area as speed overshoots. The frame holds for three seconds, followed by five silent seconds of model movement.
+S06.05 | Near the setpoint the error is almost zero. The load remains, so the stored contribution near 0.2 adds twenty percentage points to the 60% baseline.
+S06.06 | Three integral gains, 1/12,000, 1/1,200, and 1/300, share K_p = 1/3,000 and the same start. The prediction question precedes the comparison curves.
+S06.07 | Three speed traces grow over twenty model seconds around a band from 1,764 to 1,836 rpm, centered on 1,800 rpm.
+S06.08 | The completed 20 s plot marks the last outside and next inside ticks. They are 1.85 to 1.90 s for the middle gain, 16.85 to 16.90 s for the low gain, and 1.55 to 1.60 s for the high gain.
+S06.09 | A shared three-second close-up marks peak samples around 1,800, 1,812, and 1,863 rpm. The distances above the setpoint compare overshoot.
+S06.10 | Separate scales compare band entry and overshoot. The largest duty cycles are 79.30%, 81.67%, and 88.69%. The preferred gain depends on the criterion.
+S07.01 | Three separate time scales show a 40 µs PWM period, with 16 µs high at 40%, a 25 ms tachometer interval, and a 50 ms controller sampling interval.
+S07.02 | At the tick, the controller uses the sampled error of about 169.13 rpm and old integral state of about 0.129227. The current applied duty cycle is about 0.785605.
+S07.03 | A rectangle has height e_k and width T_a. Its area is about 8.46 rpm·s, so the integral increment is about 0.007047. The old state remains active until the next tick.
+S07.04 | From T = 2.00 s up to 2.05 s, duty cycle holds while speed moves. At the next tick, I is about 0.136275 and u is about 0.790108 with the new error.
+S07.05 | The microcontroller diagram links the potentiometer to the ADC and setpoint, then shows the tachometer, EXTI, and free-running timer path. Input capture is described as an alternative.
+S07.06 | The control timer triggers the CPU calculation. The PWM timer drives the fan, while the display has a separate path. Timers and ADC are STM32 peripherals. The drawing shows signal roles with abstract connections.
+S07.07 | The board links y_k > r to e_k < 0 and illustrates a coherent pair of measured speed and validity status from one update.
+S08.01 | The new 3,600 rpm setpoint exceeds the model's 3,000 rpm limit. Separate rows show the request v = 1.2 and applied duty cycle u = 1.
+S08.02 | The duty cycle is limited. The integral state grows without anti-windup. The conditional-integration curve uses the same disturbance-free plant and setpoint.
+S08.03 | The setpoint returns to 1,800 rpm. Speed is continuous at about 2,992 rpm. Without protection, I is about 2.820, v about 3.022, and u stays at 1.
+S08.04 | At the downward step, anti-windup gives I ≈ 0.219 and v = u ≈ 0.422. Speed later goes below the setpoint, and is about 1,684 rpm at t = 6 s.
+S08.05 | At 6.00 s, the cursor stops on a 0–12 s time axis. Without anti-windup, I is about 0.825 and v about 1.025, with u held at 1.
+S08.05a | One tick later, at 6.05 s, I is about 0.775. Request and output are both about 0.975, and the applied duty cycle drops to about 97.5%.
+S08.05b | Both histories extend to 12 s. The observed speeds approach 1,800 rpm and finish at about 1,800.79 and 1,800.00 rpm.
+S08.06 | The board holds I at the upper limit if v_k is at least 1 and e_k is positive. A negative error can reduce the integral state.
+S08.07 | The lower limit holds I if the request is at most 0 and error is negative. Otherwise the state updates by K_i · T_a · e_k.
+S09.01 | The question gives Δt = 15 ms and p = 2 and asks for speed. The solution follows the pause.
+S09.02 | The calculation divides 60 by 2 × 0.015 to give 2,000 rpm.
+S09.03 | A new question asks whether the integral state may decrease when measured speed is too high and duty cycle is at its upper limit.
+S09.04 | Speed above the setpoint makes the error negative. I can decrease, allowing duty cycle to move away from the limit.
+S09.05 | Setpoint steps of 100 and 200 rpm start at 1,800 rpm. After one model second, absolute speeds are about 1,893 and 1,986 rpm.
+S09.06 | Dividing the rounded changes by their respective step sizes gives about 93/100 and 186/200, both 0.93. A separate dimensionless plot shows the normalized responses overlaid through four model seconds.
+S09.07 | Back in the saturation trial, the initial request of 1.2 exceeds the applied duty cycle of 1.
+S09.08 | The board builds the closed-loop chain: duty cycle drives speed through the rotor dynamics, and the tachometer supplies the measured value. The error sets P and updates I, while the command is limited. PWM period, tachometer interval, and controller tick are shown separately.
+SOURCES | The silent source card lists the PES lab manual v1.6, Noctua's PWM white paper, ST RM0090 and Åström and Murray's Feedback Systems. All signals and values are model results, with the physical wiring and timing left to the verified bench setup.
+FUNDING | The end card shows the IncluLearn.ai and THM logos and the “Co-funded by the European Union” emblem. It describes the accessible STEM project, implemented by ITI and BliZ at THM with Carl-Strehl-Schule-Marburg (blista) as an associated practice partner. It credits the European Regional Development Fund and the State of Hesse and shows inclulearn.owli-ai.com.
+CHAPTER_II | Chapter II card reads “Understanding the control law.”
+P_TICKS | Section card reads “Gain and sampling.”
+I_COMPARE | Section card reads “Comparing integral gains.”
+CHAPTER_III | Chapter III card reads “Digital implementation and practical limits.”

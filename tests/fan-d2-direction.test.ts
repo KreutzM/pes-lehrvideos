@@ -66,7 +66,7 @@ test('D2 preserves causal tacho, I-memory, clipping and question boundaries',()=
   const first=get('S03.01');
   for(let f=first.start+1;f<first.end;f++) assert.ok(at(first.id,f).T-at(first.id,f-1).T<=1/3000);
   assert.equal(at(first.id,first.end-1).T,.05);
-  const late={...first,phrases:{'Die erste liefert':first.end-84}};
+  const late={...first,phrases:{firstTimestamp:first.end-84}};
   for(let f=late.start+1;f<late.end;f++){
     assert.ok(direction(late,f).cursor.T-direction(late,f-1).cursor.T<=1/3000+1e-14);
   }

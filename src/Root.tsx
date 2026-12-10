@@ -16,13 +16,13 @@ import {buildNarration} from './episodes/fan-control-demo/narration';
 import type {NarratedProps} from './episodes/fan-control-demo/narration';
 import {demoFrames,demoFps} from './episodes/fan-control-demo/timeline';
 import {FanControlEpisode01Animatic} from './episodes/fan-control-01/FanControlEpisode01Animatic';
-import {FanControlEpisode01D2,FanControlEpisode01D2Master} from './episodes/fan-control-01/d2/FanControlEpisode01D2';
-import {buildD2} from './episodes/fan-control-01/d2/timing';
-import type {D2Props} from './episodes/fan-control-01/d2/timing';
+import {FanControlEpisode01D2,FanControlEpisode01D2Master,FanControlEpisode01D2EnReview,FanControlEpisode01D2EnMaster,assertEnglishMasterLocked} from './episodes/fan-control-01/d2/FanControlEpisode01D2';
+import {buildD2,buildEnglishD2} from './episodes/fan-control-01/d2/timing';
+import type {D2Props,EnglishD2Props} from './episodes/fan-control-01/d2/timing';
 import {FanControlEpisode01Narrated} from './episodes/fan-control-01/FanControlEpisode01Narrated';
 import {buildEpisodeNarration} from './episodes/fan-control-01/narration';
 import type {EpisodeNarratedProps} from './episodes/fan-control-01/narration';
-import {FanPublishingIntro, FanPublishingOutro, FanPublishingThumbnail} from './episodes/fan-control-01/PublishingCards';
+import {FanPublishingIntro, FanPublishingOutro, FanPublishingThumbnail, FanPublishingIntroEn, FanPublishingOutroEn, FanPublishingThumbnailEn} from './episodes/fan-control-01/PublishingCards';
 import {episodeFrames,episodeFps} from './episodes/fan-control-01/timeline';
 const d2Metadata = ({props}: {props:D2Props}) => ({durationInFrames:props.narration?buildD2(props.narration).durationInFrames:episodeFrames});
 
@@ -30,8 +30,15 @@ export const RemotionRoot: React.FC = () => <>
   <Composition id="FanPublishingIntro" component={FanPublishingIntro} width={1920} height={1080} fps={30} durationInFrames={150}/>
   <Composition id="FanPublishingOutro" component={FanPublishingOutro} width={1920} height={1080} fps={30} durationInFrames={1140}/>
   <Composition id="FanPublishingThumbnail" component={FanPublishingThumbnail} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{artwork: ''}}/>
+  <Composition id="FanPublishingIntroEn" component={FanPublishingIntroEn} width={1920} height={1080} fps={30} durationInFrames={150}/>
+  <Composition id="FanPublishingOutroEn" component={FanPublishingOutroEn} width={1920} height={1080} fps={30} durationInFrames={1140}/>
+  <Composition id="FanPublishingThumbnailEn" component={FanPublishingThumbnailEn} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{artwork:''}}/>
   <Composition id="FanControlEpisode01D2" component={FanControlEpisode01D2} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false,narration:null} as D2Props} calculateMetadata={d2Metadata}/>
   <Composition id="FanControlEpisode01D2Master" component={FanControlEpisode01D2Master} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false,narration:null} as D2Props} calculateMetadata={d2Metadata}/>
+  <Composition id="FanControlEpisode01D2EnReview" component={FanControlEpisode01D2EnReview} width={1920} height={1080} fps={30} durationInFrames={150} defaultProps={{longText:false,narration:null} as EnglishD2Props}
+    calculateMetadata={({props})=>({durationInFrames:props.narration?buildEnglishD2(props.narration).durationInFrames:150})}/>
+  <Composition id="FanControlEpisode01D2EnMaster" component={FanControlEpisode01D2EnMaster} width={1920} height={1080} fps={30} durationInFrames={150} defaultProps={{longText:false,narration:null} as EnglishD2Props}
+    calculateMetadata={({props})=>{assertEnglishMasterLocked(props.narration);return {};}}/>
   <Composition id="FanControlEpisode01Narrated" component={FanControlEpisode01Narrated} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false,narration:null} as EpisodeNarratedProps} calculateMetadata={({props})=>({durationInFrames:props.narration?buildEpisodeNarration(props.narration).durationInFrames:episodeFrames})}/>
   <Composition id="FanControlEpisode01Animatic" component={FanControlEpisode01Animatic} width={1920} height={1080} fps={episodeFps} durationInFrames={episodeFrames} defaultProps={{longText:false}}/>
   <Composition id="FanControlDemoS04" component={FanControlDemoS04} width={1920} height={1080} fps={demoFps} durationInFrames={demoFrames} defaultProps={{longText:false}}/>

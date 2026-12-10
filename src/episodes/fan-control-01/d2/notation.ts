@@ -1,20 +1,23 @@
+import type {FanLocale} from './timing.ts';
 import {ticks} from '../../../design/geometry.ts';
 import type {Domain} from '../../../design/geometry.ts';
 
-const german = Array.from({length: 9}, (_, digits) =>
-  new Intl.NumberFormat('de', {maximumFractionDigits: digits, useGrouping: false}));
+const formatters = (locale:FanLocale) => Array.from({length: 9}, (_, digits) =>
+  new Intl.NumberFormat(locale, {maximumFractionDigits: digits, useGrouping: false}));
 
-export function fmt(value: number | null, digits = 0) {
+const localized = {de:formatters('de'),en:formatters('en')};
+
+export function fmt(value: number | null, digits = 0, locale:FanLocale = 'de') {
   if (value === null) return '—';
-  const magnitude = german[digits].format(Math.abs(value));
+  const magnitude = localized[locale][digits].format(Math.abs(value));
   if (magnitude === '0') return value === 0 ? '0' : '≈0';
   return (value < 0 ? '−' : '') + magnitude;
 }
 
-export const percent = (value: number) => fmt(value * 100, 1) + ' %';
+export const percent = (value: number, locale:FanLocale='de') => fmt(value * 100, 1, locale) + ' %';
 
-export function signed(value: number, digits = 2) {
-  const magnitude = fmt(value, digits);
+export function signed(value: number, digits = 2, locale:FanLocale='de') {
+  const magnitude = fmt(value, digits, locale);
   return value > 0 && magnitude !== '≈0' ? '+' + magnitude : magnitude;
 }
 

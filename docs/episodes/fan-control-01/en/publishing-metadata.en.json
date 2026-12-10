@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "fan-control-01",
+  "language": "en",
+  "status": "EN-A source draft",
+  "project": "pes",
+  "title": "Fan Speed Control Explained – PWM, RPM Measurement and PI Controllers",
+  "chapters": {
+    "INTRO": "Introduction and virtual test bench",
+    "S02": "PWM and rotor inertia",
+    "S03": "Estimating speed from tachometer edges",
+    "S04": "Open-loop and closed-loop control",
+    "S05": "Proportional control and steady-state error",
+    "S06": "Integral action and PI control",
+    "S07": "Digital implementation and sampling",
+    "S08": "Saturation and anti-windup",
+    "S09": "Practice questions and model limits",
+    "FUNDING": "IncluLearn.ai and funding"
+  },
+  "handOffSources": {
+    "description": "publishing-description.en.txt",
+    "visualDescriptions": "visual-descriptions.en.txt"
+  },
+  "hashtags": ["#EmbeddedSystems", "#PWM", "#ControlEngineering"],
+  "category": "science-and-technology",
+  "audience": "general",
+  "aiGeneratedAudioPlanned": true,
+  "aiGeneratedIllustrations": false,
+  "fundingReview": "Confirm the grant notice, episode eligibility, institutional roles, rights and visibility for video, transcript, thumbnail and description.",
+  "alteredContentReview": "required"
+}
