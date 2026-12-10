@@ -65,7 +65,7 @@ export function buildNarration(input: NarrationInput, locale:FanLocale='de') {
       cues[cue.id] = {frame, seconds: offset / demoFps + cue.seconds, endSeconds: offset / demoFps + cue.endSeconds, score: cue.score};
       previousCue = frame;
     }
-    captions.push(...readableCaptionsFromWords(evidence.words, offset / demoFps * 1000));
+    captions.push(...readableCaptionsFromWords(evidence.words, offset / demoFps * 1000,locale==='en'?24:undefined));
     offset = endFrame + passage.pauseSeconds * demoFps;
     return {
       id: passage.id, src: (locale==='en'?englishAssetDirectory:'tts-generated/' + narrationId) + '/' + evidence.audioHash + '.wav',

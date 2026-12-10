@@ -43,7 +43,7 @@ S05.14 | The deviation from each calculated equilibrium is multiplied by z each 
 S05.15 | The upper plot shows speed and the lower plot shows duty cycle. At 0.65 s, the larger gain first saturates: a request of about 1.174 becomes an applied duty cycle of 1.
 S05.16 | A board contrasts P_k = K_p · e_k with I, which stores the contribution of past error.
 S06.01 | The PI trial restarts before the load. After the step, the shaded positive area grows between the error curve and the zero line. The plot uses model seconds and rpm.
-S06.02 | The shaded area A is the integral of error over time in rpm·s. The board evaluates I_k = I_start + K_i · A(t_k) at a controller tick and holds I_k between ticks.
+S06.02 | The shaded area A is the integral of error over time in rpm·s. For this unsaturated experiment, the board evaluates I_k = I_start + K_i · A(t_k) at each controller tick, with K_i in duty cycle per rpm-second. It holds the computed I_k constant until the next tick.
 S06.03 | Cards show error, the P term, integral state and duty cycle. The board adds baseline, P, and I to get v_k and clamps the request to u_k between 0 and 1.
 S06.04 | A close-up shows negative area as speed overshoots. The frame holds for three seconds, followed by five silent seconds of model movement.
 S06.05 | Near the setpoint the error is almost zero. The load remains, so the stored contribution near 0.2 adds twenty percentage points to the 60% baseline.
@@ -66,8 +66,8 @@ S08.04 | At the downward step, anti-windup gives I ≈ 0.219 and v = u ≈ 0.422
 S08.05 | At 6.00 s, the cursor stops on a 0–12 s time axis. Without anti-windup, I is about 0.825 and v about 1.025, with u held at 1.
 S08.05a | One tick later, at 6.05 s, I is about 0.775. Request and output are both about 0.975, and the applied duty cycle drops to about 97.5%.
 S08.05b | Both histories extend to 12 s. The observed speeds approach 1,800 rpm and finish at about 1,800.79 and 1,800.00 rpm.
-S08.06 | The board holds I at the upper limit if v_k is at least 1 and e_k is positive. A negative error can reduce the integral state.
-S08.07 | The lower limit holds I if the request is at most 0 and error is negative. Otherwise the state updates by K_i · T_a · e_k.
+S08.06 | The board shows the first hold condition. Hold the integral state when the request v_k is at least one and the error e_k is positive.
+S08.07 | The second hold condition applies when the request is at most zero and the error is negative. If either hold condition applies, I sub k plus one equals I sub k. Otherwise, I sub k plus one equals I sub k plus the product of K sub I, T sub a, and e sub k.
 S09.01 | The question gives Δt = 15 ms and p = 2 and asks for speed. The solution follows the pause.
 S09.02 | The calculation divides 60 by 2 × 0.015 to give 2,000 rpm.
 S09.03 | A new question asks whether the integral state may decrease when measured speed is too high and duty cycle is at its upper limit.

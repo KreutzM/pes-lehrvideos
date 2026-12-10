@@ -5,17 +5,22 @@ import {openBrowser, renderStill, selectComposition} from '@remotion/renderer';
 
 const args = process.argv.slice(2);
 const variant = args[0];
-if (!['de-before','de-after','de-after-final','en','en-final','en-verified'].includes(variant)) {
-  throw new Error('Choose a still set: de-before, de-after, de-after-final, en, or en-verified.');
+if (!['de-before','de-after','de-after-final','en','en-final','en-verified','en-b-correction','en-b-real'].includes(variant)) {
+  throw new Error('Choose a German baseline, an EN-A fixture, or an EN-B still set.');
 }
 const baseline = variant==='de-before';
 const german = variant.startsWith('de-');
-const input = german?'out/en-a/baseline':'out/en-a/synthetic';
-const output = resolve('out/en-a/stills-'+args[0]+(args[1]==='hd'?'-hd':''));
+const production = variant==='en-b-real';
+const runDirectory = variant.startsWith('en-b-')?'out/en-b':'out/en-a';
+const input = production?'out/en-b/audio':german?'out/en-a/baseline':'out/en-a/synthetic';
+const output = resolve(runDirectory+'/stills-'+variant+(args[1]==='hd'?'-hd':''));
 const scale = args[1]==='hd'?2/3:1;
 const id = german?'FanControlEpisode01D2':'FanControlEpisode01D2EnReview';
 const props = JSON.parse(await readFile(input+'/props.json','utf8'));
 const matrix = JSON.parse(await readFile(input+'/frames.json','utf8'));
+if (production && (props.narration?.locale!=='en' || props.narration.synthetic!==false || matrix.synthetic!==false)) {
+  throw new Error('The EN-B stills require the measured English timeline.');
+}
 const progress = [];
 const log = new Set();
 const onBrowserLog = ({text}) => {
@@ -37,7 +42,7 @@ if (german) {
 if (args[2] && args[2]!=='primary') frames = args[2].split(',').map(Number);
 await mkdir(output,{recursive:true});
 const serveUrl = baseline?resolve(input+'/bundle'):await bundle({
-  entryPoint:resolve('src/index.ts'), outDir:resolve('out/en-a/bundle-'+args[0]), rspack:true,
+  entryPoint:resolve('src/index.ts'), outDir:resolve(runDirectory+'/bundle-'+variant+'-'+args[1]), rspack:true,
 });
 const browser = await openBrowser('chrome',{chromiumOptions:{gl:'angle-egl'}});
 try {
@@ -60,7 +65,7 @@ try {
 } finally {
   await browser.close({silent:true});
   await writeFile(resolve(output,'evidence.json'), JSON.stringify({composition:id,scale,
-    synthetic:true,gl:'angle-egl',parallel:4,renderer:[...log],frames:progress.sort((a,b)=>a.frame-b.frame)},null,2));
+    synthetic:!production,gl:'angle-egl',parallel:4,renderer:[...log],frames:progress.sort((a,b)=>a.frame-b.frame)},null,2));
 }
 const failed = progress.filter(x=>x.error);
 console.log(progress.length-failed.length+'/'+frames.length+' PNGs, '+failed.length+' errors');

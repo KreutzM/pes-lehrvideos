@@ -39,3 +39,7 @@ export const englishS04Cues = [
 ];
 
 export const englishAssetDirectory = 'tts-generated/fan-d2-en';
+// Remotion duplicates mono narration into stereo. Keep equal programme
+// loudness between the normalized mono PCM and the stereo AAC mix.
+export const englishStereoGainDb = -10*Math.log10(2);
+export const englishStereoVolume = 10 ** (englishStereoGainDb / 20);

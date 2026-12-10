@@ -1,4 +1,5 @@
 import {useFanCopy, useFanLocale} from "../fan-control-01/locale";
+import {englishStereoVolume} from '../fan-control-01/d2/english';
 import React, {useMemo} from 'react';
 import {Audio} from '@remotion/media';
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame} from 'remotion';
@@ -21,7 +22,7 @@ export const FanControlDemoS04Narrated: React.FC<NarratedProps> = ({longText, na
       before={before.cursor} formula={current.formula} showNext={frame >= plan.cues.next.frame}/>
     {plan.clips.flatMap(clip => clip.parts.map(part => <Sequence key={clip.id} name={clip.id} layout="none"
       from={clip.startFrame + part.from} durationInFrames={part.durationInFrames}>
-      <Audio src={staticFile(clip.src)} trimBefore={part.trimBefore} volume={narrationVolume}/>
+      <Audio src={staticFile(clip.src)} trimBefore={part.trimBefore} volume={locale === 'en' ? englishStereoVolume : narrationVolume}/>
     </Sequence>))}
   </>;
 };

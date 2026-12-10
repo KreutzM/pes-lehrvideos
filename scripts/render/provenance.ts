@@ -85,7 +85,7 @@ export function provenancePath(target: string) {
 }
 
 export type Snapshot = {gitCommit: string; files: {path: string; sha256: string}[]; tools: Record<string, string>; job: object};
-type RecordV1 = {schemaVersion: number; inputs: Snapshot; outputSha256: string};
+type RecordV1 = {schemaVersion: number; inputs: Snapshot; outputSha256: string; checks?: Record<string,unknown>};
 
 async function regularNonempty(path: string) {
   const info = await statOrMissing(path);
@@ -100,8 +100,9 @@ export async function renderArtifact(
   root: string,
   output: string,
   inputs: Snapshot,
-  produce: (temporaryOutput: string) => Promise<void>,
+  produce: (temporaryOutput: string) => Promise<void|Record<string,unknown>>,
   confirmInputs: () => Promise<Snapshot>,
+  requireNewOutput = false,
 ): Promise<{reused: boolean; record: RecordV1}> {
   const parent = await checkedPath(root, dirname(safeRelative(output)), 'directory', true);
   const target = resolve(root, output);
@@ -113,6 +114,7 @@ export async function renderArtifact(
     }
   }
   if (await statOrMissing(target) || await statOrMissing(sidecar)) {
+    if (requireNewOutput) throw stale();
     let record: RecordV1;
     try {
       await regularNonempty(target);
@@ -131,9 +133,9 @@ export async function renderArtifact(
   try {
     const candidate = join(temporary, 'candidate.mp4');
     const candidateSidecar = join(temporary, 'provenance.json');
-    await produce(candidate);
+    const checks = await produce(candidate);
     await regularNonempty(candidate);
-    const record = {schemaVersion, inputs, outputSha256: await sha256(candidate)};
+    const record = {schemaVersion, inputs, outputSha256: await sha256(candidate), ...(checks ? {checks} : {})};
     await writeFile(candidateSidecar, JSON.stringify(record, null, 2) + '\n', {flag: 'wx'});
     await confirm();
     // Two individually atomic publications, NOT a two-file atomic transaction.

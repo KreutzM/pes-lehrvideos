@@ -66,6 +66,18 @@ function captionWords(words:Word[]) {
     .replace('fünfundsechzigtausendfünfhundertsechsunddreißig','65536')}));
 }
 
+function englishCaptionWords(words:Word[]) {
+  // Use the notation shown beside the measured English S05.10 derivation.
+  const spoken = 'Six hundred divided by two gives three hundred revolutions per minute.';
+  const count = spoken.split(' ').length;
+  const index = words.findIndex((_,i)=>words.slice(i,i+count).map(w=>w.word).join(' ')===spoken);
+  if (index<0) return words;
+  const group = words.slice(index,index+count);
+  return [...words.slice(0,index),
+    {...group[0],word:'600 divided by 2 gives 300 rpm.',end:group[count-1].end},
+    ...words.slice(index+count)];
+}
+
 function takeTiming(take: Take, definitions: readonly BeatDefinition[], locale:FanLocale) {
   const length = fromSeconds(take.duration);
   const cuts:Cut[] = [];
@@ -228,7 +240,7 @@ function buildEpisode(input:D2Input | EnglishD2Input, locale:FanLocale) {
         audio.push({id:take.id,src,trim:sourceStart,gainDb:take.gainDb,start,end});
         const words = take.words.filter(w => w.start*fps>=sourceStart && w.start*fps<cut.at);
         if (!words.length || words[words.length-1].end*fps>cut.at+1e-8) throw new Error('D2: Schnitt überschneidet Sprache in '+take.id);
-        captions.push(...readableCaptionsFromWords(en?words:captionWords(words),(takeStart+gapOffset)/fps*1000));
+        captions.push(...readableCaptionsFromWords(en?englishCaptionWords(words):captionWords(words),(takeStart+gapOffset)/fps*1000,en?24:undefined));
       }
       if (cut.chapter) sections.push({id:'CHAPTER',start:takeStart+cut.at+gapOffset,end:takeStart+cut.at+gapOffset+cut.frames,label:cut.chapter});
       gapOffset+=cut.frames;

@@ -457,7 +457,7 @@
   "zum digitalen PI-Regler": "to Digital PI Control",
   "|z| < 1 · klingt ab": "|z| < 1 · decays",
   "|z| > 1 · wächst zunächst": "|z| > 1 · grows initially",
-  "· Entladung": "· integral decrease",
+  "· Entladung": "· I falls",
   "· ungültig": "· invalid",
   "Äquivalente Last": "Equivalent load",
   "Åström / Murray · Feedback Systems · PID und Sättigung.": "Åström / Murray · Feedback Systems · PID and saturation",
