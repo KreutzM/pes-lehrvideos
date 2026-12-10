@@ -1,0 +1,27 @@
+Warum sinkt die Drehzahl eines Lüfters bei gleichbleibendem PWM-Tastgrad? Am virtuellen Prüfstand verfolgen wir den Weg von der Ansteuerung über die Tachomessung bis zum digitalen PI-Regler. Die Folge richtet sich an Studierende im Praktikum Eingebettete Systeme (PES) und an Lernende mit Grundkenntnissen zu Timern und PWM.
+
+Lernziele
+• Den PWM-Tastgrad von der mechanischen Reaktion des Lüfters unterscheiden.
+• Die Drehzahl aus steigenden Tacho-Flanken bestimmen und Zeitstempel, Überlauf, Timeout und Medianfilter einordnen.
+• Feste Ansteuerung, P-Regelung und PI-Regelung vergleichen und bleibenden Fehler sowie den I-Speicher erklären.
+• PWM-Periode, Tachointervall und Reglertakt trennen und Sättigung sowie bedingte Integration erklären.
+
+Modell und Grenzen
+Die Kurven und 3D-Ansichten entstehen deterministisch aus einem illustrativen PT1-Modell. Die Modellparameter für Last, Trägheit, Verstärkungen und Abtastzeit dienen dem Vergleich. Die Zeitlupe und die dargestellten Tacho- und PWM-Signale gehören zur Simulation. Die Folge enthält keine realen Messdaten, keine verifizierte Verdrahtung und keine Parametervorgaben für den tatsächlichen Versuchsaufbau. Die Sprecherstimme ist KI-generiert. Ein deutsches SRT und ein beschreibendes HTML-Transkript gehören zur Fassung.
+
+Quellen
+• THM-PES, Aufgabenblatt 4 (Projekt 1) und Praktikumsanleitung v1.6, Kapitel 8, Seiten 66–68. Materialstand 12546f264bcb6344c556079c9c6b95085731464f.
+https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Aufgabenblaetter/abgabe4.pdf
+https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Praktikumsanleitung-PES.pdf
+• Noctua PWM Specifications White Paper, PDF-Seiten 3, 6 und 8 (Herstellerfamilie).
+https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf
+• ST RM0090 Rev. 21, Abschnitt 18.3.5–9 (Timerfunktionen).
+https://www.st.com/resource/en/reference_manual/dm00031020-stm32f405-415-stm32f407-417-stm32f427-437-and-stm32f429-439-advanced-arm-based-32-bit-mcus-stmicroelectronics.pdf
+• Åström und Murray, Feedback Systems, 2. Auflage (Regelung, Sättigung und Windup).
+https://press.princeton.edu/books/hardcover/9780691193984/feedback-systems
+
+Projekt und Förderung
+Ein Lehrvideo im Projekt IncluLearn.ai der Technischen Hochschule Mittelhessen (THM), durchgeführt vom Institut für Technik und Informatik (ITI) und BliZ. Assoziierter Praxispartner ist die Carl-Strehl-Schule-Marburg (blista). Gefördert aus Mitteln des Europäischen Fonds für regionale Entwicklung (EFRE) und des Landes Hessen. Kofinanziert von der Europäischen Union.
+https://inclulearn.owli-ai.com/
+
+Kapitel
