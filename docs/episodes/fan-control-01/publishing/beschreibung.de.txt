@@ -15,7 +15,9 @@ https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731
 https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Praktikumsanleitung-PES.pdf
 • Noctua PWM Specifications White Paper, PDF-Seiten 3, 6 und 8 (Herstellerfamilie).
 https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf
-• ST RM0090 Rev. 21, Abschnitt 18.3.5–9 (Timerfunktionen).
+• ST RM0090, PES-Materialstand (Rev. 5), Abschnitt 18.3.5 Input Capture und 18.3.9 PWM.
+https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Resourcen/STM32F4-Reference-Manual.pdf
+Dynamischer ST-Herstellerlink (Revision kann sich ändern):
 https://www.st.com/resource/en/reference_manual/dm00031020-stm32f405-415-stm32f407-417-stm32f427-437-and-stm32f429-439-advanced-arm-based-32-bit-mcus-stmicroelectronics.pdf
 • Åström und Murray, Feedback Systems, 2. Auflage (Regelung, Sättigung und Windup).
 https://press.princeton.edu/books/hardcover/9780691193984/feedback-systems

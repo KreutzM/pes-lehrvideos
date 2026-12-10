@@ -57,3 +57,27 @@ Die redaktionelle Eingabe ist [metadata.de.json](../episodes/fan-control-01/publ
 - **Abschlussreview.** Die Projektleitung beurteilt hörbare Übergänge, Aussprache, visuellen Ablauf, SRT im Zielplayer und Förder-/KI-Angaben gemeinsam mit dem unabhängigen Review. Seltene Überdeckungen im bestehenden Fachteil bleiben gemäß D/E relevant. Native Still- und statische Untertitelproben sind der technische Builder-Nachweis. [YouTube-Hilfe zur Offenlegung](https://support.google.com/youtube/answer/14328491?hl=de)
 
 F bleibt bis zum unabhängigen und menschlichen Abschlussreview offen. Der Pipeline-Auftrag endet mit der lokalen, überprüfbaren Übergabe.
+
+## Redaktionelle Nacharbeit zu #43
+
+Die Korrektur nutzt das vorhandene `editorial.ts` mit den gepinnten Props, der Fach-SRT und dem bestehenden Förderalignment. `editorial_update.py` prüft das Ursprungspaket einschließlich dessen F-Provenienz, Fachmaster und Eingaben gegen feste Hashes, erzeugt ein neues exklusives Paket und ein benachbartes QA-Verzeichnis und kopiert Video und Thumbnail ohne Kodierung. SRT und Kapitel werden aus dem Editorial-Plan erzeugt und müssen vor Übergabe bytegleich zum Ursprung sein. Die redaktionelle Provenienz nennt den Quellstand und Datei-Hashes, die alte F-Provenienz und den ursprünglichen Master-Renderstand getrennt; sie behauptet keinen neuen Render. Ursprungspaket und zugehörige QA werden nicht überschrieben.
+
+Auf dem Produktionshost, aus dem Builder-Worktree, mit einem noch freien Paketnamen:
+
+```bash
+repo=/home/owli/projects/pes-lehrvideos
+master="$repo/out/host-validation-40-d2-master/out/render-jobs/master/fan-control-d2-v2-fachmaster-kandidat"
+PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/publishing/editorial_update.py \
+  --original "$repo/out/publishing/fan-control-01-de" \
+  --master "$master.srt" --master-video "$master.mp4" \
+  --props "$repo/out/host-validation-40-d2-master/out/d2-v2/audio/props.json" \
+  --alignment "$repo/out/tts-partnername-20261116/outro/words.json" \
+  --output "$repo/out/publishing/fan-control-01-de-editorial-43-final"
+python3 -B scripts/publishing/verify_editorial.py \
+  --package "$repo/out/publishing/fan-control-01-de-editorial-43-final" \
+  --original "$repo/out/publishing/fan-control-01-de" \
+  --visuals docs/episodes/fan-control-01/publishing/bildbeschreibungen.de.txt \
+  --plan "$repo/out/publishing/fan-control-01-de-editorial-43-final-qa/timeline-and-captions.json"
+```
+
+Das HTML behält die cuegenauen Zeitlinks und die bestehende Reihenfolge. Eine Satzgruppierung müsste Bildbeschreibungen und Denkpausen mitten in Sprecherabsätzen verlagern oder die Zuordnung neu modellieren; das wäre für diese kleine Nacharbeit nicht robust genug. Sieben Pausen und die Bild-/Cue-Zuordnung bleiben daher erhalten. Die Prüfung per Parser ersetzt keine Zielplayer-, Tastatur- oder Screenreaderprüfung. Die Förder- und Rechteentscheidung einschließlich möglicher weiterer Partnernennung sowie die menschliche Hörprüfung der bestehenden Förderansage bleiben offen.

@@ -11,3 +11,8 @@
 - [ ] Projektleitungsfreigabe F dokumentieren. Eine Veröffentlichungsentscheidung erfolgt gesondert.
 
 Prüfgrundlagen: [EFRE Hessen](https://wirtschaft.hessen.de/wirtschaft/efre-europaeischer-strukturfonds/foerderung-2021-2027/oeffentlichkeitsarbeit) · [Leitfaden Hessen vom 22.10.2025](https://wirtschaft.hessen.de/sites/wirtschaft.hessen.de/files/2024-04/leitfaden_kommunikationsmassnahmen_efre_fp_2021-27_he.pdf) · [EU-Logo-Downloadcenter](https://ec.europa.eu/regional_policy/information-sources/logo-download-center_en) · [YouTube-Hilfe](https://support.google.com/youtube/answer/14328491?hl=de).
+
+## Redaktionelle Nacharbeit zu #43
+
+- [x] Die Textalternativen und der RM0090-Nachweis wurden nach dem unabhängigen Review #42 gezielt berichtigt. Das überarbeitete Paket bleibt ein lokaler Entwurf ohne Veröffentlichungsfreigabe.
+- [ ] Zielplayer und Screenreader sowie die vollständige menschliche Hör- und Sichtabnahme prüfen; die Förderansage insbesondere bei 20:20–20:30 hören. Förder- und Rechteentscheidung einschließlich möglicher weiterer Partnernennung liegt bei der Projektleitung.
