@@ -10,12 +10,12 @@ S02.02 | In der getrennten Vorschau zeigt eine Rechteckspur High und Low über d
 S02.03 | Gegenläufige Pfeile stellen treibendes und entgegenwirkendes Drehmoment schematisch dar. J mal die zeitliche Änderung der Winkelgeschwindigkeit ω ergibt Motordrehmoment minus Lastmoment. J steht für das Trägheitsmoment.
 S02.04 | Beim Neustart springt der Tastgrad von 40 auf 60 Prozent. Die Zieldrehzahl N springt von 1.200 auf 1.800 rpm, die Ist-Drehzahl n folgt verzögert. Die Modellgleichung lautet τ · dn/dt = N − n.
 S02.05 | Bei t = 0,8 s hält der Cursor an. Aus 1.200 + 0,632 · 600 ergeben sich ungefähr 1.579 rpm. Danach läuft die Kurve weiter in Richtung 1.800 rpm.
-S02.06 | Der Signalweg vom Rotor zurück zum Controller wird hervorgehoben. Der Modelllauf der PWM-Sprungantwort endet.
+S02.06 | Die PWM-Sprungantwort erreicht nach vier Sekunden etwa 1.796 rpm bei 60 Prozent Tastgrad. Die anschließende Messfrage leitet zur Drehzahlmessung über.
 S03.01 | Rotor und Rechteckspur laufen in Zeitlupe. Unter der Spur stehen Millisekunden. Die erste steigende Flanke liefert eine Referenzzeit. Der Drehzahlwert ist noch ausgeblendet.
 S03.02 | Die beiden beobachteten steigenden Flanken sind durch eine Klammer über 25 ms verbunden. Der Rotor hält an, während die Aufgabe nach der Drehzahl fragt.
-S03.03 | Die Rechnung ergänzt nacheinander 2 · 25 ms = 0,05 s, 1/0,05 s = 20 Umdrehungen pro Sekunde und 20 · 60 = 1.200 rpm.
+S03.03 | Die Rechnung ergänzt nacheinander 2 · 25 ms = 0,05 s. Eine Umdrehung geteilt durch 0,05 Sekunden ergibt 20 Umdrehungen pro Sekunde; mal 60 sind das 1.200 rpm.
 S03.04 | Die Tafel gibt den idealen Mittelwert als n quer = 60/(p · Δt) an. p = 2 Perioden pro Umdrehung und Δt in Sekunden. Das eingezeichnete Fenster umfasst die Zeit zwischen den Flanken.
-S03.05 | Ein Tickstreifen zeigt Δc = f_CNT · Δt. Der angenommene Zähltakt 1 MHz liefert in 25 ms genau 25.000 Ticks. Hardware-Capture übernimmt den Zählerstand zur Flanke. Beim Auslesen im Flankeninterrupt ist die Latenz relevant.
+S03.05 | Unter der Tacho-Rechteckspur steht Δc = f_CNT · Δt. Der angenommene Zähltakt 1 MHz liefert in 25 ms genau 25.000 Ticks. Hardware-Capture übernimmt den Zählerstand zur Flanke. Beim Auslesen im Flankeninterrupt ist die Latenz relevant.
 S03.06 | Der 16-Bit-Zählerkreis läuft von 65.000 über null bis 24.464. Die Tafel addiert 536 + 24.464 zu 25.000. Das entspricht (24.464 − 65.000) modulo 65.536, sofern der Abstand kürzer als ein voller Umlauf ist.
 S03.07 | Eine separate künstliche Zeitfolge zeigt zuletzt bei 0,050 s eine gültige Flanke. Nach 250 ms ohne neue Flanke ist der Wert veraltet. Die Flanke bei 0,300 s setzt eine neue Referenz, die Flanke bei 0,325 s ergibt 1.200 rpm und beginnt ein neues Medianfenster.
 S03.08 | Die sortierten Beispielwerte lauten 1.199, 1.200 und 2.400 rpm. Der mittlere Wert wird hervorgehoben. Eine getrennte Anzeige zeigt das Übernehmen des gültigen Werts am nächsten Reglertick und das Halten bis zum Folgetick.
@@ -25,8 +25,8 @@ S04.03 | Nach dem Lastsprung sinken zunächst beide Drehzahlen. Links bleibt der
 S04.04 | Rechts schließt ein Pfeil die Rückkopplung. Eine Klammer markiert Soll minus Ist. Der positive Fehler veranlasst den Regler zur Erhöhung des Tastgrads, worauf sich die Drehzahl erholt.
 S04.05 | Das Endbild zeigt links etwa 1.200 rpm bei 60 Prozent und rechts etwa 1.800 rpm bei 80 Prozent. Die Zusatzlast liegt weiterhin an.
 S04.06 | Der rechte Signalweg hebt das Regelgesetz hervor. Die folgende Kapitelkarte eröffnet Kapitel II „Das Regelgesetz verstehen“.
-S05.01 | Der nächste Versuch verwendet einen reinen P-Regler. Ein Blockdiagramm schließt die Rückleitung des Istwerts und zeigt den P-Zweig.
-S05.02 | Auf dem Tickgitter T_k = k · T_a mit T_a = 0,05 s liegt die stetige Drehzahlkurve über einer Treppenlinie aus gehaltenen Messwerten y_k.
+S05.01 | Eine Einführungskarte kündigt den neuen Versuch mit proportionalem Regler an: Die Messung ist ideal, der I-Speicher ausgeschaltet.
+S05.02 | Die Tafel zeigt T_k = k · T_a, T_a = 0,05 s und y_k = n(T_k). Die physikalische Drehzahl entwickelt sich stetig; der Regler hält den Messwert y_k bis zum nächsten Tick.
 S05.03 | Der Sollwert r und der Messwert y_k führen zur Fehlerzeile e_k = r − y_k. Darunter folgt P_k = K_p · e_k. K_p hat die Einheit Tastgradanteil pro rpm.
 S05.04 | Aus dem Grundtastgrad u_0 = 0,6 und P_k entsteht die Forderung v_k = u_0 + P_k. Eine separate Zeile begrenzt sie zur Ausgabe u_k = clip(v_k, 0, 1). Die Grenzen 0 und 1 entsprechen 0 und 100 Prozent.
 S05.05 | Drehzahlkurven von fester Ansteuerung und P-Regler wachsen bis zum Zeitcursor auf gleichen Achsen. Nach der Last erholt sich die P-Kurve teilweise und bleibt unter der Sollmarke.
@@ -37,17 +37,17 @@ S05.08 | Am analytischen Gleichgewicht gilt dn/dt = 0 und n_∞ = K · u_∞ −
 S05.09 | Drei Beziehungen werden einzeln eingesetzt. Der Sollwert ist r = K · u_0, die Stellgröße u_∞ = u_0 + K_p · e_∞ und die Drehzahl n_∞ = r − e_∞. Daraus folgt r − e_∞ = K · (u_0 + K_p · e_∞) − d.
 S05.10 | Nach Ausmultiplizieren und Kürzen von r = K · u_0 bleibt −e_∞ = K · K_p · e_∞ − d. Umstellen liefert e_∞ = d/(1 + K · K_p), hier 600/(1 + 3.000/3.000) = 300 rpm.
 S05.11 | Der Verstärkungsvergleich zeigt auf gemeinsamen Achsen die Drehzahl in rpm über der Zeit in Sekunden. Kleinere und größere P-Verstärkung werden bei demselben Lastsprung verglichen, die Endfehler erscheinen nach dem Verlauf.
-S05.12 | In einem neuen Versuch stehen K_p = 0,008 und 0,012 Tastgradanteil pro rpm nebeneinander. Die Last ist kleiner, sodass zunächst beide Fälle ungesättigt bleiben. Horizontale Linien markieren die rechnerischen Fixpunkte 1.796 und rund 1.797,30 rpm.
+S05.12 | In einem neuen Versuch stehen K_p = 0,008 und 0,012 Tastgradanteil pro rpm nebeneinander. Die Last ist kleiner, sodass zunächst beide Fälle ungesättigt bleiben. Die Frage lautet, welche Abweichung vom Gleichgewicht abklingt.
 S05.13 | Fünf Ticks bei 0, 0,05, 0,10, 0,15 und 0,20 s zeigen Abweichungen vom jeweiligen Fixpunkt auf gleicher Skala in rpm. Links ungefähr +4,00, −2,06, +1,06, −0,55, +0,28. Rechts +2,70, −3,36, +4,17, −5,17, +6,43.
 S05.14 | Die Abweichung δn_k ist n_k − n_eq. Pro Tick wird sie mit z multipliziert. Links z ≈ −0,515, rechts z ≈ −1,242. Beide Vorzeichen wechseln, der Betrag wird links kleiner und wächst rechts zunächst.
 S05.15 | Die Diagramme zeigen Drehzahl in rpm und Tastgrad in Prozent über der Modellzeit. Rechts wird bei t = 0,65 s die Forderung etwa 1,174 erstmals auf 1 begrenzt. Die lineare Rechnung betrifft den ungesättigten Bereich des idealisierten, abgetasteten Modells.
-S05.16 | Das Schema ergänzt zum P-Zweig einen I-Speicher und leitet zur nächsten Szene über.
+S05.16 | Eine Texttafel stellt P_k = K_p · e_k dem I-Speicher gegenüber, der den Beitrag aus vergangener Abweichung hält. Sie leitet zum nächsten Versuch über.
 S06.01 | Der PI-Versuch beginnt erneut vor der Last. Danach wächst im Diagramm die positive Fehlerfläche zwischen Kurve und Nulllinie. Die Achsen tragen Modellzeit in Sekunden und Fehler in rpm.
-S06.02 | Die Fläche A ist das Integral des Fehlers über die Zeit in rpm·s. Der Speicher steigt gemäß I = I_start + K_i · A. K_i hat die Einheit Tastgradanteil pro rpm·s.
-S06.03 | Getrennte Balken zeigen P und I. Erst werden u_0, P_k und I_k zur Forderung v_k addiert, dann wird daraus die auf 0 bis 1 begrenzte Ausgabe u_k.
+S06.02 | Die Fläche A ist das Integral des Fehlers über die Zeit in rpm · s. Am Tick gilt in diesem ungesättigten Versuch I_k = I_start + K_i · A(t_k); dazwischen bleibt der Speicher gehalten. K_i hat die Einheit Tastgradanteil pro (rpm · s).
+S06.03 | Die Grafik zeigt den Fehlerverlauf und die Fehlerfläche. Zahlenkarten zeigen Fehler e, P-Beitrag, I-Speicher und Tastgrad u. Formeln addieren u_0, P_k und I_k zur Forderung v_k und begrenzen diese auf die Ausgabe u_k zwischen 0 und 1.
 S06.04 | Die Drehzahl überschreitet die Sollmarke, der Fehler unterschreitet null. Die negative Fläche verringert den I-Anteil. Zuerst bleibt das Bild drei Sekunden stehen. Danach läuft die Modellzeit in fünf stillen Videosekunden weiter bis zum Endbild.
 S06.05 | Nahe dem Sollwert ist der Fehler nahezu null. Für die weiterhin anliegende Last bleibt bei 80 Prozent Ausgabe und 60 Prozent Grundtastgrad ein I-Beitrag von ungefähr 0,2 beziehungsweise 20 Prozentpunkten gespeichert.
-S06.06 | Die Vergleichstafel setzt K_p auf 1/3.000 und stellt K_i = 1/12.000, 1/1.200 und 1/300 Tastgradanteil pro rpm·s gegenüber. Die Frage nach den Folgen eines größeren I-Anteils geht den Kurven voraus.
+S06.06 | Die Vergleichstafel setzt K_p auf 1/3.000 und stellt K_i = 1/12.000, 1/1.200 und 1/300 Tastgradanteil pro (rpm · s) gegenüber. Die Frage nach den Folgen eines größeren I-Anteils geht den Kurven voraus.
 S06.07 | Es erscheinen drei Drehzahlkurven über 20 Modellsekunden. Ein Band um 1.800 rpm reicht von 1.764 bis 1.836 rpm. Erst nach dem Aufbau zeigt die Tafel den vollständigen Verlauf als Rückblick.
 S06.08 | Die letzten Band-Eintrittspaare sind für den mittleren I-Wert 1,85 bis 1,90 s, für den kleinen 16,85 bis 16,90 s und für den großen 1,55 bis 1,60 s. Beim kleinen I-Wert liegt die Drehzahl nach 20 s bei etwa 1.776 rpm.
 S06.09 | Der gemeinsame Zoom der ersten drei Modellsekunden markiert die Maxima von rund 1.800, 1.812 und 1.863 rpm. Der Abstand zur Sollmarke macht das Überschwingen vergleichbar.
@@ -66,8 +66,8 @@ S08.04 | Mit Anti-Windup ergeben sich beim Rücksprung I ≈ 0,219 und v = u ≈
 S08.05 | Bei t = 6,00 s steht der Cursor auf der 0–12-s-Achse. Ohne Anti-Windup zeigt die Detailtafel I ≈ 0,825 und v ≈ 1,025 bei u = 1.
 S08.05a | Genau einen Reglertick später, bei t = 6,05 s, ist I ≈ 0,775. Forderung und Ausgabe sind beide ungefähr 0,975. Die Ausgabestufe fällt damit auf etwa 97,5 Prozent.
 S08.05b | Die Historien beider Varianten laufen bis t = 12 s. Beide sind nahe 1.800 rpm. Das Bild hält die beobachteten Endwerte bei ungefähr 1.800,79 und 1.800,00 rpm.
-S08.06 | Im schematischen Grenzfall v_k ≥ 1 und e_k > 0 wird der Speicher gehalten. Ein Fehler mit entgegengesetztem Vorzeichen kann den Überhang abbauen, indem der Kandidat übernommen wird.
-S08.07 | An der unteren Grenze wird der Speicher bei v_k ≤ 0 und e_k < 0 gehalten. Die Regel behandelt beide Grenzen spiegelbildlich.
+S08.06 | Die Halteregel umfasst beide Grenzen: Wenn v_k mindestens 1 und e_k positiv ist oder wenn v_k höchstens 0 und e_k negativ ist, bleibt I_{k+1} gleich I_k.
+S08.07 | Sonst gilt I_{k+1} = I_k + K_i · T_a · e_k. Ein nach innen gerichteter Fehler kann den Speicher verändern.
 S09.01 | Eine Aufgabenkarte gibt Δt = 15 ms und p = 2 vor und fragt nach der Drehzahl. Die Antwort erscheint nach der Pause.
 S09.02 | Die Tafel rechnet 60/(2 · 0,015) = 2.000 rpm vor.
 S09.03 | Eine neue Aufgabenkarte fragt nach dem Vorzeichen des Fehlers bei zu hoher Ist-Drehzahl und nach dem Verhalten des I-Speichers an der oberen Begrenzung.
@@ -75,7 +75,7 @@ S09.04 | Die Lösung ordnet Ist größer Soll einem negativen Fehler zu. Der I-S
 S09.05 | Zwei neue Sollsprünge um 100 und 200 rpm starten bei 1.800 rpm. Nach einer Modellsekunde markieren die absoluten Kurven ungefähr 1.893 und 1.986 rpm.
 S09.06 | Die Tafel teilt die jeweilige Änderung durch die Sprunghöhe. Etwa 93/100 und 186/200 ergeben beide ungefähr 0,93. Nach vier Modellsekunden stehen die absoluten rpm-Kurven getrennt von den überlagerten dimensionslosen Verläufen.
 S09.07 | Ein markierter Rückblick wechselt zum Sättigungsversuch zurück. Das zu Beginn geforderte Verhältnis 1,2 liegt über der tatsächlichen Ausgabe 1.
-S09.08 | Zum Abschluss verbindet ein Signaldiagramm PWM, Lüfter, Tacho und Regelung. Getrennte Markierungen fassen die drei Uhren, P-Anteil, I-Speicher und Stellbegrenzung zusammen.
+S09.08 | Die Schlusskarte baut Textzeilen mit Wirkungsketten und Pfeilsymbolen auf: Die Stellgröße wirkt über die mechanische Trägheit auf die Drehzahl; Tacho und Messwert führen die Drehzahl zurück. Aus Sollwert minus Messwert entstehen P-Beitrag und I-Speicher und daraus der begrenzte Tastgrad. Eine weitere Zeile nennt PWM-Periode, Tachoabstand und Rechentakt.
 SOURCES | Stille Quellenkarte mit PES-Praktikumsanleitung v1.6, S. 66–68, Noctua PWM Specifications White Paper, S. 3 und 6, ST RM0090 zu Timer, Capture und PWM sowie Åström und Murray, Feedback Systems, zu PID und Sättigung. Die Drehzahl- und Tastgradverläufe stammen aus einem deterministischen Lehrmodell. Konkrete Pin-, Pegel- und Taktangaben für den realen Aufbau sind nicht Bestandteil des Versuchs.
 FUNDING | Auf der Fördertafel stehen die Logos IncluLearn.ai und THM sowie das EU-Emblem mit „Kofinanziert von der Europäischen Union“. IncluLearn.ai steht für „KI-gestützte Generierung barrierefreier MINT-Lehrmaterialien“. Die THM führt das Projekt über ITI und BliZ durch. Die Carl-Strehl-Schule-Marburg (blista) ist als assoziierter Praxispartner genannt. Der Hinweis nennt den Europäischen Fonds für regionale Entwicklung (EFRE) und das Land Hessen. Die Website lautet inclulearn.owli-ai.com.
 CHAPTER_II | Kapitelkarte II „Das Regelgesetz verstehen“.
