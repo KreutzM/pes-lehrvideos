@@ -361,7 +361,7 @@ def build(output, *, reproduce=False):
     pcm = build_pcm(tools,pcm_path,sources,plan["audio"],funding,plan,-10*np.log10(2))
     video = stage/"video.mp4"
     mux(tools,MASTER,*cards,pcm_path,video,FRAMES,language="eng")
-    mix_report = verify_audio(tools,MASTER,video,pcm,plan)
+    mix_report = verify_audio(tools,MASTER,video,pcm,plan,normalize_lag=True)
     del pcm
     pcm_path.unlink()
     levels = {"program":loudness(tools,video,"package-program"),

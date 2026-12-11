@@ -67,7 +67,7 @@ def db_ratio(value, reference=1):
     return 20 * math.log10(max(value, 1e-12) / reference)
 
 
-def compare(reference, actual, start, stop, *, ref_offset=0, actual_offset=0):
+def compare(reference, actual, start, stop, *, ref_offset=0, actual_offset=0, normalize_lag=False):
     """Compare every sample in the interval, and search ±128 samples around the expected offset."""
     ref = reference[start + ref_offset:stop + ref_offset]
     got = actual[start + actual_offset:stop + actual_offset]
@@ -82,13 +82,19 @@ def compare(reference, actual, start, stop, *, ref_offset=0, actual_offset=0):
     a = ref[:, 0]
     b = actual[start + actual_offset - 128:stop + actual_offset + 128, 0]
     scores = correlate(b, a, mode="valid", method="fft")
+    if normalize_lag:
+        # A shift can put more energy into a window straddling a pause even
+        # when the AAC and source are aligned. Normalize each shift separately.
+        edges = np.concatenate(([0.], np.cumsum(np.square(b, dtype=np.float64))))
+        energy = edges[len(a):] - edges[:-len(a)]
+        scores = scores / np.sqrt(np.maximum(dot(a, a) * energy, 1e-30))
     lag = int(np.argmax(scores)) - 128
     return {"correlation": corr, "lagSamples": lag, "levelDeltaDb": db_ratio(got_rms, ref_rms),
             "zeroLagScoreRelativeToPeak": float(scores[128] / np.max(scores))}
 
 
 
-def verify_audio(tools, master, video, pcm, plan):
+def verify_audio(tools, master, video, pcm, plan, *, normalize_lag=False):
     output = decode_pcm(tools, video)
     original = decode_pcm(tools, master)
     if len(output) < len(pcm) or len(output) - len(pcm) >= 1024:
@@ -100,7 +106,8 @@ def verify_audio(tools, master, video, pcm, plan):
     checks = []
 
     def store(name, ref, got, left, right, *, ref_offset=0, actual_offset=0, min_corr=.96, max_lag=0):
-        result = compare(ref, got, left, right, ref_offset=ref_offset, actual_offset=actual_offset)
+        result = compare(ref, got, left, right, ref_offset=ref_offset, actual_offset=actual_offset,
+                         normalize_lag=normalize_lag)
         if "correlation" in result:
             if result["correlation"] < min_corr or abs(result["lagSamples"]) > max_lag or abs(result["levelDeltaDb"]) > .25:
                 raise ValueError(f"Audiovergleich fehlgeschlagen ({name} {left}:{right}): {result}")
