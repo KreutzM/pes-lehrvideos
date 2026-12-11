@@ -1,6 +1,7 @@
 import {segments} from '../timeline.ts';
 import type {EpisodeCursor, SegmentId} from '../timeline.ts';
 import type {ScenarioId, Side} from '../../../models/fan-control/index.ts';
+import type {RevealKey} from './reveal-anchors.ts';
 import type {TimedBeat} from './timing.ts';
 
 const open = ['M2-open'] as const;
@@ -21,7 +22,7 @@ export function direction(beat:TimedBeat, frame:number):Direction {
   const segment = segments.find(s => s.id===id.slice(0,3) as SegmentId)!;
   const stage = beat.fine.filter(f => frame>=f.start).length;
   const fine = (index:number)=>beat.fine[index].start;
-  const phrase = (text:string)=>beat.phrases[text];
+  const phrase = (key:RevealKey)=>beat.phrases[key]!;
   const end = beat.speech.end;
   const lerp = (a:number,b:number,start:number,stop:number) => frame<=start ? a : frame>=stop ? b : a+(b-a)*(frame-start)/(stop-start);
   const position = (name:string, scenarios:readonly ScenarioId[], T:number, side:Side='right', mode:EpisodeCursor['mode']='hold', beatFrame=0):Direction => ({
@@ -38,8 +39,8 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S02.01': return position('wiring',m1,0);
     case 'S02.02': return position('pwm',m1,1.00004,'right','formula');
     case 'S02.03': return position('inertia',m1,1,'left','formula');
-    case 'S02.04': return frame<phrase('Der Tastgrad steigt') ? position('step',m1,1,'left')
-      : move('step',m1,1,1.8,phrase('Der Tastgrad steigt'));
+    case 'S02.04': return frame<phrase('dutyStep') ? position('step',m1,1,'left')
+      : move('step',m1,1,1.8,phrase('dutyStep'));
     case 'S02.05': return frame<beat.pauseStart+90 ? position('tau',m1,1.8) : move('approach',m1,1.8,5,beat.pauseStart+90,beat.end-1);
     case 'S02.06': return position('handoff',m1,5);
     case 'S03.01': {
@@ -47,7 +48,7 @@ export function direction(beat:TimedBeat, frame:number):Direction {
       // for 1:100. If the spoken reference comes late, show the first edge
       // earlier so the hold and the second half-turn fit before the question.
       const last=beat.end-1;
-      const first=Math.max(beat.start+76,Math.min(phrase('Die erste liefert'),last-106));
+      const first=Math.max(beat.start+76,Math.min(phrase('firstTimestamp'),last-106));
       if(frame<first) return move('first-edge',m6,0,.025,beat.start,first);
       const resume=first+30;
       if(frame<resume) return position('first-reference',m6,.025);
@@ -59,12 +60,12 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S03.05':
     case 'S03.06':
     case 'S03.08': return position('tacho-schema',m6,.05,'right','formula');
-    case 'S03.07': return position('timeout-schema',[],frame<phrase('Referenz und Filterfenster')?.05:frame<phrase('Erst zwei neue')?.3:.325);
+    case 'S03.07': return position('timeout-schema',[],frame<phrase('clearWindow')?.05:frame<phrase('validAgain')?.3:.325);
     case 'S05.01':
     case 'S05.02':
     case 'S05.03':
     case 'S05.04': return position('p-board',p,1,'left','formula');
-    case 'S05.05': return move('p-response',p,1,11,beat.start,phrase('Die Drehzahl bleibt bei ungefähr'));
+    case 'S05.05': return move('p-response',p,1,11,beat.start,phrase('pSettled'));
     case 'S05.06':
     case 'S05.07':
     case 'S05.07a':
@@ -73,10 +74,10 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S05.10': return position('p-board',p,11,'right','formula');
     case 'S05.11': return frame<beat.start+30 ? position('m3',gains,1,'left') : move('m3',gains,1,11,beat.start+30);
     case 'S05.12': return position('high-predict',high,1,'left','question');
-    case 'S05.13': return position('high-ticks',high,frame<fine(0)?1:frame<phrase('Beide wechseln das Vorzeichen')?1.1:1.2);
+    case 'S05.13': return position('high-ticks',high,frame<fine(0)?1:frame<phrase('alternatingSigns')?1.1:1.2);
     case 'S05.14': return position('high-poles',high,1.2,'right','formula');
-    case 'S05.15': return frame<phrase('die Begrenzung') ? move('high-clip',high,1.2,1.65,beat.start,phrase('die Begrenzung'))
-      : move('high-clip',high,1.65,3,phrase('Die lineare Rechnung'),end);
+    case 'S05.15': return frame<phrase('reachesLimit') ? move('high-clip',high,1.2,1.65,beat.start,phrase('reachesLimit'))
+      : move('high-clip',high,1.65,3,phrase('linearLimit'),end);
     case 'S05.16': return position('integral-preview',[],3);
     case 'S06.01': return frame===beat.start ? position('area',pi,1,'left') : move('area',pi,1,2,beat.start+1);
     case 'S06.02': return position('integral',pi,2,'right','formula');
@@ -95,13 +96,13 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S07.03': return position('integrator-step',pi,2);
     case 'S07.04': return frame<fine(1) ? move('zoh',pi,2,2.05,beat.start,fine(1),'left')
       : position('next-tick',pi,2.05,'right','formula');
-    case 'S07.05': return position('mcu',pi,2.05,'right','hold',frame<phrase('Ein Tacho-Flankeninterrupt')?0:150);
-    case 'S07.06': return position('mcu',pi,2.05,'right','hold',frame<phrase('Anzeige langsamer')?300:450);
+    case 'S07.05': return position('mcu',pi,2.05,'right','hold',frame<phrase('edgeInterrupt')?0:150);
+    case 'S07.06': return position('mcu',pi,2.05,'right','hold',frame<phrase('displayRate')?300:450);
     case 'S07.07': return position('signed-schema',[],2.05);
     case 'S08.01': return position('unreachable',aw,1);
     case 'S08.02': return move('windup',aw,1,5,beat.start,end,'left');
-    case 'S08.03': return position(frame<phrase('Der Fehler wird negativ')?'before-return':'return',aw,5,
-      frame<phrase('Der Fehler wird negativ')?'left':'right');
+    case 'S08.03': return position(frame<phrase('negativeError')?'before-return':'return',aw,5,
+      frame<phrase('negativeError')?'left':'right');
     case 'S08.04': return frame<fine(1) ? position('return',aw,5) : move('discharge',aw,5,7,fine(1));
     case 'S08.05': return position('discharge',aw,7);
     case 'S08.05a': return frame<fine(0) ? position('discharge',aw,7) : position('discharge',aw,7.05);
@@ -112,9 +113,9 @@ export function direction(beat:TimedBeat, frame:number):Direction {
     case 'S09.02': return position('tach-answer',[],0,'right','formula');
     case 'S09.03': return position('aw-question',[],0,'right','question');
     case 'S09.04': return position('aw-answer',[],0,'right','formula');
-    case 'S09.05': return move('setpoint-rise',transfer,1,2,beat.start,phrase('Nach einer Sekunde'));
-    case 'S09.06': return frame<phrase('Im linearen, ungesättigten Modell') ? position('normalize-calc',transfer,2)
-      : move('normalized',transfer,2,5,phrase('Im linearen, ungesättigten Modell'),end);
+    case 'S09.05': return move('setpoint-rise',transfer,1,2,beat.start,phrase('afterOneSecond'));
+    case 'S09.06': return frame<phrase('linearOverlap') ? position('normalize-calc',transfer,2)
+      : move('normalized',transfer,2,5,phrase('linearOverlap'),end);
     case 'S09.07': return position('nonlinear',['M5-noAW'],1);
     case 'S09.08': return position('summary-schema',[],5);
     default: throw new Error('D2: unbekannter Bildzustand '+id);

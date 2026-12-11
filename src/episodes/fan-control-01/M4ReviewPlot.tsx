@@ -1,3 +1,4 @@
+import {useFanCopy} from "./locale";
 import {signalStyles} from '../../design/scientific-style';
 import {kiMetrics,response} from './metrics';
 import type {Snapshot} from './metrics';
@@ -6,11 +7,12 @@ const gains=['Ki = 1/12000','Ki = 1/1200','Ki = 1/300'];
 /** Retrospective plot; only accepts a completed experiment. No live cursor or
  * fabricated value at the right boundary of the detail window. */
 export function M4ReviewPlot({snapshots,zoom,stage,markers,d2=false}:{snapshots:readonly Snapshot[];zoom:boolean;stage:number;markers?:readonly number[];d2?:boolean}){
+  const text = useFanCopy();
   const ms=snapshots.map(kiMetrics),end=zoom?3:20;
   const x=(t:number)=>135+t/end*1070,y=(n:number)=>308-(n-1500)/400*230;
-  return <svg width="1760" height="385" role="img" aria-label="Abgeschlossenes M4-Experiment, Band- und Spitzenwertmarkierungen" style={{background:col.panel,borderRadius:12,flexShrink:0}}>
+  return <svg width="1760" height="385" role="img" aria-label={text("Abgeschlossenes M4-Experiment, Band- und Spitzenwertmarkierungen")} style={{background:col.panel,borderRadius:12,flexShrink:0}}>
     <g fill={col.text} fontSize="30">
-      <text x="24" y="37" fontWeight="700">{zoom?'Rückblick · Detail 0–3 s (Versuch bei t = 20 s beendet)':'Abgeschlossen · gesamtes Experiment 0–20 s'}</text>
+      <text x="24" y="37" fontWeight="700">{zoom?text("Rückblick · Detail 0–3 s (Versuch bei t = 20 s beendet)"):text("Abgeschlossen · gesamtes Experiment 0–20 s")}</text>
       <rect x="135" y={y(1836)} width="1070" height={y(1764)-y(1836)} fill={col.grid} opacity=".55"/>
       {[1500,1600,1700,1800,1900].map(n=><g key={n}><line x1="135" x2="1205" y1={y(n)} y2={y(n)} stroke={col.grid} strokeWidth="2"/><text x="120" y={y(n)+10} textAnchor="end">{n}</text></g>)}
       {[1764,1836].map(n=><line key={n} x1="135" x2="1205" y1={y(n)} y2={y(n)} stroke={col.muted} strokeDasharray="5 7" strokeWidth="2"/>)}
@@ -35,9 +37,9 @@ export function M4ReviewPlot({snapshots,zoom,stage,markers,d2=false}:{snapshots:
         </g>;
       })}
       <text x="1240" y="66" fill={col.muted}>Band: 1764–1836 rpm</text>
-      <text x="1240" y="293" fill={col.muted}>{stage>=1?'× außen · ○ im Band':'Soll: 1800 rpm'}</text>
-      {zoom&&stage>=2&&<text x="1240" y="339" fill={col.muted}>◇ Maximum (Tick)</text>}
-      <text x="135" y="377" fill={col.muted}>{zoom?'Kleines '+(d2?'Kᵢ':'Ki')+': Eintritt erst bei 16,90 s (außerhalb des Zooms).':'Band inkl. Grenzen · letzter Außentick / nächster Innentick · bis t = 20 s'}</text>
+      <text x="1240" y="293" fill={col.muted}>{stage>=1?text("× außen · ○ im Band"):text("Soll: 1800 rpm")}</text>
+      {zoom&&stage>=2&&<text x="1240" y="339" fill={col.muted}>{text("◇ Maximum (Tick)")}</text>}
+      <text x="135" y="377" fill={col.muted}>{zoom?text("Kleines ")+(d2?'Kᵢ':'Ki')+text(": Eintritt erst bei 16,90 s (außerhalb des Zooms)."):text("Band inkl. Grenzen · letzter Außentick / nächster Innentick · bis t = 20 s")}</text>
     </g>
   </svg>;
 }

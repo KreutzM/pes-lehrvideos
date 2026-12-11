@@ -21,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           npm run compositions | tee /tmp/pes-compositions.txt
-          for id in FanPublishingIntro FanPublishingOutro FanPublishingThumbnail FanControlEpisode01D2 FanControlEpisode01D2Master FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
+          for id in FanPublishingIntro FanPublishingOutro FanPublishingThumbnail FanPublishingIntroEn FanPublishingOutroEn FanPublishingThumbnailEn FanControlEpisode01D2 FanControlEpisode01D2Master FanControlEpisode01D2EnReview FanControlEpisode01D2EnMaster FanControlEpisode01Animatic FanControlDemoS04 FanControlDemoS04Narrated DesignPreview PesThreeSmoke Stm32TimerGrundlagen Stm32TimerIntro Stm32TimerPwm01 Stm32TimerPwm01Branded; do
             grep -E "(^|[[:space:]])$id([[:space:]]|$)" /tmp/pes-compositions.txt
           done
       # Only the disposable GitHub runner; no production-host changes.
@@ -242,6 +242,25 @@ jobs:
           path: out/d2-ci/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: English D2 synthetic smoke
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          node scripts/audio/fan-en-fixture.ts
+          fixture=out/en-a/synthetic
+          frames=$(node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const {targets} = JSON.parse(readFileSync(process.argv[1]));
+            const change = Number(Object.keys(targets).find(f=>targets[f].includes("S04 disturbance 0")));
+            if (!Number.isSafeInteger(change)) throw new Error("Missing S04 fixture cue");
+            console.log((change-4)+"-"+(change+10));
+          ' "$fixture/frames.json")
+          npx --no-install remotion render FanControlEpisode01D2EnReview "$fixture/ci-en.mp4" \
+            --props "$fixture/props.json" --frames "$frames" --concurrency 2 --gl swangle \
+            --scale 0.6666666666666666 --codec h264 --audio-codec aac --is-production=false
+          ffmpeg -nostdin -v error -xerror -i "$fixture/ci-en.mp4" -f null -
+          ffprobe -v error -show_streams -of json "$fixture/ci-en.mp4"
 
       - name: R33-1 compare unchanged legacy clips against exact main base
         run: |

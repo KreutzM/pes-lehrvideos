@@ -1,3 +1,4 @@
+import {useFanCopy} from "./locale";
 import React from 'react';
 import {Sequence,useCurrentFrame} from 'remotion';
 import {FanControlDemoS04} from '../fan-control-demo/FanControlDemoS04';
@@ -16,19 +17,21 @@ import {Scene09} from './Scene09';
 
 export type AnimaticProps={longText:boolean};
 export function Title(props:SceneProps&{narrated?:boolean}){
-  return <Shell {...props} title="Lüfterregelung verstehen" foot={props.narrated?"Vertonte diagnostische Reviewfassung · keine Publikationsfreigabe":"Stumme diagnostische Animatic · keine Publikationsfreigabe"}>
+  const text = useFanCopy();
+  return <Shell {...props} title={text("Lüfterregelung verstehen")} foot={props.narrated?text("Vertonte diagnostische Reviewfassung · keine Publikationsfreigabe"):text("Stumme diagnostische Animatic · keine Publikationsfreigabe")}>
     <Panel height={470} style={{padding:64,display:'flex',flexDirection:'column',justifyContent:'center',borderLeft:'6px solid '+col.accent}}>
-      <div data-fit style={{fontSize:76,fontWeight:700,lineHeight:1.3}}>Vom PWM-Signal<br/>zum digitalen PI-Regler</div>
-      <div data-fit style={{fontSize:38,color:col.muted,marginTop:36}}>Virtueller Prüfstand · Signal, Messung und Regelung</div>
+      <div data-fit style={{fontSize:76,fontWeight:700,lineHeight:1.3}}>{text("Vom PWM-Signal")}<br/>{text("zum digitalen PI-Regler")}</div>
+      <div data-fit style={{fontSize:38,color:col.muted,marginTop:36}}>{text("Virtueller Prüfstand · Signal, Messung und Regelung")}</div>
     </Panel>
   </Shell>;
 }
 function Sources(props:SceneProps){
-  return <Shell {...props} title="Quellen und Modellgrenzen" foot="Keine Messung, keine konkrete Hardwarekonfiguration, keine Abgabelösung.">
-    <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>PES · Praktikumsanleitung v1.6, S. 66–68</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:10}}>github.com/thm-pes/materialien</div></Panel>
-    <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>Noctua · PWM Specifications White Paper, S. 3/6</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:10}}>Tacho-Perioden und nominale PWM-Frequenz; keine spezifische Gerätekennlinie.</div></Panel>
-    <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>ST RM0090 · Timer, Capture und PWM</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:10}}>Åström / Murray · Feedback Systems · PID und Sättigung.</div></Panel>
-    <Panel><div data-fit style={{fontSize:32}}>Eigenständiges illustratives PT1-Lehrmodell; nicht aus Hardwaremessungen oder Moodle-Parametern identifiziert.</div></Panel>
+  const text = useFanCopy();
+  return <Shell {...props} title={text("Quellen und Modellgrenzen")} foot={text("Keine Messung, keine konkrete Hardwarekonfiguration, keine Abgabelösung.")}>
+    <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>{text("PES · Praktikumsanleitung v1.6, S. 66–68")}</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:10}}>github.com/thm-pes/materialien</div></Panel>
+    <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>{text("Noctua · PWM Specifications White Paper, S. 3/6")}</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:10}}>{text("Tacho-Perioden und nominale PWM-Frequenz; keine spezifische Gerätekennlinie.")}</div></Panel>
+    <Panel><div data-fit style={{fontSize:40,fontWeight:700}}>{text("ST RM0090 · Timer, Capture und PWM")}</div><div data-fit style={{fontSize:32,color:col.muted,marginTop:10}}>{text("Åström / Murray · Feedback Systems · PID und Sättigung.")}</div></Panel>
+    <Panel><div data-fit style={{fontSize:32}}>{text("Eigenständiges illustratives PT1-Lehrmodell; nicht aus Hardwaremessungen oder Moodle-Parametern identifiziert.")}</div></Panel>
   </Shell>;
 }
 export const scenes:Record<Exclude<SegmentId,'S04'>,React.ComponentType<SceneProps>>={

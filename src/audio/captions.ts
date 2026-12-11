@@ -44,7 +44,7 @@ export function formatCaptions(captions: Caption[], kind: 'srt' | 'vtt'): string
 }
 
 /** Segment measured words into readable cues without inventing word times. */
-export function readableCaptionsFromWords(words: CaptionWord[], offsetMs: number): Caption[] {
+export function readableCaptionsFromWords(words: CaptionWord[], offsetMs: number, maxCps?:number): Caption[] {
   // Reuse the strict timestamp validation before optimizing cue boundaries.
   captionsFromWords(words, offsetMs);
   const cost = Array<number>(words.length + 1).fill(Infinity);
@@ -60,10 +60,13 @@ export function readableCaptionsFromWords(words: CaptionWord[], offsetMs: number
       const parts = text.split(' ');
       if (text.length > 42 && !parts.some((_, k) => k > 0 && parts.slice(0, k).join(' ').length <= 42 && parts.slice(k).join(' ').length <= 42)) continue;
       const cps = text.length / seconds;
+      if (maxCps!==undefined && text.length*1000 >
+        (Math.round(offsetMs+words[j].end!*1000)-Math.round(offsetMs+words[i].start!*1000))*maxCps) continue;
       const penalty = 1 + Math.max(0, cps - 20) ** 2 * 5 + Math.max(0, 0.8 - seconds) ** 2 * 30 + (/[.!?]$/.test(words[j].word) ? 0 : 0.2);
       if (penalty + cost[j + 1] < cost[i]) { cost[i] = penalty + cost[j + 1]; next[i] = j + 1; }
     }
   }
+  if (!Number.isFinite(cost[0])) throw new Error('No readable caption timing for: '+words.map(w=>w.word).join(' '));
   const result: Caption[] = [];
   for (let i = 0; i < words.length;) {
     const j = next[i];

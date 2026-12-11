@@ -1,0 +1,29 @@
+Fan Speed Control Explained – PWM, RPM Measurement and PI Controllers
+
+Why does a fan slow down at a fixed PWM duty cycle? Follow a virtual test bench from the drive signal to tachometer measurements and digital PI control. This episode is for students in the Embedded Systems Lab (PES) and learners familiar with timers and PWM.
+
+Learning outcomes
+• Distinguish the PWM duty cycle from the fan's mechanical response.
+• Estimate speed from rising tachometer edges and explain timestamps, counter wraparound, timeouts, and median filtering.
+• Compare fixed duty cycle, P control, and PI control, including steady-state error and the integral state.
+• Distinguish the PWM period, tachometer interval, and controller sampling interval. Explain saturation and conditional integration.
+
+Model and scope
+The curves and 3D views are calculated from a deterministic first-order teaching model. Load, inertia, gains, and the sampling interval are chosen for comparison. The slow-motion rotor and the tachometer and PWM traces are simulations. Real wiring, signal levels, clock settings, and tuning values depend on the verified bench setup. The narration uses AI-generated speech. English captions and a descriptive HTML transcript accompany the video.
+
+Sources
+• THM-PES, Assignment 4 (Project 1) and Praktikumsanleitung v1.6, chapter 8, pp. 66–68. Materials revision 12546f264bcb6344c556079c9c6b95085731464f.
+https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Aufgabenblaetter/abgabe4.pdf
+https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Praktikumsanleitung-PES.pdf
+• Noctua PWM Specifications White Paper, PDF pp. 3, 6, and 8 (manufacturer's fan family).
+https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf
+• ST RM0090, PES materials edition (Rev. 5), §18.3.5 Input capture and §18.3.9 PWM.
+https://github.com/thm-pes/materialien/blob/12546f264bcb6344c556079c9c6b95085731464f/Resourcen/STM32F4-Reference-Manual.pdf
+Current manufacturer link (revision may change):
+https://www.st.com/resource/en/reference_manual/dm00031020-stm32f405-415-stm32f407-417-stm32f427-437-and-stm32f429-439-advanced-arm-based-32-bit-mcus-stmicroelectronics.pdf
+• Åström and Murray, Feedback Systems, 2nd edition (control, saturation, and windup).
+https://press.princeton.edu/books/hardcover/9780691193984/feedback-systems
+
+Project and funding
+An educational video from IncluLearn.ai at Technische Hochschule Mittelhessen (THM). The project is carried out by the Institut für Technik und Informatik (ITI) and BliZ. The associated practice partner is Carl-Strehl-Schule-Marburg (blista). The project is supported by the European Regional Development Fund (ERDF) and the State of Hesse. Co-funded by the European Union.
+https://inclulearn.owli-ai.com/

@@ -1,3 +1,4 @@
+import {useFanCopy, useFanLocale, useD2Numbers, useLegacyNumbers} from "./locale";
 import React,{createContext,useContext,useLayoutEffect,useRef} from 'react';
 import type {ReactNode} from 'react';
 import {useVideoConfig} from 'remotion';
@@ -15,7 +16,7 @@ import type {Snapshot} from './metrics';
 import {observedRisingPair} from './review-regie';
 import {response,scaleSeries} from './metrics';
 import {fanModel} from '../../models/fan-control/index';
-import {fmt as d2Number,tickPrecision} from './d2/notation';
+import {tickPrecision} from './d2/notation';
 export const col=s.color;
 export const fmt=(n:number|null,digits=0)=>n===null?'—':formatValue(n,'de',digits);
 export const percent=(n:number)=>fmt(n*100,1)+' %';
@@ -24,6 +25,7 @@ export const D2Notation=createContext(false);
 export const roles:readonly SignalRole[]=['gainLow','gainMedium','gainHigh'];
 
 export function Shell({cursor,title,children,foot,longText}:SceneProps&{title:string;children:ReactNode;foot?:ReactNode}){
+  const text = useFanCopy();
   const {width,height}=useVideoConfig();
   const content=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -54,9 +56,9 @@ export function Shell({cursor,title,children,foot,longText}:SceneProps&{title:st
   });
   return <ScientificCanvas width={width} height={height}>
     <div ref={content} style={{width:1760,height:790,position:'relative',flexShrink:0}}>
-      <ScientificTitle eyebrow={cursor.segment.id==='TITLE'||cursor.segment.id==='SOURCES'?'Lüfterregelung verstehen':cursor.segment.id+' · '+(longText?'Illustratives, nicht kalibriertes Lehrmodell':'Illustratives Lehrmodell')+(cursor.scenarios.length&&cursor.mode!=='move'?' · Modellzeit eingefroren':'')} title={title}/>
+      <ScientificTitle eyebrow={cursor.segment.id==='TITLE'||cursor.segment.id==='SOURCES'?text("Lüfterregelung verstehen"):cursor.segment.id+' · '+(longText?text("Illustratives, nicht kalibriertes Lehrmodell"):text("Illustratives Lehrmodell"))+(cursor.scenarios.length&&cursor.mode!=='move'?text(" · Modellzeit eingefroren"):'')} title={title}/>
       <div data-stage style={{position:'absolute',top:118,left:0,width:1760,height:610,display:'flex',flexDirection:'column',gap:12}}>{children}</div>
-      <div data-fit data-foot style={{position:'absolute',top:744,left:0,right:0,height:46,fontSize:30,color:col.muted,borderTop:'2px solid '+col.grid,paddingTop:6,boxSizing:'border-box'}}>{foot??'Simulation · keine Messung an einem realen Lüfter'}</div>
+      <div data-fit data-foot style={{position:'absolute',top:744,left:0,right:0,height:46,fontSize:30,color:col.muted,borderTop:'2px solid '+col.grid,paddingTop:6,boxSizing:'border-box'}}>{foot??text("Simulation · keine Messung an einem realen Lüfter")}</div>
     </div>
   </ScientificCanvas>;
 }
@@ -68,8 +70,9 @@ export function Formula({children,note}:{children:ReactNode;note?:ReactNode}){
     {note&&<div data-fit style={{fontSize:32,color:col.muted,marginTop:12,lineHeight:1.3}}>{note}</div>}</Panel>;
 }
 export function Question({children,detail}:{children:ReactNode;detail?:ReactNode}){
+  const text = useFanCopy();
   return <Panel style={{borderLeft:'6px solid '+col.accent,padding:40}}>
-    <div data-fit style={{fontSize:30,color:col.accent,fontWeight:700}}>Vorhersage · Denkpause</div>
+    <div data-fit style={{fontSize:30,color:col.accent,fontWeight:700}}>{text("Vorhersage · Denkpause")}</div>
     <div data-fit style={{fontSize:50,marginTop:24,lineHeight:1.2,fontWeight:700}}>{children}</div>
     {detail&&<div data-fit style={{fontSize:34,color:col.muted,marginTop:20}}>{detail}</div>}
   </Panel>;
@@ -88,12 +91,15 @@ export function Line(series:PlotSeries,id:string,label:string,role:SignalRole,fn
 }
 export function Plot(props:Omit<SignalPlotProps,'locale'|'missingLabel'|'width'|'description'|'xLabel'|'yLabel'>&{xLabel?:string;yLabel?:string}){
   const d2=useContext(D2Notation);
+  const locale = useFanLocale();
+  const {fmt:localizedNumber} = useD2Numbers();
   const xDigits=d2?Math.max(props.xDigits??0,tickPrecision(props.xDomain,props.xDivisions??5)):props.xDigits;
   const yDigits=d2?Math.max(props.yDigits??0,tickPrecision(props.yDomain,props.yDivisions??2)):props.yDigits;
-  return <SignalPlot {...props} xDigits={xDigits} yDigits={yDigits} formatNumber={d2?d2Number:props.formatNumber} locale="de" missingLabel="—" width={1760} description={props.title}
+  return <SignalPlot {...props} xDigits={xDigits} yDigits={yDigits} formatNumber={d2?localizedNumber:props.formatNumber} locale={locale} missingLabel="—" width={1760} description={props.title}
     xLabel={props.xLabel??'t [s]'} yLabel={props.yLabel??props.unit} legendWidth={props.legendWidth??600}/>;
 }
 export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalPhase=false,height=294}:{cursor:EpisodeCursor;snapshot:Snapshot;children:ReactNode;phaseMark?:boolean;resolveAnalyticalPhase?:boolean;height?:number}){
+  const text = useFanCopy();
   const d2=useContext(D2Notation);
   const sideRef=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -116,7 +122,7 @@ export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalP
   const px=cx+radius*Math.cos(pose.theta),py=cy-radius*Math.sin(pose.theta);
   return <div style={{height,position:'relative',flexShrink:0}}>
     <FanRigSingle pose={pose} framing={framing} phaseMark={phaseMark}/>
-    {phaseMark&&pose.resolved&&<svg width="880" height={height} style={{position:'absolute',left:0,top:0}} role="img" aria-label="Modellphase und feste Winkelreferenzen für steigende Flanken">
+    {phaseMark&&pose.resolved&&<svg width="880" height={height} style={{position:'absolute',left:0,top:0}} role="img" aria-label={text("Modellphase und feste Winkelreferenzen für steigende Flanken")}>
       <circle cx={cx} cy={cy} r={radius} fill="none" stroke={col.text} strokeWidth="2" strokeDasharray="5 8"/>
       {[cx-radius,cx+radius].map(x=><circle key={x} cx={x} cy={cy} r="12" stroke={col.text} strokeWidth="3" fill={col.background}/>)}
       <line x1={cx} y1={cy} x2={px} y2={py} stroke={col.background} strokeWidth="13"/>
@@ -124,12 +130,13 @@ export function Rig({cursor,snapshot,children,phaseMark=false,resolveAnalyticalP
       <circle cx={px} cy={py} r="9" fill={col.accent} stroke={col.background} strokeWidth="3"/>
     </svg>}
     <div ref={sideRef} style={{position:'absolute',left:880,top:8,right:0,bottom:8,display:'grid',gridAutoRows:'max-content',alignContent:'start',gap:12}}>{children}</div>
-    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?(d2&&!phaseMark?'Rotoransicht':'Phase θ'):<>Unschärfe<br/>schematisch</>}</div>
+    <div data-fit style={{position:'absolute',left:16,top:10,width:210,fontSize:30,color:col.muted}}>{pose.resolved?(d2&&!phaseMark?text("Rotoransicht"):'Phase θ'):<>{text("Unschärfe")}<br/>{text("schematisch")}</>}</div>
   </div>;
 }
 
 /** Exact event edges, not video-frame samples. Separate local window units. */
 export function Scope({cursor,snapshot,kind,start,end,unit,title,width=1760,height=180,tickCount=4,edgeBracket=false,showCursor=true}:{cursor:EpisodeCursor;snapshot:Snapshot;kind:'pwm'|'tacho'|'sample';start:number;end:number;unit:'µs'|'ms';title:string;width?:number;height?:number;tickCount?:number;edgeBracket?:boolean;showCursor?:boolean}){
+  const {fmt} = useLegacyNumbers();
   const x=(T:number)=>126+(T-start)/(end-start)*(width-210);
   const top=edgeBracket?115:70,bottom=height-45;
   const model=fanModel(snapshot.id);

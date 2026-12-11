@@ -1,9 +1,11 @@
-import {execFileSync, spawnSync} from 'node:child_process';
+import {execFileSync, spawn, spawnSync} from 'node:child_process';
 import {readFile, realpath, writeFile} from 'node:fs/promises';
 import {dirname, join, relative} from 'node:path';
+import {createInterface} from 'node:readline';
 import {ensureBrowser} from '@remotion/renderer';
 import {chromeMode, collectInputs, makeJob, parseArgs, renderArgs, verifyNarratedPeak, verifyStreams} from './job.ts';
 import {renderArtifact, sha256} from './provenance.ts';
+import {englishGpuEvidence} from './english-review.ts';
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
@@ -47,10 +49,29 @@ async function main() {
     // Remotion otherwise loads .env/.env.local and forwards REMOTION_* to the page.
     // The audited compositions need neither. Do not copy or hash these secrets.
     await writeFile(join(dirname(output), 'environment.txt'), '', {flag: 'wx'});
-    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('REMOTION_')));
-    const child = spawnSync(remotion, renderArgs(job, output, browserPath), {cwd: root, stdio: 'inherit', shell: false, env});
-    if (child.error) throw child.error;
-    if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('REMOTION_') && name!=='OPENROUTER_API_KEY'));
+    const args = renderArgs(job, output, browserPath);
+    let contexts;
+    if (job.englishEvidence) {
+      const markers = new Set<string>();
+      const child = spawn(remotion,args,{cwd:root,env,stdio:['ignore','pipe','pipe']});
+      for (const [stream,write] of [[child.stdout,process.stdout],[child.stderr,process.stderr]] as const) {
+        createInterface({input:stream}).on('line',line=>{
+          const marker = /PES_WEBGL_CONTEXT_V1:([%\w.!~*'()-]+)/.exec(line)?.[1];
+          if (marker) markers.add(marker);
+          write.write(line+'\n');
+        });
+      }
+      await new Promise<void>((resolve,reject)=>{
+        child.once('error',reject);
+        child.once('close',(code,signal)=>code===0?resolve():reject(new Error('Remotion fehlgeschlagen: '+(code??signal))));
+      });
+      contexts = englishGpuEvidence(markers);
+    } else {
+      const child = spawnSync(remotion,args,{cwd:root,stdio:'inherit',shell:false,env});
+      if (child.error) throw child.error;
+      if (child.status !== 0) throw new Error('Remotion fehlgeschlagen: ' + (child.status ?? child.signal));
+    }
     const probe = JSON.parse(command('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output]));
     verifyStreams(job, probe.streams);
     if (job.s04Narration || job.episodeNarration || job.d2Narration) {
@@ -69,7 +90,8 @@ async function main() {
         }
       }
     }
-  }, snapshot);
+    if (contexts) return {webgl:contexts,gl:job.gl,concurrency:job.concurrency};
+  }, snapshot,Boolean(job.englishEvidence));
   console.log((result.reused ? 'Verifiziert wiederverwendet: ' : 'Veröffentlicht: ') + options.out);
   if (job.artifactRole === 'master-candidate') console.log('Master-Kandidat (Entwicklungsrender; keine Produktions-/Veröffentlichungsfreigabe).');
   console.log('SHA-256: ' + result.record.outputSha256);

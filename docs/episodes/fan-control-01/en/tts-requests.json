@@ -1,0 +1,499 @@
+{
+  "version": 1,
+  "locale": "en",
+  "endpoint": "https://openrouter.ai/api/v1/audio/speech",
+  "retakeSlots": 5,
+  "requests": [
+    {
+      "id": "en-s01-gesamt",
+      "beats": [
+        "S01.00",
+        "S01.01",
+        "S01.02",
+        "S01.03",
+        "S01.04"
+      ],
+      "optional": false,
+      "words": 131,
+      "characters": 728,
+      "textSha256": "cba8ac244a0bbb02cb425638de45552a4663bc1ccdf748a7786efc6f091839da",
+      "bodySha256": "3e43c445e250da541e7d479df2f41ae19fe487c01ec02213e97fba4a0d4d40a3",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Can a fixed duty cycle keep a fan running at a steady speed? Let's find out on a virtual test bench. This fan is turning at eighteen hundred revolutions per minute. Its duty cycle is sixty percent. Now we'll change the load and keep the duty cycle fixed. What do you expect? Will the speed stay the same? On our virtual test bench, the fan slows down. Its speed approaches a lower value. The command stayed the same, but the mechanical state changed. This is a teaching simulation, so the numbers come from a model of the fan. Keeping the speed steady takes more than specifying a PWM signal. What's missing from our system? First we'll follow the signal to the rotor, then follow the rotor's motion back to the microcontroller.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s02",
+      "beats": [
+        "S02.01",
+        "S02.02",
+        "S02.03",
+        "S02.04",
+        "S02.05",
+        "S02.06"
+      ],
+      "optional": false,
+      "words": 200,
+      "characters": 1203,
+      "textSha256": "f53bbef1e0a609d3cb7fd1b3ae9cf7c1d3d8ec5da16ceb1bfe929b414cc66f27",
+      "bodySha256": "57ca803be98750c20fd2a58f305bfb5dce7569db53180f7ce2a3d8fc17014f57",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "You saw PWM in the timer video. The fan has four wires serving two purposes. The supply provides power, and ground provides a return path and a signal reference. PWM and tachometer signals carry information. We treat the motor electronics as a black box. The nominal PWM frequency is twenty-five kilohertz. Take its reciprocal to get a period of forty microseconds. Multiply by a duty cycle of zero point six to get a high time of twenty-four microseconds. That leaves sixteen microseconds low. Duty cycle is the command. Speed and motor current are separate quantities. The rotor has inertia. A net driving torque speeds it up, while an increase in opposing load can slow it down. Let's start a new trial with no added load. The duty cycle rises from forty to sixty percent. The speed, n, takes time to rise from twelve hundred toward eighteen hundred revolutions per minute. After one time constant, tau, which is zero point eight seconds here, the speed has covered sixty-three percent of the six hundred revolution per minute change. That's about fifteen hundred seventy-nine revolutions per minute. The remaining gap gradually closes. Real fans can respond differently. How do we measure the speed?",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s03-frage",
+      "beats": [
+        "S03.01",
+        "S03.02"
+      ],
+      "optional": false,
+      "words": 58,
+      "characters": 345,
+      "textSha256": "059fd208ea71e86aed4b847fedad3644989bf695a8e8edbb1563cdd59677ab10",
+      "bodySha256": "88f99a859d5bfdd5448c75379220c5db699532a7eab230ab495912e922e5375a",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "The tachometer produces two signal periods per revolution. Watch the rotor in slow motion and look for rising edges. The first edge gives us a timestamp to use as a reference. Here comes the second rising edge. The two edges are twenty-five milliseconds apart, which corresponds to half a revolution. What is the speed in revolutions per minute?",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s03-messung",
+      "beats": [
+        "S03.03",
+        "S03.04",
+        "S03.05",
+        "S03.06",
+        "S03.07",
+        "S03.08"
+      ],
+      "optional": false,
+      "words": 254,
+      "characters": 1591,
+      "textSha256": "ad66e496402307f850a08a7a3d2bbe6b3e3e99e34afa993296d6d655d19cbb3f",
+      "bodySha256": "35c6054a52edfce7309d951df59850a83adc354b7c47c1d6984a55af7aef7d7b",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "A full revolution takes fifty milliseconds, or zero point zero five seconds. That's twenty revolutions per second. Multiply by sixty to get twelve hundred revolutions per minute. In general, divide sixty by the product of p, the number of periods per revolution, and delta t, the time between edges in seconds. Quantized timestamps give an estimate of the average speed over the interval. The speed at the end of the interval may differ. With an example counter clock of one megahertz, twenty-five milliseconds corresponds to twenty-five thousand ticks. Timer input capture saves the counter value at the edge. An edge interrupt can also read the timer, in which case interrupt latency matters. When the counter wraps, we count from sixty-five thousand through zero to twenty-four thousand four hundred sixty-four. The counter has sixty-five thousand five hundred thirty-six possible states. It takes five hundred thirty-six ticks to reach zero, then another twenty-four thousand four hundred sixty-four. That's twenty-five thousand ticks in all. This works when we know the interval is shorter than one full counter cycle. If there is no new edge before the timeout, the reading is marked stale. A timeout alone does not establish zero speed. Clear the reference timestamp and the filter window. It takes two new matching edges to obtain another valid interval. The median of these three sorted readings is twelve hundred. The median rejects isolated outliers but can delay the response. The controller takes the valid reading at the next control tick and holds it until the following tick.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s04-a",
+      "beats": [
+        "S04.01",
+        "S04.02"
+      ],
+      "optional": false,
+      "words": 60,
+      "characters": 331,
+      "textSha256": "022e9fbbc85fbc920b1e7d4c3a45a1af9383f869d292d620e5a7a72b66458145",
+      "bodySha256": "af19bd03b402869c99141bb982f7a5ecc7ac6ee6cdc68ce36a27f5cad191b306",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Here are two identical model fans. Both start at eighteen hundred revolutions per minute with a duty cycle of sixty percent. On the left, the command stays fixed. On the right, we feed the speed back to the controller. For this trial we use an idealized speed measurement. What changes if we apply the same extra load to both fans?",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s04-b",
+      "beats": [
+        "S04.03",
+        "S04.04",
+        "S04.05",
+        "S04.06"
+      ],
+      "optional": false,
+      "words": 133,
+      "characters": 747,
+      "textSha256": "458968df3b3ea8ea59ca6e51f3fee4d63704cececc3d75782c7bc5db6e6a9071",
+      "bodySha256": "9b201efaf72e41f8de6724b26839f5353930f8b0383b2c8baa2b64f77a4a2432",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Both rotors slow down at first. On the left, the duty cycle stays fixed. On the right, the controller receives the measured speed and compares it with the setpoint. The control error is the setpoint minus the measured speed. If the measured speed is too low, the error is positive. The controller can increase the duty cycle. That changes the rotor's motion, and the new speed feeds into the next calculation. The fan on the left stays near twelve hundred revolutions per minute. After a short transient, the fan on the right returns close to the setpoint. In our model it now takes about eighty percent duty cycle to keep it there. Feedback gives us the measurement. The control law determines what we do with it. Let's see how to build that law.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s05-gesetz",
+      "beats": [
+        "S05.01",
+        "S05.02",
+        "S05.03",
+        "S05.04"
+      ],
+      "optional": false,
+      "words": 159,
+      "characters": 876,
+      "textSha256": "c86c5726d49b4c32997af93ae0e9acee6acfadf32b81decbfe286e7a4d193ba4",
+      "bodySha256": "e4f33ec72912bb72467035db07071ceb7befa6f41b3cf74cc61243e1dff42d4c",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "The fan on the right already used a PI controller. Let's start with the proportional term, P. The index k counts controller updates, here every fifty milliseconds. The speed n evolves continuously. In this idealized trial, the measured value, y sub k, equals the speed at the time of the update. First, compute the control error, e sub k. Subtract the measured speed, y sub k, from the setpoint, r. A reading below the setpoint gives a positive error. Multiply by the proportional gain, K sub P, to get the proportional term, P sub k. The gain is measured in duty cycle per revolution per minute. Next, add the baseline duty cycle, u sub zero. In the unloaded model, sixty percent already maintains the target speed. The sum is the unconstrained command, v sub k. A duty cycle can only range from zero to one, so we clamp the command to obtain the applied duty cycle, u sub k.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s05-fehler",
+      "beats": [
+        "S05.05",
+        "S05.06",
+        "S05.07",
+        "S05.07a",
+        "S05.08",
+        "S05.09",
+        "S05.10"
+      ],
+      "optional": false,
+      "words": 291,
+      "characters": 1647,
+      "textSha256": "ce4383a73246a9ee716cdb1a7ed4d5f40daf006c71110abd69676f999c5a7c74",
+      "bodySha256": "9f7b43b0482ca076b8efb8b991c9e5bff9d353494bcd26bc19f8e6a192a72e2e",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "With the same load change, the P controller increases the duty cycle. The speed settles near fifteen hundred revolutions per minute. Subtract the measured fifteen hundred from the setpoint of eighteen hundred. The error is three hundred revolutions per minute. With K sub P equal to one over three thousand, the proportional term is zero point one, or ten percentage points. Add zero point one to the baseline of zero point six. The result, zero point seven, is within the limits. The duty cycle is seventy percent. Suppose the fan did reach the setpoint with the extra load. The error would be zero, so the proportional term would disappear. That would leave sixty percent duty cycle, which is too low for the extra load. The remaining error supplies the increase in duty cycle. Let's work it out. At equilibrium the speed is constant. In the linear range it's K times the duty cycle, minus d. K is the plant gain, here three thousand revolutions per minute per unit duty cycle. The equivalent load disturbance d is expressed in revolutions per minute. It represents the effect of the load on speed, rather than a torque. With no added load, r equals K times u sub zero. At the loaded equilibrium, the duty cycle is u sub zero plus K sub P times the error. The speed is the setpoint minus the error. Substitute both expressions into the plant equation. Expand the brackets. K times u sub zero equals r, so the setpoint cancels. Collect the error terms. One plus K times K sub P, all multiplied by the error, equals d. Divide by the term in brackets for the equilibrium error. Six hundred divided by two gives three hundred revolutions per minute.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s05-gain",
+      "beats": [
+        "S05.11",
+        "S05.12"
+      ],
+      "optional": false,
+      "words": 98,
+      "characters": 571,
+      "textSha256": "182efdec09bafb5a44ffc986d677475b33d799336ff32c42b53446289c612169",
+      "bodySha256": "ad99a4650918d58fb91296dfccf44a0e1a37348a6dfb8f775c1b174b2a2f18be",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Double K sub P twice with the same load, from one over six thousand to one over three thousand, then one over fifteen hundred. The errors fall from four hundred to three hundred and then two hundred revolutions per minute. Now for a new trial. Use a smaller load disturbance of one hundred revolutions per minute and keep the sampling interval the same. Use two much higher proportional gains: zero point zero zero eight and zero point zero one two. Large digital corrections can drive the speed back and forth across the calculated equilibrium. Which response dies away?",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s05-abtastung",
+      "beats": [
+        "S05.13",
+        "S05.14",
+        "S05.15",
+        "S05.16"
+      ],
+      "optional": false,
+      "words": 170,
+      "characters": 978,
+      "textSha256": "38488577e26b9d378e05d82ba075896b3e42f5f42206b94ca8e4a03c9c77ef21",
+      "bodySha256": "630d2fcc21945bc85c311574697c30c9520b5a77ac9cd1399e62a631128f154a",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Here are the first five updates, shown as deviations from each fan's calculated equilibrium. On the left: plus four, minus two point zero six, plus one point zero six. On the right: plus two point seven, minus three point three six, plus four point one seven. Both alternate in sign. The magnitude shrinks on the left and grows on the right. The factor per update is z, approximately minus zero point five one five and minus one point two four two, respectively. A negative factor means the sign alternates. In the unsaturated linear range, a magnitude below one damps the deviation. A magnitude above one amplifies it. In the speed and duty cycle plots, the higher gain reaches saturation after zero point six five seconds. The linear calculation no longer applies. For comparison, a linear, unsaturated P loop with positive gain is stable in the ideal continuous first-order model. How can we maintain the extra duty cycle as the error goes to zero? We need a way to store it.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s06-speicher",
+      "beats": [
+        "S06.01",
+        "S06.02",
+        "S06.03",
+        "S06.04",
+        "S06.05"
+      ],
+      "optional": false,
+      "words": 163,
+      "characters": 942,
+      "textSha256": "a7611cb7cc457acc7cfbaa359c7d587b95bc06cd3232bc3754913b88df765ac0",
+      "bodySha256": "ba566fcac200c001b1108784f40a83777b253c99278d005aaeb8c5e2433a2f19",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Back to the original load trial, now with a PI controller. An error that persists should have a larger effect. Look at the area between the error curve and the zero line. Below the setpoint, the positive error area grows. Its units are revolutions per minute times seconds. K sub I converts that area to a duty cycle contribution. A higher integral gain gives the same area more weight. We call the stored contribution I. Add the proportional and integral terms to the baseline duty cycle. P responds to the current error. While the error stays positive, the integral state grows. The speed briefly overshoots the setpoint. The negative error subtracts area and reduces the integral term. In the end, the error is almost zero. The extra load is still there. We still need about twenty percentage points above the baseline, for a total of eighty percent. The integral state supplies that extra duty cycle. At zero error, no more area is added.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s06-vergleich",
+      "beats": [
+        "S06.06",
+        "S06.07",
+        "S06.08",
+        "S06.09",
+        "S06.10"
+      ],
+      "optional": false,
+      "words": 196,
+      "characters": 1199,
+      "textSha256": "e0c6c9c3bbb01a1c1ddced1b36cc21e585b1068adf2f47583067258327776f75",
+      "bodySha256": "1f8e4b09689d5f2dbf1a49c3239179fb8fa887de63b6f19d8e706469c0bb281f",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Compare three integral gains with the same K sub P and the same load: one over twelve thousand, one over twelve hundred, and one over three hundred. Which curve reaches the setpoint band quickly? Which one overshoots? We observe twenty seconds of model time. Two percent of the setpoint is thirty-six revolutions per minute. That's the half-width of our tolerance band. Find the last sample outside the band. With the middle integral gain, after one point eight five seconds comes the tick at one point nine seconds. From that tick, all samples through twenty seconds are in the band. With the low gain this starts at sixteen point nine seconds, and with the high gain at one point six seconds. These are discrete metrics for this observation window. In the shared three-second close-up, the middle gain overshoots by about twelve revolutions per minute, and the high gain by sixty-three. The low gain shows no overshoot here. The maximum duty cycles are about seventy-nine, eighty-two, and eighty-nine percent. None reaches saturation. Fast settling and small overshoot are competing goals here. The middle integral gain is a compromise for this trial. How do we implement the controller digitally?",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s07",
+      "beats": [
+        "S07.01",
+        "S07.02",
+        "S07.03",
+        "S07.04",
+        "S07.05",
+        "S07.06",
+        "S07.07"
+      ],
+      "optional": false,
+      "words": 312,
+      "characters": 1883,
+      "textSha256": "c76271d873cab21d6bbad73a5de922deb8937e3ce229adc4b22b31a6fca4e0b5",
+      "bodySha256": "f74a24d08b452d9eb3852372bd740f5277503619ae7948f988370b11743a2591",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "There are three time scales: a forty microsecond PWM period, twenty-five milliseconds between tachometer edges at twelve hundred revolutions per minute, and a fifty millisecond sampling interval, T sub a. PWM runs on its own. Tachometer edges arrive as events. The controller timer schedules the calculations. Each close-up uses a different time scale. At tick k, take a valid speed reading and calculate the error and the controller output using the integral state you already have. That state only includes completed intervals. For the interval ahead, approximate the error area with a rectangle. Its height is e sub k and its width is T sub a. The area is about eight point four six revolutions per minute times seconds. Multiply by K sub I, here one over twelve hundred, to get an integral increment of about zero point zero zero seven, or zero point seven percentage points. Between these two ticks, the duty cycle stays constant while the speed continues to change. This is a zero-order hold. At the next tick, add the increment. About zero point one two nine becomes zero point one three six. The next command uses that updated state and the new error. A potentiometer supplies the setpoint through the analog-to-digital converter. A tachometer edge interrupt reads a timestamp from a running timer. From this we obtain a speed reading and its validity status. A separate timer triggers the control calculation. The CPU reads the speed and status as a coherent pair and writes the duty cycle to the PWM timer, which runs independently. Update the display less often and keep interrupts short. If the sampled speed exceeds the setpoint, the error is negative. An interrupt can change the reading and its status between two accesses. Volatile alone cannot guarantee a coherent snapshot. If the sampling interval varies, use the actual elapsed time. Now let's look at saturation.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s08-versuch",
+      "beats": [
+        "S08.01",
+        "S08.02",
+        "S08.03",
+        "S08.04",
+        "S08.05",
+        "S08.05a",
+        "S08.05b"
+      ],
+      "optional": false,
+      "words": 203,
+      "characters": 1260,
+      "textSha256": "8b8082203885c95ac72b6af4241296a10ed1ae80b9e92c54c4d256202cfdbc21",
+      "bodySha256": "ca7151b08b9458e6f406f0c5d37570a3bfd001343477f4f5d5ad6154596b893a",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Choose a deliberately unreachable model setpoint of thirty-six hundred revolutions per minute. This model can reach at most three thousand. The requested duty cycle is one point two, and the applied duty cycle is limited to one. Without protection, a positive error keeps increasing the integral state even though the duty cycle cannot increase any further. This is integrator windup. After four seconds of model time, we lower the setpoint to eighteen hundred. The error becomes negative. Without protection, the integral state remains large enough to keep the PWM duty cycle at one hundred percent. With anti-windup, the integral state is smaller and the duty cycle immediately drops to about forty-two percent. Later the speed briefly dips below the setpoint. At six seconds of model time, the controller without protection still requests slightly over one hundred percent. The applied duty cycle stays at its limit. On the very next update, at six point zero five seconds, the request drops below one. Only now does the duty cycle fall without protection, to about ninety-seven point five percent. With anti-windup, the duty cycle could fall as soon as the setpoint came down. Follow both curves to twelve seconds of model time. Both approach the setpoint.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s08-regel",
+      "beats": [
+        "S08.06",
+        "S08.07"
+      ],
+      "optional": false,
+      "words": 61,
+      "characters": 356,
+      "textSha256": "6ff88feb2bf88cce6fc17f856dc647d51cb9c2ad63847c118fbf5fc0857bb6c2",
+      "bodySha256": "1ac8779c444885a54d4d307c2920f1de0cfe15a83161037871b0a0eb01f39d85",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Anti-windup prevents deeper saturation. If the request is at least one and the error is positive, hold the integral state. A negative error can reduce it. Reverse the rule at the lower limit. If the request is at most zero and the error is negative, hold the integral state. Otherwise, integrate. This rule does not guarantee stability. Now it's your turn.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s09-fragen",
+      "beats": [
+        "S09.01",
+        "S09.02",
+        "S09.03"
+      ],
+      "optional": false,
+      "words": 46,
+      "characters": 288,
+      "textSha256": "bdfad1e70c415c692cc0a2e9f8789ff223fda661886de21bc9c595e55bbfaedc",
+      "bodySha256": "f79be758c3890349a818d980e6c837dc5fe9078b9c8779cef8003200212c1be3",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "You measure fifteen milliseconds between two rising tachometer edges. What is the speed if there are two periods per revolution? Two thousand revolutions per minute. The measured speed is above the setpoint, and the controller output is at its upper limit. Can the integral term decrease?",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-s09-transfer",
+      "beats": [
+        "S09.04",
+        "S09.05",
+        "S09.06",
+        "S09.07",
+        "S09.08"
+      ],
+      "optional": false,
+      "words": 203,
+      "characters": 1226,
+      "textSha256": "e775909205662073c0b529e20e5a038ca9eddaebeb08459dcacc05c0a2ac3ef3",
+      "bodySha256": "5b3b605729aa34c118f53aadb1c7df70c59c9d39cfe9a8851cc5810e4da9d527",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "Yes. The error is negative, so the integral state can decrease. That can bring the duty cycle back below the upper limit. Run two PI trials with no added load. Step the setpoint from eighteen hundred to nineteen hundred in one trial and from eighteen hundred to two thousand in the other. After one second the speeds are about eighteen ninety-three and nineteen eighty-six revolutions per minute. The second step is twice as large. Divide each speed change by its setpoint change: ninety-three over one hundred and one hundred eighty-six over two hundred. Both are about zero point nine three. In the linear, unsaturated model, the normalized curves overlap. In the windup trial v was already one point two, while u was one. Saturation breaks linear scaling. Real fans can also respond differently at different operating points. PWM drives the fan, inertia delays the response, and the tachometer reports edges as they occur. The controller timer sets the update rate. P responds to the error, and I accumulates its area. In your simulation, vary one parameter at a time. On the real bench, check the signals, the steady-state characteristic, and the dynamics separately. All values in this episode came from a teaching model.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    {
+      "id": "en-funding",
+      "beats": [
+        "FUNDING"
+      ],
+      "optional": true,
+      "words": 59,
+      "characters": 420,
+      "textSha256": "2b50b0bac8da4ce90852717b18bd93514368bbb55285e5c2569c58bf4d3f947d",
+      "bodySha256": "a3d16f9e2ecc03557d0dc1a0328475f86805942069b7473ad298cc855ec07907",
+      "body": {
+        "model": "google/gemini-3.8-flash-tts",
+        "input": "This educational video was created as part of IncluLearn.ai at Technische Hochschule Mittelhessen. The Institute of Technology and Computer Science and BliZ, the Centre for Blind and Visually Impaired Students, carry out the project. The associated practice partner is Carl-Strehl-Schule-Marburg, blista. The European Regional Development Fund and the State of Hesse support the project. Co-funded by the European Union.",
+        "voice": "Charon",
+        "response_format": "pcm",
+        "instructions": "Read the text verbatim for an undergraduate engineering video in clear US technical English. Use a calm, conversational teaching voice with measured pacing and natural pauses. Give formulas and numerical values space. Keep a clean brief break between sentences for editing. Say PWM, PI, RPM, MCU, ADC, CPU and EXTI as separate letters. Say STM32 as S T M thirty-two. Read subscripted symbols as written. Say each digit after the decimal point and distinguish percent from percentage points. Say IncluLearn.ai as in-cloo-learn dot A I, THM and ITI as letters, BliZ like German Blitz, and blista as BLISS-tah. Keep Technische Hochschule Mittelhessen and Carl-Strehl-Schule-Marburg in German pronunciation. No music, sound effects, extra words or read-aloud instructions.",
+        "provider": {
+          "only": [
+            "google-ai-studio"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    }
+  ]
+}

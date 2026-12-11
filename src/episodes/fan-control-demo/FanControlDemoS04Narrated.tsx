@@ -1,3 +1,5 @@
+import {useFanCopy, useFanLocale} from "../fan-control-01/locale";
+import {englishStereoVolume} from '../fan-control-01/d2/english';
 import React, {useMemo} from 'react';
 import {Audio} from '@remotion/media';
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame} from 'remotion';
@@ -7,11 +9,12 @@ import {buildNarration, narrationVolume} from './narration';
 import type {NarratedProps} from './narration';
 
 export const FanControlDemoS04Narrated: React.FC<NarratedProps> = ({longText, narration}) => {
+  const text = useFanCopy();
+  const locale = useFanLocale();
   const frame = useCurrentFrame();
-  const plan = useMemo(() => narration === null ? null : buildNarration(narration), [narration]);
+  const plan = useMemo(() => narration === null ? null : buildNarration(narration,locale), [narration,locale]);
   if (!plan) return <AbsoluteFill style={{background: '#081a2a', color: '#ffffff', padding: 80, fontSize: 44}}>
-    Ausgerichtete S04-Narrationsprops laden.
-  </AbsoluteFill>;
+    {text("Ausgerichtete S04-Narrationsprops laden.")} </AbsoluteFill>;
   const current = narratedFrame(frame, plan);
   const before = narratedFrame(Math.max(0, frame - 1), plan);
   return <>
@@ -19,7 +22,7 @@ export const FanControlDemoS04Narrated: React.FC<NarratedProps> = ({longText, na
       before={before.cursor} formula={current.formula} showNext={frame >= plan.cues.next.frame}/>
     {plan.clips.flatMap(clip => clip.parts.map(part => <Sequence key={clip.id} name={clip.id} layout="none"
       from={clip.startFrame + part.from} durationInFrames={part.durationInFrames}>
-      <Audio src={staticFile(clip.src)} trimBefore={part.trimBefore} volume={narrationVolume}/>
+      <Audio src={staticFile(clip.src)} trimBefore={part.trimBefore} volume={locale === 'en' ? englishStereoVolume : narrationVolume}/>
     </Sequence>))}
   </>;
 };

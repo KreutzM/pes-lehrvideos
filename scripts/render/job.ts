@@ -1,5 +1,6 @@
-import {buildD2} from '../../src/episodes/fan-control-01/d2/timing.ts';
-import type {D2Input} from '../../src/episodes/fan-control-01/d2/timing.ts';
+import {englishMasterApproval} from '../../src/episodes/fan-control-01/d2/english-master.ts';
+import {buildD2, buildEnglishD2} from '../../src/episodes/fan-control-01/d2/timing.ts';
+import type {D2Input, EnglishD2Input} from '../../src/episodes/fan-control-01/d2/timing.ts';
 import {readFile, stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -15,16 +16,21 @@ import {episodeFrames} from '../../src/episodes/fan-control-01/timeline.ts';
 import {demoFrames} from '../../src/episodes/fan-control-demo/timeline.ts';
 import {buildNarration, maxNarratedFrames, narrationGainDb, narrationSources} from '../../src/episodes/fan-control-demo/narration.ts';
 import type {NarrationInput} from '../../src/episodes/fan-control-demo/narration.ts';
-import {inspectWav, MAX_AUDIO_BYTES} from '../../src/audio/wav.ts';
+import {inspectWav, MAX_AUDIO_BYTES, PCM_SAMPLE_RATE} from '../../src/audio/wav.ts';
 import {buildEpisodeNarration,episodeNarrationSources} from '../../src/episodes/fan-control-01/narration.ts';
 import type {EpisodeNarrationInput} from '../../src/episodes/fan-control-01/narration.ts';
 import {narratedEpisodeCursor} from '../../src/episodes/fan-control-01/narrated-timeline.ts';
 import type {SegmentId} from '../../src/episodes/fan-control-01/timeline.ts';
+import {englishReviewProfile, verifyEnglishReviewEvidence} from './english-review.ts';
 
 // A diagnostic clip is at most four seconds, not the complete design preview.
 export const designMaxFrames = 120;
 
 export const profiles = {
+  [englishReviewProfile]: {width: 1280, height: 720, scale: 2 / 3, fps: 30},
+  'fan-en-review-hd': {width: 1280, height: 720, scale: 2 / 3, fps: 30},
+  'fan-en-detail-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
+  'fan-en-master': {width: 1920, height: 1080, scale: 1, fps: 30},
   'fan-d2-review-hd': {width: 1280, height: 720, scale: 2 / 3, fps: 30},
   'fan-d2-detail-fhd': {width: 1920, height: 1080, scale: 1, fps: 30},
   'fan-audio-review-hd': {width: 1280, height: 720, scale: 2 / 3, fps: 30},
@@ -43,6 +49,8 @@ export const chromeMode = 'headless-shell' as const;
 // Explicit dependency/metadata contract for current compositions. Extend and
 // test this list when adding a composition; never silently guess its timebase.
 export const compositions = {
+  FanControlEpisode01D2EnReview: 150,
+  FanControlEpisode01D2EnMaster: 150,
   FanControlEpisode01D2: episodeFrames,
   FanControlEpisode01D2Master: episodeFrames,
   FanControlEpisode01Animatic: episodeFrames,
@@ -62,6 +70,7 @@ type Gl = 'angle-egl' | 'swangle';
 export type Options = {
   composition: Composition; profile: Profile; props: string; out: string;
   srt: string | null; frames: [number, number] | null; gl: Gl | null; concurrency: number;
+  evidence?: string | null;
 };
 
 // Gate D approval in #40 pins the exact production inputs for this master.
@@ -74,6 +83,29 @@ const d2MasterApproval = {
 
 // Apply the composition contract both at CLI parsing and job construction.
 function compositionContract(options: Options) {
+  if (options.composition === 'FanControlEpisode01D2EnMaster' || options.profile === 'fan-en-master') {
+    const pin = englishMasterApproval;
+    if (options.composition!=='FanControlEpisode01D2EnMaster' || options.profile!=='fan-en-master' ||
+      options.frames!==null || options.props!==pin.props || options.srt!==pin.srt || options.evidence!==pin.evidence ||
+      options.gl!=='angle-egl' || options.concurrency!==4 ||
+      !options.out.startsWith('out/render-jobs/fan-en-master/') || !options.out.endsWith('.mp4')) {
+      throw new Error('EN-C requires the pinned English master candidate inputs and angle-egl:4.');
+    }
+    return;
+  }
+  if (options.profile === englishReviewProfile) {
+    if (options.composition !== 'FanControlEpisode01D2EnReview' || options.frames !== null ||
+      !options.srt || !options.evidence || options.gl !== 'angle-egl' || options.concurrency !== 4 ||
+      ![options.props,options.srt,options.evidence].every(p=>p.startsWith('out/en-b/audio/')) ||
+      !options.out.startsWith('out/render-jobs/'+englishReviewProfile+'/')) {
+      throw new Error('EN-B needs the complete English HD composition, measured evidence, SRT and angle-egl:4.');
+    }
+    inputPath(options.props,'.json');
+    inputPath(options.srt,'.srt');
+    inputPath(options.evidence,'.json');
+    return;
+  }
+  if (options.evidence) throw new Error('Review evidence requires the EN-B HD profile.');
   if (options.composition === 'FanControlEpisode01D2Master') {
     if (options.profile !== 'master' || options.frames !== null || !options.srt ||
       options.gl !== 'angle-egl' || options.concurrency !== 4) {
@@ -85,12 +117,15 @@ function compositionContract(options: Options) {
   }
   const d2 = options.composition === 'FanControlEpisode01D2';
   const d2Profile = options.profile === 'fan-d2-review-hd' || options.profile === 'fan-d2-detail-fhd';
+  const en = options.composition === 'FanControlEpisode01D2EnReview';
+  const enProfile = options.profile === 'fan-en-review-hd' || options.profile === 'fan-en-detail-fhd';
+  if (en !== enProfile) throw new Error('English D2 profiles require the English review composition.');
   if (d2 !== d2Profile) throw new Error('D2-Reviewprofile nur für FanControlEpisode01D2.');
-  if (d2) {
+  if (d2 || en) {
     const range = options.frames;
     if (!range || !options.srt || options.gl !== 'angle-egl' || options.concurrency !== 4
       || !Number.isSafeInteger(range[0]) || !Number.isSafeInteger(range[1])
-      || range[0] < 0 || range[1] < range[0] || (options.profile === 'fan-d2-detail-fhd' && range[1]-range[0]+1>designMaxFrames)) {
+      || range[0] < 0 || range[1] < range[0] || ((options.profile === 'fan-d2-detail-fhd' || en) && range[1]-range[0]+1>designMaxFrames)) {
       throw new Error('D2 benötigt SRT, gültige explizite Frames und angle-egl:4; FHD ist auf 120 Frames begrenzt.');
     }
     inputPath(options.props,'.json');
@@ -175,7 +210,7 @@ function member<T extends string>(value: string, allowed: readonly T[], label: s
 function inputPath(path: string, extension: string) {
   safeRelative(path);
   if (!path.endsWith(extension) ||
-    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/', 'out/s04-narrated/', 'out/phase-d/', 'out/d2-v2/'].some(prefix => path.startsWith(prefix))) {
+    !['docs/episodes/', 'docs/branding/untertitel/', 'fixtures/', 'out/props/', 'out/tts-aligned/', 'out/fr-production/', 'out/es-production/', 'out/s04-narrated/', 'out/phase-d/', 'out/d2-v2/', 'out/en-a/synthetic/', 'out/en-b/audio/'].some(prefix => path.startsWith(prefix))) {
     throw new Error('Props/SRT müssen in einem dokumentierten Eingabeverzeichnis liegen.');
   }
   return path;
@@ -183,7 +218,7 @@ function inputPath(path: string, extension: string) {
 
 export function parseArgs(args: string[]): Options {
   const map = new Map<string, string>();
-  const flags = ['--composition', '--profile', '--props', '--out', '--srt', '--frames', '--gl', '--concurrency'];
+  const flags = ['--composition', '--profile', '--props', '--out', '--srt', '--frames', '--gl', '--concurrency','--evidence'];
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i], value = args[i + 1];
     if (!flags.includes(key) || !value || value.startsWith('-') || map.has(key)) {
@@ -211,7 +246,7 @@ export function parseArgs(args: string[]): Options {
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end) throw new Error('Ungültiger Framebereich');
     frames = [start, end];
   }
-  if (profile === 'master' ? frames !== null : frames === null) {
+  if (profile === 'master' || profile === 'fan-en-master' || profile===englishReviewProfile ? frames !== null : frames === null) {
     throw new Error('Master ohne Framebereich; Vorschau nur mit explizitem Framebereich.');
   }
   const concurrencyText = map.get('--concurrency') ?? '2';
@@ -221,7 +256,8 @@ export function parseArgs(args: string[]): Options {
   }
   const gl = map.has('--gl') ? member(required('--gl'), ['angle-egl', 'swangle'] as const, '--gl') : null;
   const srt = map.has('--srt') ? inputPath(required('--srt'), '.srt') : null;
-  const options = {composition, profile, props, out, srt, frames, gl, concurrency};
+  const options = {composition, profile, props, out, srt, frames, gl, concurrency,
+    ...(map.has('--evidence') ? {evidence:inputPath(required('--evidence'),'.json')} : {})};
   compositionContract(options);
   return options;
 }
@@ -370,7 +406,9 @@ export function makeJob(options: Options, raw: unknown) {
   const episode = options.composition === 'FanControlEpisode01Animatic';
   const narratedEpisode = options.composition === 'FanControlEpisode01Narrated';
   const d2Master = options.composition === 'FanControlEpisode01D2Master';
-  const d2 = options.composition === 'FanControlEpisode01D2' || d2Master;
+  const enMaster = options.profile==='fan-en-master';
+  const en = enMaster || options.composition === 'FanControlEpisode01D2EnReview';
+  const d2 = options.composition === 'FanControlEpisode01D2' || d2Master || en;
   const allowed = fanNarrated || narratedEpisode || d2 ? ['longText', 'narration'] : design || fan || episode ? ['longText'] : basic ? [] : ['clips', 'sections', 'fps', 'durationInFrames', 'cues', ...(pwm ? ['locale'] : []), ...(branded ? ['introSeconds', 'outroSeconds', 'narrationSrc', 'title', 'subtitle'] : [])];
   if (Object.keys(props).some(key => !allowed.includes(key))) throw new Error('Nicht registrierte Props/Abhängigkeiten');
   if ((design || fan || fanNarrated || episode || narratedEpisode || d2) && typeof props.longText !== 'boolean') throw new Error('Diagnostische Design-/Fan-Szene benötigt explizit boolean longText.');
@@ -382,12 +420,18 @@ export function makeJob(options: Options, raw: unknown) {
   if (d2Master && (d2Input?.synthetic !== false || props.longText !== d2MasterApproval.longText)) {
     throw new Error('D2-Fachmaster benötigt echte Narration und freigegebene Textdarstellung.');
   }
-  const d2Plan = d2Input ? buildD2(d2Input) : null;
+  const enProduction = enMaster || options.profile===englishReviewProfile;
+  if (en && d2Input?.synthetic !== !enProduction) throw new Error('EN-A review accepts synthetic fixtures only. Production audio requires EN-B evidence.');
+  if (enProduction && props.longText!==false) throw new Error('EN-B requires the standard English text layout.');
+  const d2Plan = d2Input ? (en ? buildEnglishD2(d2Input as EnglishD2Input) : buildD2(d2Input)) : null;
   const d2SrtHash = d2Plan && createHash('sha256').update(d2Plan.srt).digest('hex');
   if (d2Master && (d2Plan?.durationInFrames !== d2MasterApproval.frames || d2SrtHash !== d2MasterApproval.srtSha256)) {
     throw new Error('D2-Fachmaster: Laufzeit oder aus dem Alignment erzeugte SRT weicht von Freigabe D ab.');
   }
-  if (d2Input && !d2Input.synthetic && createHash('sha256').update(JSON.stringify(d2Input.s04)).digest('hex') !== '427fdf9241fe6f4c778013c09b27cfc04ab1fee7bfc2649a488d43faa5541ec8') throw new Error('D2: geschützte S04-Props verändert.');
+  if (enMaster && (d2Plan?.durationInFrames!==englishMasterApproval.frames || d2SrtHash!==englishMasterApproval.srtSha256)) {
+    throw new Error('EN-C candidate timeline or SRT does not match the pinned EN-B review.');
+  }
+  if (!en && d2Input && !d2Input.synthetic && createHash('sha256').update(JSON.stringify(d2Input.s04)).digest('hex') !== '427fdf9241fe6f4c778013c09b27cfc04ab1fee7bfc2649a488d43faa5541ec8') throw new Error('D2: geschützte S04-Props verändert.');
   const contentFrames = d2Plan?.durationInFrames ?? episodeNarration?.durationInFrames ?? narrationPlan?.durationInFrames ?? frame(props.durationInFrames === undefined ? compositions[options.composition] : props.durationInFrames, 1);
   const locale = member(props.locale === undefined ? 'de' : string(props.locale), ['de', 'en', 'fr', 'es'] as const, 'locale');
   const intro = props.introSeconds === undefined ? 5 : props.introSeconds;
@@ -417,8 +461,9 @@ export function makeJob(options: Options, raw: unknown) {
     composition: options.composition, profile: options.profile, props: options.props, srt: options.srt,
     ...profiles[options.profile], durationInFrames: duration, frameStart, frameEnd,
     frameCount: frameEnd - frameStart + 1, videoCodec: 'h264', audioCodec: 'aac',
-    gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : null,
-    chromeMode, isProduction: false as const, artifactRole: options.profile === 'master' ? 'master-candidate' : options.composition === 'PesThreeSmoke' || design || fan || fanNarrated || episode || narratedEpisode || d2 ? 'diagnostic' : 'preview', publicationAuthorized: false as const,
+    gl: options.gl, concurrency: options.concurrency, environment: 'empty-dotenv/no-REMOTION-vars', locale: pwm ? locale : en ? 'en' : null,
+    chromeMode, isProduction: false as const, artifactRole: options.profile === 'master' || enMaster ? 'master-candidate' : options.composition === 'PesThreeSmoke' || design || fan || fanNarrated || episode || narratedEpisode || d2 ? 'diagnostic' : 'preview', publicationAuthorized: false as const,
+    ...(enProduction ? {englishEvidence:options.evidence!} : {}),
     audioRequirements: [...audio].map(([path, minFrames]) => ({path, minFrames})),
     ...(narrationPlan ? {
       s04Narration: {
@@ -435,6 +480,7 @@ export function makeJob(options: Options, raw: unknown) {
     }} : {}),
     ...(d2Plan && d2Input && d2SrtHash ? {d2Narration:{
       synthetic:d2Input.synthetic, srtSha256:d2SrtHash,
+      ...(en && !enProduction ? {wordEvidence:d2Plan.evidence} : {}),
       audio:d2Plan.assets.map(a=>({path:'public/'+a.src,sha256:a.audioHash,duration:a.duration})),
       intervals:[...d2Plan.audio.map(c=>({id:c.id,start:c.start,end:c.end,path:'public/'+c.src,trim:c.trim})),
         ...d2Plan.s04.clips.map(c=>({id:c.id,start:c.startFrame+d2Plan.s04Start,end:c.endFrame+d2Plan.s04Start,path:'public/'+c.src,trim:0}))],
@@ -452,14 +498,23 @@ export async function collectInputs(root: string, options: Options) {
   if (options.composition === 'FanControlEpisode01D2Master' && propsHash !== d2MasterApproval.propsSha256) {
     throw new Error('D2-Fachmaster: Props-SHA-256 weicht von Freigabe D ab.');
   }
-  const job = makeJob(options, JSON.parse(raw));
+  const enMaster = options.profile==='fan-en-master';
+  if (enMaster && propsHash!==englishMasterApproval.propsSha256) throw new Error('EN-C approved props SHA-256 mismatch.');
+  const props = JSON.parse(raw);
+  const job = makeJob(options, props);
+  const evidence = job.englishEvidence ? await verifyEnglishReviewEvidence(root,job,props.narration,propsHash,enMaster) : [];
   // Local source/assets only. Additional dynamic inputs or external URLs require
   // a new reviewed dependency contract. SRT is optional and not muxed.
   const files = await fingerprintFiles(root, ['src', 'public', 'scripts/render'],
     ['package.json', 'package-lock.json', 'remotion.config.ts', 'tsconfig.json', options.props,
-      ...job.requiredAssets, ...(options.srt ? [options.srt] : []), ...(job.s04Narration ? narrationSources : []), ...(job.episodeNarration ? episodeNarrationSources : []),
+      ...job.requiredAssets, ...evidence.map(f=>f.path), ...(options.srt ? [options.srt] : []), ...(job.s04Narration ? narrationSources : []), ...(job.episodeNarration ? episodeNarrationSources : []),
       ...(job.d2Narration ? [...narrationSources,'docs/episodes/fan-control-01/d2-v2/tts-requests.json',
-        'docs/episodes/fan-control-01/d2-v2/satz-bildregie.md','docs/episodes/fan-control-01/d2-v2/sprechertext.md'] : [])]);
+        'docs/episodes/fan-control-01/d2-v2/satz-bildregie.md','docs/episodes/fan-control-01/d2-v2/sprechertext.md',
+        ...(job.locale === 'en' ? ['docs/episodes/fan-control-01/en/narration.json',
+          'docs/episodes/fan-control-01/en/fine-anchors.json','docs/episodes/fan-control-01/en/tts-requests.json'] : [])] : [])]);
+  if (evidence.some(input=>files.find(file=>file.path===input.path)?.sha256!==input.sha256)) {
+    throw new Error('EN-B evidence changed during input collection.');
+  }
   if (job.s04Narration) {
     const srt = files.find(file => file.path === options.srt);
     if (srt?.sha256 !== job.s04Narration.srtSha256) throw new Error('S04-SRT stimmt nicht mit Wortzeiten, Sprechertext und Audio-Offsets überein.');
@@ -498,6 +553,18 @@ export async function collectInputs(root: string, options: Options) {
         const size=bytes.readUInt32LE(at+4);
         if(bytes.toString('ascii',at,at+4)==='data'){dataStart=at+8;dataEnd=dataStart+size;break;}
         at+=8+size+size%2;
+      }
+      const evidence = job.d2Narration.wordEvidence?.find(a=>'public/'+a.src===requirement.path);
+      if (evidence) {
+        const peak = (start:number,end:number) => {
+          let maximum = 0;
+          for (let i=Math.ceil(start*PCM_SAMPLE_RATE-1e-8), last=Math.min((dataEnd-dataStart)/2,Math.floor(end*PCM_SAMPLE_RATE+1e-8));i<last;i++) {
+            maximum = Math.max(maximum,Math.abs(bytes.readInt16LE(dataStart+2*i)));
+          }
+          return maximum;
+        };
+        if (evidence.words.some(w=>peak(w.start!,w.end!)<33)) throw new Error('English fixture has silent word windows: '+requirement.path);
+        if (evidence.silence.some(g=>peak(g.start,g.end)>=33)) throw new Error('English fixture silence evidence contains audio: '+requirement.path);
       }
       for(const interval of job.d2Narration.intervals.filter(x=>x.path===requirement.path)){
         const start=dataStart+interval.trim*1600;
@@ -542,7 +609,7 @@ export function renderArgs(job: RenderJob, output: string, browserPath: string) 
     '--overwrite=false', '--bundle-cache=false', '--is-production=' + job.isProduction,
     '--browser-executable=' + browserPath, '--chrome-mode=' + job.chromeMode,
     '--env-file=' + join(dirname(output), 'environment.txt'),
-    ...(job.profile === 'master' ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
+    ...(job.profile === 'master' || job.profile==='fan-en-master' || job.profile===englishReviewProfile ? [] : ['--frames=' + job.frameStart + '-' + job.frameEnd]),
     ...(job.gl ? ['--gl=' + job.gl] : []),
     ...((job.composition === 'PesThreeSmoke' || job.composition === 'FanControlDemoS04' || job.composition === 'FanControlDemoS04Narrated' || job.composition === 'FanControlEpisode01Animatic' || job.composition === 'FanControlEpisode01Narrated' || job.d2Narration) ? ['--log=verbose'] : []),
   ];
@@ -602,7 +669,7 @@ export function verifyStreams(job: RenderJob, streams: ProbeStream[]) {
   const a = streamTiming(audio[0]);
   const sampleRate = decimal(audio[0].sample_rate);
   if (!Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000) throw new Error('ffprobe: ungültige Audio-Abtastrate.');
-  if (job.composition === 'FanControlEpisode01D2Master' &&
+  if ((job.composition === 'FanControlEpisode01D2Master' || job.profile==='fan-en-master') &&
     (streams.length !== 2 || video[0].pix_fmt !== 'yuv420p' || sampleRate !== 48000 || audio[0].channels !== 2 ||
       v.start !== 0 || a.start !== 0 || v.duration !== expected)) {
     throw new Error('D2-Fachmaster benötigt yuv420p, AAC 48 kHz stereo und exakte Bilddauer ab 0 s ohne weitere Spuren.');
