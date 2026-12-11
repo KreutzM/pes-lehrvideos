@@ -9,7 +9,7 @@ Learning outcomes
 • Distinguish the PWM period, tachometer interval, and controller sampling interval. Explain saturation and conditional integration.
 
 Model and scope
-The curves and 3D views are calculated from a deterministic first-order teaching model. Load, inertia, gains, and the sampling interval are chosen for comparison. The slow-motion rotor and the tachometer and PWM traces are simulations. Real wiring, signal levels, clock settings, and tuning values depend on the verified bench setup. The narrated edition will include AI-generated speech, an English SRT file, and a descriptive HTML transcript.
+The curves and 3D views are calculated from a deterministic first-order teaching model. Load, inertia, gains, and the sampling interval are chosen for comparison. The slow-motion rotor and the tachometer and PWM traces are simulations. Real wiring, signal levels, clock settings, and tuning values depend on the verified bench setup. The narration uses AI-generated speech. English captions and a descriptive HTML transcript accompany the video.
 
 Sources
 • THM-PES, Assignment 4 (Project 1) and Praktikumsanleitung v1.6, chapter 8, pp. 66–68. Materials revision 12546f264bcb6344c556079c9c6b95085731464f.

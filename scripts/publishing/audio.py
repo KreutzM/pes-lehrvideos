@@ -45,7 +45,8 @@ def build_pcm(tools, path, sources, edits, funding, plan, funding_gain):
     if np.any(pcm[end:outro]):
         raise ValueError("Unerwartetes PCM nach dem Fachton")
     credits = decode_pcm(tools, funding, mono_source=True)
-    if len(credits) != RATE * 25520 // 1000 or outro + len(credits) >= total:
+    funding_samples = plan.get("fundingSamples", RATE * 25520 // 1000)
+    if len(credits) != funding_samples or outro + len(credits) >= total:
         raise ValueError("Förderaufnahme passt nicht zur Abspannzeit")
     pcm[outro:outro + len(credits)] = credits * 10 ** (funding_gain / 20)
     if not np.isfinite(pcm).all() or np.max(np.abs(pcm)) >= 1:
@@ -122,8 +123,10 @@ def verify_audio(tools, master, video, pcm, plan):
         if right - left > 9600 and not any(clip["start"] * SAMPLES_PER_FRAME <= left < clip["end"] * SAMPLES_PER_FRAME for clip in ordered):
             store("Pauseninneres", pcm, output, left + 4800, right - 4800, ref_offset=intro, actual_offset=intro)
     store("Vorspann", pcm, output, 0, intro)
-    store("Förderton", pcm, output, end, end + RATE * 25520 // 1000, min_corr=.98)
-    store("Stille Lesedauer", pcm, output, end + 26 * RATE, len(pcm))
+    funding_samples = plan.get("fundingSamples", RATE * 25520 // 1000)
+    tail = plan.get("fundingSamples", 26 * RATE - 4800) + 4800
+    store("Förderton", pcm, output, end, end + funding_samples, min_corr=.98)
+    store("Stille Lesedauer", pcm, output, end + tail, len(pcm))
     for cue in plan["captions"]:
         left, right = (cue[key] * RATE // 1000 for key in ("startMs", "endMs"))
         if rms(output[left:right]) < .001:

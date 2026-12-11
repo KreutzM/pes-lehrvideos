@@ -130,7 +130,7 @@ def verify_mux(tools, master, intro, outro, video, frames):
     return segments
 
 
-def mux(tools, master, intro, outro, pcm, video, frames):
+def mux(tools, master, intro, outro, pcm, video, frames, *, language="deu"):
     # All streams share exactly the same AVCDecoderConfigurationRecord. Disable conversion
     # to Annex B so that even packet bytes can be checked against the master.
     body = tools.evidence / "body-video-only.mp4"
@@ -144,6 +144,6 @@ def mux(tools, master, intro, outro, pcm, video, frames):
     tools.ffmpeg("-f", "concat", "-safe", 1, "-auto_convert", 0, "-i", concat,
                  "-f", "f32le", "-ar", RATE, "-ac", 2, "-i", pcm,
                  "-map", "0:v:0", "-map", "1:a:0", "-map_metadata", "-1",
-                 "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-metadata:s:a:0", "language=deu",
+                 "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-metadata:s:a:0", "language=" + language,
                  "-video_track_timescale", 90000, "-movflags", "+faststart", video)
     body.unlink()
