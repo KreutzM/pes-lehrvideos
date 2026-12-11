@@ -19,10 +19,10 @@ Das HD30-MP4 wurde über das neue Profil `fan-en-production-review-hd` mit EN-Pr
 | Prüfung | Beobachtung |
 | --- | --- |
 | S02 und S03 | 25 kHz ergeben 40 µs. Bei 60 % liegen 24 µs HIGH an. Bei zwei Tachoperioden je Umdrehung ergeben 25 ms Flankenabstand 1.200 rpm. F4839/F4969 zeigen die offene Frage. F6890 → F6891 zeigt die Modulo-Rechnung mit 25.000 Ticks. |
-| S04 | F8824–F8826 halten (u) am Lastsprung bei 60 %, die Geschwindigkeit ist am Ereignis stetig. F8988–F8990 und F9154–F9156 zeigen Rückkopplung und (e_k approx 169) rpm bei (y_k approx 1631) rpm. F9464–F9466 zeigen den Übergang zur Erholung. |
-| S05 | F15078–F15663 zeigen die einzelnen algebraischen Schritte bis (600 /(1+3000/3000)=300) rpm im ungesättigten Versuch. Der Vergleich der beiden linearen Faktoren ergibt etwa −0,515 und −1,242. |
-| S06 | S06.02 benennt den ungesättigten Versuch, (K_i) in Tastgrad/(rpm·s) und den bis zum nächsten Tick gehaltenen Zustand. F20741–F20744 und F20757 zeigen drei Sekunden Fokus und den Beginn von fünf Sekunden stiller Modellbewegung. Die negative Fläche reduziert (I) von etwa 0,2075 in Richtung 0,20. |
-| S07 | F26281–F26283 zeigen (I_k=0,129227) vor und (I_{k+1}=0,136275) am nächsten Tick. Die Anzeige trennt PWM, Tachoflanken und Abtastung. EXTI und Timer sind STM32-Peripherie. |
+| S04 | F8824–F8826 halten `u` am Lastsprung bei 60 %. Die Geschwindigkeit ist am Ereignis stetig. F8988–F8990 und F9154–F9156 zeigen Rückkopplung und `eₖ ≈ 169 rpm` bei `yₖ ≈ 1631 rpm`. F9464–F9466 zeigen den Übergang zur Erholung. |
+| S05 | F15078–F15663 zeigen die einzelnen algebraischen Schritte bis `600 rpm / (1 + 3000/3000) = 300 rpm` im ungesättigten Versuch. Der Vergleich der beiden linearen Faktoren ergibt etwa −0,515 und −1,242. |
+| S06 | S06.02 benennt den ungesättigten Versuch, `Kᵢ` in Tastgrad/(rpm·s) und den bis zum nächsten Tick gehaltenen Zustand. F20741–F20744 und F20757 zeigen drei Sekunden Fokus und den Beginn von fünf Sekunden stiller Modellbewegung. Die negative Fläche reduziert `I` von etwa 0,2075 in Richtung 0,20. |
+| S07 | F26281–F26283 zeigen `Iₖ = 0,129227` vor und `Iₖ₊₁ = 0,136275` am nächsten Tick. Die Anzeige trennt PWM, Tachoflanken und Abtastung. EXTI und Timer sind STM32-Peripherie. |
 | S08 | Beide ΔI-Zeilen sind in synthetischem Korrekturbild und realem F29023 vollständig lesbar. Bei F29872 → F29873 wird bei 6,00 → 6,05 s der Fall ohne Anti-Windup mit 100 → 97,5 % sichtbar. F31321 zeigt beide Haltefälle und die sonstige Aktualisierung. |
 | S09 | F31641/F31861 und F32294/F32424 zeigen jeweils die offene Frage. Die betreffenden FHD-Bildpaare sowie das S03-Fragepaar sind pixelgleich. HD zeigt übliche kleine Codec-Abweichungen in identischem Bildinhalt. F33647 zeigt beide normierten Kurven mit 0,995 nach 4 s. |
 
