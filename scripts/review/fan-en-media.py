@@ -79,7 +79,7 @@ def measure_audio(video, sync):
             power = integral[window:]-integral[:-window]
             coefficient = correlation/np.sqrt(np.maximum(power,1e-10)*energy)
             index = int(np.argmax(coefficient))
-            offsets.append({'samples':first+index-position,'rho':round(float(coefficient[index]),5),
+            offsets.append({'samples':int(first+index-position),'rho':round(float(coefficient[index]),5),
                             'gainDb':round(10*np.log10(power[index]/energy),3)})
         assert offsets and all(abs(x['samples'])<=48 and x['rho']>=.96 and abs(x['gainDb'])<=.6
                                for x in offsets), (clip,offsets)
@@ -174,11 +174,13 @@ def make_sheets(source, suffix):
     for value,labels in matrix['targets'].items():
         frame = int(value)
         for label in labels:
-            if re.fullmatch(r'S\d\d\.\d\da? middle',label):
+            if re.fullmatch(r'S\d\d\.\d\d[a-z]? middle',label):
                 buckets[label[:3]].append((frame,label.removesuffix(' middle')))
-            elif re.match(r'^S04 (disturbance|feedback|error|recovery) ',label) or label.endswith(' hold middle'):
+            elif (re.match(r'^S04 (disturbance|feedback|error|recovery) ',label) or label.endswith(' hold middle')
+                  or 'masked hold' in label or label.startswith(('S06.04 stationary','S06.04 movement','S06.04 first motion',
+                                                                  'S06.04 second motion','S06.04 motion','S07.04 new I','S08.05a next tick'))):
                 buckets['transitions'].append((frame,label))
-            elif re.match(r'^S0[5678]\.\d\da? reveal \d+ (before|start|end)$',label):
+            elif re.match(r'^S0[5678]\.\d\d[a-z]? reveal \d+ (before|start|end)$',label):
                 buckets[label[:3]+'-reveals'].append((frame,label))
     assert sum(len(items) for key,items in buckets.items() if re.fullmatch(r'S\d\d',key))==76
     sheets = root/'sheets'
