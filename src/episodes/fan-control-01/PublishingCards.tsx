@@ -37,11 +37,11 @@ const FanThumbnail: React.FC<ThumbnailProps & {locale:'de'|'en'}> = ({artwork,lo
       <div style={{background: '#40cbb4', width: 12, height: 32, borderRadius: 5}}/>
       <Interactive.Div name="Dachmarke" style={{fontWeight: 700, fontSize: 33}}>Owli-AI Videocasts</Interactive.Div>
     </div>
-    <div style={{position: 'absolute', top: 254, left: 64, width: 570}}>
+    <div style={{position: 'absolute', top: locale==='en'?228:254, left: 64, width: 570}}>
       <Interactive.Div name="Titel" style={{fontSize: locale==='en'?60:66, letterSpacing: -2, fontWeight: 700}}>{thumbnailCopy[locale].title}</Interactive.Div>
       <Interactive.Div name="Untertitel" style={{fontSize: locale==='en'?42:48, fontWeight: 600, marginTop: 18}}>{thumbnailCopy[locale].subtitle}</Interactive.Div>
     </div>
-    <div style={{position: 'absolute', left: 47, top: 439, scale: '0.68', transformOrigin: 'top left'}}>
+    <div style={{position: 'absolute', left: 47, top: locale==='en'?457:439, scale: '0.68', transformOrigin: 'top left'}}>
       <FundingLogo locale={locale}/>
     </div>
     <div style={{position: 'absolute', bottom: 56, left: 64, display: 'flex', gap: 20, alignItems: 'center'}}>

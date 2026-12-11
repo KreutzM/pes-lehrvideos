@@ -39,6 +39,8 @@ async function writeRecord(directory:string, name:string, data:unknown) {
 async function main() {
   const args = process.argv.slice(2);
   const [mode,...selection] = args;
+  const fundingRaw = 'out/en-c/funding/raw';
+  const audioDirectory = mode==='funding'?fundingRaw:raw;
   const manifest = {version:1,locale:'en',endpoint,retakeSlots:5,requests:entries};
   if (JSON.stringify(manifest,null,2)+'\n' !== await readFile(
     'docs/episodes/fan-control-01/en/tts-requests.json','utf8')) throw new Error('Das freigegebene Manifest weicht ab.');
@@ -69,7 +71,7 @@ async function main() {
     return {generationId,confirmedUsd:amount,provider:generation.provider_name};
   }
   await mkdir(audit,{recursive:true,mode:0o700});
-  await mkdir(raw,{recursive:true,mode:0o700});
+  await mkdir(audioDirectory,{recursive:true,mode:0o700});
   await writeRecord(audit,'production.lock',{pid:process.pid});
   try {
     const data = await get('models/google/gemini-3.8-flash-tts/endpoints');
@@ -128,7 +130,7 @@ async function main() {
       const reason = mode==='retake' ? selection[1] : mode==='funding' ? selection[0] : null;
       if (outcomes.get(slot)?.audioHash && mode!=='retake') {
         const previous = outcomes.get(slot)!;
-        if (sha256(await readFile(join(raw,previous.file!)))!==previous.audioHash) throw new Error('Vorhandene WAV stimmt nicht: '+slot);
+        if (sha256(await readFile(join(audioDirectory,previous.file!)))!==previous.audioHash) throw new Error('Vorhandene WAV stimmt nicht: '+slot);
         continue;
       }
       if (mode==='retake' && (!attempts.some(row=>row.id===id) || retakes.length>=5)) {
@@ -162,9 +164,9 @@ async function main() {
         result.duration = inspectWav(wav).duration;
         result.audioHash = sha256(wav);
         result.file = slot+'-'+result.audioHash+'.wav';
-        const fd = await open(join(raw,result.file),'wx',0o600);
+        const fd = await open(join(audioDirectory,result.file),'wx',0o600);
         try { await fd.writeFile(wav); await fd.sync(); } finally { await fd.close(); }
-        await syncDirectory(raw);
+        await syncDirectory(audioDirectory);
       } catch(error) {
         result.error = error instanceof Error ? error.message.split('\n')[0] : 'TTS fehlgeschlagen';
       }
@@ -185,16 +187,16 @@ async function main() {
       used += result.confirmedUsd ?? reservedUsd;
       result.completedAt=new Date().toISOString();
       await writeRecord(audit,slot+'.result.json',result);
-      const selected = entries.flatMap(item=>{
+      const selected = entries.filter(item=>item.optional===(mode==='funding')).flatMap(item=>{
         const row = [...attempts].reverse().find(a=>a.id===item.id && (a.slot===slot ? result.audioHash : outcomes.get(a.slot)?.audioHash));
         const outcome = row && (row.slot===slot ? result : outcomes.get(row.slot));
         return outcome ? [{id:item.id,text:item.body.input,file:outcome.file,audioHash:outcome.audioHash,
           duration:outcome.duration,slot:row.slot,bodySha256:item.bodySha256}] : [];
       });
       const tmp = run+'-'+slot+'.manifest.tmp';
-      await writeRecord(raw,tmp,{passages:selected});
-      await rename(join(raw,tmp),join(raw,'manifest.json'));
-      await syncDirectory(raw);
+      await writeRecord(audioDirectory,tmp,{passages:selected});
+      await rename(join(audioDirectory,tmp),join(audioDirectory,'manifest.json'));
+      await syncDirectory(audioDirectory);
       console.log(slot, result.status, result.duration, result.confirmedUsd, 'USD; charged or reserved to date:',used.toFixed(7));
       if (result.error || !result.audioHash || result.provider && result.provider!=='Google AI Studio') {
         throw new Error('Aufnahme angehalten: '+slot+' '+(result.error??'Provider weicht ab'));

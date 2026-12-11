@@ -1,3 +1,4 @@
+import {englishMasterApproval} from '../../src/episodes/fan-control-01/d2/english-master.ts';
 import {readFile} from 'node:fs/promises';
 import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
@@ -30,7 +31,7 @@ type Evidence = {schemaVersion:1;locale:'en';synthetic:false;durationInFrames:nu
   files:Record<keyof typeof englishReviewPaths,string>};
 type EnglishJob = {englishEvidence?:string;durationInFrames:number;d2Narration?:{srtSha256:string}};
 
-export async function verifyEnglishReviewEvidence(root:string, job:EnglishJob, input:EnglishD2Input, propsHash:string) {
+export async function verifyEnglishReviewEvidence(root:string, job:EnglishJob, input:EnglishD2Input, propsHash:string, master=false) {
   const inputs:HashFile[] = [];
   async function load<T>(path:string, expected?:string) {
     const file = await checkedPath(root,path,'file');
@@ -41,7 +42,7 @@ export async function verifyEnglishReviewEvidence(root:string, job:EnglishJob, i
     return JSON.parse(bytes.toString('utf8')) as T;
   }
   if (!job.englishEvidence || !job.d2Narration) throw new Error('Missing EN-B evidence.');
-  const evidence = await load<Evidence>(job.englishEvidence);
+  const evidence = await load<Evidence>(job.englishEvidence,master?englishMasterApproval.evidenceSha256:undefined);
   if (evidence.schemaVersion!==1 || evidence.locale!=='en' || evidence.synthetic!==false ||
       evidence.durationInFrames!==job.durationInFrames || evidence.propsSha256!==propsHash ||
       evidence.srtSha256!==job.d2Narration.srtSha256) {
@@ -62,6 +63,7 @@ export async function verifyEnglishReviewEvidence(root:string, job:EnglishJob, i
       !isDeepStrictEqual(sync.beats,plan.beats) || !isDeepStrictEqual(sync.s04,plan.s04) ||
       !isDeepStrictEqual(sync.sections,sections) || !isDeepStrictEqual(sync.audio,clips) ||
       selected.filter(row=>row.id!=='en-funding').length!==17) throw new Error('EN-B sync or selection is incomplete.');
+  const receipts = new Map<string,{generationId:string;confirmedUsd:number;sha256:string}>();
   for (const take of [...input.passages,...input.s04.passages]) {
     const request = manifest.requests.find(row=>row.id===take.id && !row.optional);
     const selection = selected.find(row=>row.id===take.id);
@@ -90,12 +92,35 @@ export async function verifyEnglishReviewEvidence(root:string, job:EnglishJob, i
         selection.file!==result.file || result.duration!==take.duration || result.error!==null) {
       throw new Error('EN-B request audit mismatch: '+take.id);
     }
+    if (master) {
+      const row = await load<{generationId:string;confirmedUsd:number;provider:string}>(base+'.billing.json');
+      if (row.generationId!==result.generationId || row.provider!=='Google AI Studio' ||
+          !Number.isFinite(row.confirmedUsd) || row.confirmedUsd<=0 || selection.slot!==take.id) {
+        throw new Error('EN-C generation receipt does not match: '+take.id);
+      }
+      receipts.set(selection.slot+'.billing.json',{...row,sha256:inputs[inputs.length-1].sha256});
+    }
     const rawPath = 'out/en-b/audio/raw/'+selection.file;
     const rawSha = await sha256(await checkedPath(root,rawPath,'file'));
     if (rawSha!==selection.audioHash) throw new Error('EN-B original WAV does not match: '+take.id);
     inputs.push({path:rawPath,sha256:rawSha});
     const rendered = 'public/'+englishAssetDirectory+'/'+take.audioHash+'.wav';
     inputs.push({path:rendered,sha256:take.audioHash});
+  }
+  if (master) {
+    const pin = englishMasterApproval;
+    const rows = [...receipts.entries()].sort(([a],[b])=>a<b?-1:1);
+    const index = rows.map(([name,row])=>row.sha256+'  '+name+'\n').join('');
+    if (rows.length!==17 || new Set(rows.map(([,row])=>row.generationId)).size!==17 ||
+        rows.reduce((sum,[,row])=>sum+Math.round(row.confirmedUsd*1e7),0)!==2268925 ||
+        createHash('sha256').update(index).digest('hex')!==pin.billingIndexSha256) {
+      throw new Error('EN-C final teaching receipts do not match the audited batch.');
+    }
+    await load(pin.review+'.provenance.json',pin.reviewSidecarSha256);
+    if (await sha256(await checkedPath(root,pin.review,'file'))!==pin.reviewSha256) {
+      throw new Error('EN-C independently reviewed HD MP4 SHA-256 mismatch.');
+    }
+    inputs.push({path:pin.review,sha256:pin.reviewSha256});
   }
   return inputs;
 }

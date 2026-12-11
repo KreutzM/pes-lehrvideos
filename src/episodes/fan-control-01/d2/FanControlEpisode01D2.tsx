@@ -143,11 +143,8 @@ export function FanControlEpisode01D2EnReview(props:EnglishD2Props) {
   </FanLocaleContext.Provider>;
 }
 
-export function assertEnglishMasterLocked(narration:EnglishD2Props['narration']) {
-  if (narration!==null) throw new Error('English master requires EN-C approval and pinned production inputs.');
-}
-
-export function FanControlEpisode01D2EnMaster({narration}:EnglishD2Props) {
-  assertEnglishMasterLocked(narration);
-  return <AbsoluteFill style={{background:col.background,color:col.text,padding:80,fontSize:42}}>English master awaits EN-C approval.</AbsoluteFill>;
+export function FanControlEpisode01D2EnMaster(props:EnglishD2Props) {
+  return <FanLocaleContext.Provider value="en">
+    <D2Episode {...props} chapterFoot="Virtual test bench"/>
+  </FanLocaleContext.Provider>;
 }

@@ -7,18 +7,21 @@ from pathlib import Path
 import sys
 
 shared = Path(sys.argv[1]).resolve()
+mode = sys.argv[2] if len(sys.argv)>2 else 'speech'
+if mode not in ('speech','funding','funding-approved'):
+    raise ValueError('Choose speech, funding, or funding-approved')
+root = Path('out/en-c/funding' if mode=='funding-approved' else 'out/en-b/audio')
 os.environ.update(
     NLTK_DATA=str(shared / 'nltk'),
     HF_HUB_OFFLINE='1',
     TRANSFORMERS_OFFLINE='1',
-    XDG_CACHE_HOME=str(Path('out/en-b/cache').resolve()),
+    XDG_CACHE_HOME=str((root/'cache').resolve()),
 )
 
 import torch
 import whisperx
 from faster_whisper import WhisperModel
 
-root = Path('out/en-b/audio')
 raw = root / 'raw'
 qa = root / 'alignment'
 qa.mkdir(parents=True, exist_ok=True)
@@ -81,14 +84,16 @@ def evaluate(take, source):
     print(take['id'], len(result['words']), 'missing:', invalid, flush=True)
     return result
 
-mode = sys.argv[2] if len(sys.argv)>2 else 'speech'
-if mode not in ('speech','funding'):
-    raise ValueError('Choose speech or funding')
 if mode == 'funding':
     source = Path('public/assets/audio/timer-pwm-01-en/foerderhinweis.wav')
     funding = json.loads(Path('docs/branding/sprecher.en.json').read_text())['passages'][0]
     funding['audioHash'] = '0eaeffcef163b1ccb62653d047cfbbd8f2a07e970f705172e42824d794582797'
     dump(root/'funding-candidate.json', evaluate(funding, source))
+elif mode == 'funding-approved':
+    funding, = json.loads((raw/'manifest.json').read_text())['passages']
+    if funding['id']!='en-funding' or funding['file']!=f"en-funding-{funding['audioHash']}.wav":
+        raise ValueError('Expected the single authorized funding take')
+    dump(root/'whisperx-words.json', evaluate(funding, raw/funding['file']))
 else:
     selected = json.loads((raw/'manifest.json').read_text())['passages']
     dump(root/'whisperx-words.json', {
